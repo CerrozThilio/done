@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Copy, LogOut, Plus, Share2 } from 'lucide-react'
+import { ChevronLeft, Copy, Share } from 'lucide-react'
+import { IconTile } from '../components/IconTile'
+import { KIND_STYLE } from '../lib/groupStyle'
 import { useAuth } from '../lib/auth'
 import { useCategories, useCompletionsSince, useDoneOneOffIds, useGroupMembers, useGroups, useLeaveGroup, useSetGroupCategory, useTasks } from '../lib/queries'
 import { isDueOn, startOfWeek, toDateKey } from '../lib/schedule'
-import { TaskRow } from '../components/TaskRow'
+import { TaskList, TaskRow } from '../components/TaskRow'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { useToast } from '../components/Toast'
@@ -34,8 +36,8 @@ export default function GroupDetailPage() {
   const [creating, setCreating] = useState(false)
 
   const group = groups.data?.find((g) => g.id === id)
-  if (groups.isLoading) return <div className="h-40 animate-pulse rounded-2xl bg-panel" />
-  if (!group) return <div className="card">Gruppe nicht gefunden. <Link to="/gruppen" className="text-brand underline">Zurück</Link></div>
+  if (groups.isLoading) return <div className="glass mt-16 h-40 animate-pulse rounded-[22px]" />
+  if (!group) return <div className="card">Gruppe nicht gefunden. <Link to="/gruppen" className="text-accent">Zurück</Link></div>
 
   const nameOf = (userId: string | null) => members.data?.find((m) => m.user_id === userId)?.profiles?.display_name ?? 'Jemand'
   const me = members.data?.find((m) => m.user_id === uid)
@@ -70,54 +72,41 @@ export default function GroupDetailPage() {
     try { await leave.mutateAsync(group!.id); navigate('/gruppen') } catch (err) { toast(friendlyError(err), 'error') }
   }
 
+  const style = KIND_STYLE[group.kind]
+
   return (
-    <div className="space-y-4">
-      <header className="flex items-center gap-2 pt-2">
-        <Link to="/gruppen" className="rounded-lg p-1.5 hover:bg-panel" aria-label="Zurück"><ArrowLeft /></Link>
-        <div>
-          <h1 className="text-2xl font-black leading-tight">{group.name}</h1>
-          <p className="text-sm text-muted">{GROUP_KIND_LABEL[group.kind]}</p>
+    <div className="space-y-5">
+      <header className="pt-2">
+        <Link to="/gruppen" className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />Gruppen</Link>
+        <div className="mt-2 flex items-center gap-3">
+          <IconTile icon={style.icon} color={style.color} size={44} />
+          <div className="min-w-0">
+            <h1 className="large-title truncate">{group.name}</h1>
+          </div>
         </div>
+        <p className="mt-1 text-[15px] text-muted">{GROUP_KIND_LABEL[group.kind]} · {members.data?.length ?? 0} Mitglieder</p>
       </header>
 
-      <div className="card flex items-center justify-between gap-3">
+      <section className="card flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-muted">Einladungscode</p>
-          <p className="font-mono text-xl font-bold tracking-widest">{group.invite_code}</p>
+          <p className="text-[13px] text-muted">Einladungscode</p>
+          <p className="font-mono text-[22px] font-semibold tracking-[0.2em]">{group.invite_code}</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn-ghost px-3" onClick={() => navigator.clipboard.writeText(group.invite_code).then(() => toast('Code kopiert'))} aria-label="Code kopieren"><Copy size={18} /></button>
-          <button className="btn-primary px-3" onClick={share} aria-label="Einladen"><Share2 size={18} /></button>
+          <button className="btn-icon h-10 w-10 text-accent" onClick={() => navigator.clipboard.writeText(group.invite_code).then(() => toast('Code kopiert'))} aria-label="Code kopieren"><Copy size={18} /></button>
+          <button className="btn-primary h-10 px-4 py-0 text-[15px]" onClick={share}><Share size={16} />Einladen</button>
         </div>
-      </div>
-
-      <section className="card">
-        <h2 className="mb-3 font-bold">Diese Woche erledigt</h2>
-        <div className="space-y-2.5">
-          {board.map(({ member, count, xp }) => (
-            <div key={member.user_id}>
-              <div className="mb-1 flex justify-between text-sm">
-                <span>{member.profiles?.display_name ?? 'Mitglied'}{member.user_id === uid && ' (du)'}</span>
-                <span className="text-muted">{count} {count === 1 ? 'Aufgabe' : 'Aufgaben'} · {xp} XP</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-ink">
-                <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2" style={{ width: `${(count / maxCount) * 100}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted">Hier geht's um Überblick, nicht um Wettbewerb. Eure persönlichen Lebensbereiche bleiben privat.</p>
       </section>
 
       <section>
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-lg font-bold">Heute fällig</h2>
-          <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setCreating(true)}><Plus size={16} />Aufgabe</button>
+        <div className="mb-2 flex items-baseline justify-between px-1">
+          <h2 className="section-title">Heute fällig</h2>
+          <button className="text-[15px] font-semibold text-accent" onClick={() => setCreating(true)}>Hinzufügen</button>
         </div>
         {todays.length === 0 ? (
-          <p className="card text-sm text-muted">Heute steht in dieser Gruppe nichts an.</p>
+          <p className="card text-[15px] text-muted">Heute steht hier nichts an.</p>
         ) : (
-          <div className="space-y-2">
+          <TaskList>
             {todays.map(({ task, doneToday }) => {
               const doneByMe = doneToday?.user_id === uid
               const blocked = Boolean(task.assignee_id && task.assignee_id !== uid)
@@ -126,44 +115,65 @@ export default function GroupDetailPage() {
                   key={task.id}
                   task={task}
                   done={Boolean(doneToday)}
-                  doneBy={doneToday ? (doneByMe ? 'du' : nameOf(doneToday.user_id)) : null}
-                  assigneeName={task.assignee_id ? nameOf(task.assignee_id) : null}
+                  doneBy={doneToday ? (doneByMe ? 'dir' : nameOf(doneToday.user_id)) : null}
+                  assigneeName={task.assignee_id ? nameOf(task.assignee_id) : 'Alle'}
                   disabled={toggler.pending || blocked || (Boolean(doneToday) && !doneByMe)}
                   onToggle={() => toggler.toggle(task, todayKey, doneByMe)}
                   onOpen={() => setEditing(task)}
                 />
               )
             })}
-          </div>
+          </TaskList>
         )}
       </section>
 
       {others.length > 0 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold">Weitere Aufgaben</h2>
-          <div className="space-y-2">
+          <h2 className="section-title mb-2 px-1">Weitere Aufgaben</h2>
+          <TaskList>
             {others.map((task) => (
-              <TaskRow key={task.id} task={task} done={false} assigneeName={task.assignee_id ? nameOf(task.assignee_id) : null} disabled onToggle={() => {}} onOpen={() => setEditing(task)} />
+              <TaskRow key={task.id} task={task} done={false} assigneeName={task.assignee_id ? nameOf(task.assignee_id) : 'Alle'} disabled onToggle={() => {}} onOpen={() => setEditing(task)} />
             ))}
-          </div>
+          </TaskList>
         </section>
       )}
 
-      <section className="card space-y-3">
-        <div>
-          <label className="label" htmlFor="gcat">Meine XP aus dieser Gruppe zählen für</label>
-          <select
-            id="gcat"
-            className="input"
-            value={me?.category_id ?? ''}
-            onChange={(e) => setCategory.mutate({ groupId: group.id, categoryId: e.target.value || null })}
-          >
-            <option value="">Keinen Bereich</option>
-            {(categories.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-          </select>
-          <p className="mt-1 text-xs text-muted">Nur du siehst diese Zuordnung.</p>
+      <section className="card">
+        <h2 className="text-[15px] font-semibold">Diese Woche erledigt</h2>
+        <p className="mb-4 text-[13px] text-muted">Überblick, kein Wettbewerb.</p>
+        <div className="space-y-3.5">
+          {board.map(({ member, count, xp }) => (
+            <div key={member.user_id}>
+              <div className="mb-1.5 flex justify-between text-[15px]">
+                <span className="font-medium">{member.profiles?.display_name ?? 'Mitglied'}{member.user_id === uid && <span className="text-muted"> (du)</span>}</span>
+                <span className="text-muted tabular-nums">{count} · <span className="text-xp">{xp} XP</span></span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-fill">
+                <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${(count / maxCount) * 100}%` }} />
+              </div>
+            </div>
+          ))}
         </div>
-        <button className="btn-ghost w-full text-red-400" onClick={onLeave}><LogOut size={16} />Gruppe verlassen</button>
+      </section>
+
+      <section>
+        <h2 className="label">Deine Einstellungen</h2>
+        <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+          <label className="flex items-center justify-between gap-3 px-4 py-3" htmlFor="gcat">
+            <span className="text-[16px]">XP zählen für</span>
+            <select
+              id="gcat"
+              className="max-w-[55%] appearance-none bg-transparent text-right text-[16px] text-muted outline-none"
+              value={me?.category_id ?? ''}
+              onChange={(e) => setCategory.mutate({ groupId: group.id, categoryId: e.target.value || null })}
+            >
+              <option value="">Keinen Bereich</option>
+              {(categories.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <button className="w-full px-4 py-3 text-left text-[16px] text-danger" onClick={onLeave}>Gruppe verlassen</button>
+        </div>
+        <p className="mt-2 px-4 text-[13px] text-muted">Nur du siehst, in welchen Lebensbereich deine Gruppen-XP fließen.</p>
       </section>
 
       <Sheet open={creating || Boolean(editing)} onClose={() => { setCreating(false); setEditing(null) }} title={editing ? 'Aufgabe bearbeiten' : 'Neue Gruppenaufgabe'}>

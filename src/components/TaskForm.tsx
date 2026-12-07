@@ -75,7 +75,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-5">
       <div>
         <label className="label" htmlFor="title">Was steht an?</label>
         <input id="title" className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Bad putzen" maxLength={120} required />
@@ -83,26 +83,26 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
 
       <div>
         <span className="label">Aufwand</span>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="segmented grid-cols-3">
           {DIFFS.map((d) => (
             <button
               type="button"
               key={d}
               onClick={() => { setDifficulty(d); setTouchedDifficulty(true) }}
-              className={`rounded-xl border px-2 py-2.5 text-sm font-semibold transition ${effectiveDifficulty === d ? 'border-brand bg-brand/20' : 'border-line bg-panel-2'}`}
+              className={`segment py-2 ${effectiveDifficulty === d ? 'segment-on' : ''}`}
             >
               {DIFFICULTY_LABEL[d]}
-              <span className="block text-xs font-normal text-xp">{XP_BY_DIFFICULTY[d]} XP</span>
+              <span className="block text-[11px] font-semibold text-xp">{XP_BY_DIFFICULTY[d]} XP</span>
             </button>
           ))}
         </div>
         {suggestion && (
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-muted">
-            <Lightbulb size={14} className="mt-px shrink-0 text-xp" />
+          <p className="mt-2 flex items-start gap-1.5 px-1 text-[13px] leading-snug text-muted">
+            <Lightbulb size={14} className="mt-0.5 shrink-0 text-accent" />
             <span>
-              Vorschlag: <span className="text-white">{DIFFICULTY_LABEL[suggestion.difficulty]}</span>, {suggestion.reason}.
+              Vorschlag: <span className="font-semibold text-fg">{DIFFICULTY_LABEL[suggestion.difficulty]}</span>, {suggestion.reason}.
               {touchedDifficulty && suggestion.difficulty !== difficulty && (
-                <button type="button" className="ml-1 text-brand underline" onClick={() => setDifficulty(suggestion.difficulty)}>übernehmen</button>
+                <button type="button" className="ml-1 font-semibold text-accent" onClick={() => setDifficulty(suggestion.difficulty)}>übernehmen</button>
               )}
             </span>
           </p>
@@ -129,27 +129,27 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
         <div>
           <label className="label" htmlFor="category">Lebensbereich</label>
           <select id="category" className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
       )}
 
       <div>
         <span className="label">Wiederholung</span>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="segmented grid-cols-3">
           {(['none', 'daily', 'weekly'] as Recurrence[]).map((r) => (
-            <button type="button" key={r} onClick={() => setRecurrence(r)} className={`rounded-xl border py-2 text-sm ${recurrence === r ? 'border-brand bg-brand/20' : 'border-line bg-panel-2'}`}>
+            <button type="button" key={r} onClick={() => setRecurrence(r)} className={`segment ${recurrence === r ? 'segment-on' : ''}`}>
               {r === 'none' ? 'Einmalig' : r === 'daily' ? 'Täglich' : 'Wöchentlich'}
             </button>
           ))}
         </div>
         {recurrence === 'weekly' && (
-          <div className="mt-2 flex justify-between gap-1">
+          <div className="mt-3 flex justify-between gap-1.5">
             {WEEKDAY_SHORT.map((label, i) => {
               const d = i + 1
               const on = weekdays.includes(d)
               return (
-                <button type="button" key={d} aria-pressed={on} onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== d) : [...weekdays, d])} className={`h-10 flex-1 rounded-lg text-sm font-semibold ${on ? 'bg-brand' : 'bg-panel-2 text-muted'}`}>
+                <button type="button" key={d} aria-pressed={on} onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== d) : [...weekdays, d])} className={`aspect-square flex-1 rounded-full text-[13px] font-semibold transition ${on ? 'bg-accent text-white' : 'bg-fill text-fg'}`}>
                   {label}
                 </button>
               )
@@ -157,7 +157,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
           </div>
         )}
         {recurrence === 'none' && (
-          <input type="date" className="input mt-2" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label="Fällig am (optional)" />
+          <input type="date" className="input mt-3" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label="Fällig am (optional)" />
         )}
       </div>
 
@@ -168,10 +168,10 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
 
       <div className="flex gap-2 pt-1">
         {task && (
-          <button type="button" onClick={remove} className="btn-ghost text-red-400" aria-label="Aufgabe löschen"><Trash2 size={18} /></button>
+          <button type="button" onClick={remove} className="btn-ghost px-4 text-danger" aria-label="Aufgabe löschen"><Trash2 size={18} /></button>
         )}
         <button type="submit" className="btn-primary flex-1" disabled={save.isPending || !title.trim()}>
-          {task ? 'Speichern' : `Anlegen · +${XP_BY_DIFFICULTY[effectiveDifficulty]} XP`}
+          {task ? 'Speichern' : `Hinzufügen`}
         </button>
       </div>
     </form>

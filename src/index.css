@@ -1,30 +1,139 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Designsystem: iOS-nahe Systemfarben + Glas-Materialien.
+   Alle Farben als Variablen, damit Hell/Dunkel automatisch folgt.
+---------------------------------------------------------------- */
+:root {
+  --bg: #f2f2f7;
+  --fg: #0b0b0f;
+  --muted: rgb(60 60 67 / 0.6);
+  --hairline: rgb(60 60 67 / 0.14);
+  --fill: rgb(118 118 128 / 0.12);
+  --fill-strong: rgb(118 118 128 / 0.2);
+  --accent: #007aff;
+  --segment-on: #ffffff;
+  --positive: #34c759;
+  --xp: #ff9500;
+  --danger: #ff3b30;
+
+  --glass-bg: rgb(255 255 255 / 0.58);
+  --glass-bg-strong: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-hi: rgb(255 255 255 / 0.9);
+  --glass-lo: rgb(255 255 255 / 0.25);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.07);
+
+  --blob-1: #8ec5ff;
+  --blob-2: #b8f0d9;
+  --blob-3: #ffd1e3;
+  --blob-4: #ffe2b8;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --fg: #f5f5f7;
+    --muted: rgb(235 235 245 / 0.6);
+    --hairline: rgb(255 255 255 / 0.12);
+    --fill: rgb(118 118 128 / 0.24);
+    --fill-strong: rgb(118 118 128 / 0.36);
+    --accent: #0a84ff;
+    --segment-on: #636366;
+    --positive: #30d158;
+    --xp: #ff9f0a;
+    --danger: #ff453a;
+
+    --glass-bg: rgb(28 28 30 / 0.55);
+    --glass-bg-strong: rgb(36 36 38 / 0.82);
+    --glass-border: rgb(255 255 255 / 0.12);
+    --glass-hi: rgb(255 255 255 / 0.16);
+    --glass-lo: rgb(255 255 255 / 0.04);
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 32px rgb(0 0 0 / 0.45);
+
+    --blob-1: #0a3a7a;
+    --blob-2: #0d4a3a;
+    --blob-3: #4a1236;
+    --blob-4: #4a2f08;
+    color-scheme: dark;
+  }
+}
+
 @theme {
-  --color-ink: #0b0b14;
-  --color-panel: #151524;
-  --color-panel-2: #1d1d31;
-  --color-line: #2a2a44;
-  --color-muted: #9a9ab8;
-  --color-brand: #8b5cf6;
-  --color-brand-2: #22d3ee;
-  --color-xp: #facc15;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-accent: var(--accent);
+  --color-positive: var(--positive);
+  --color-xp: var(--xp);
+  --color-danger: var(--danger);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Inter", "Segoe UI", sans-serif;
 }
 
-html, body, #root { height: 100%; }
+html, body, #root { min-height: 100%; }
 body {
-  @apply bg-ink text-white antialiased;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.01em;
 }
 
-@utility card { @apply rounded-2xl bg-panel border border-line p-4; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[0.98] disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand text-white hover:bg-violet-500; }
-@utility btn-ghost { @apply btn bg-panel-2 text-white hover:bg-line; }
-@utility input { @apply w-full rounded-xl bg-panel-2 border border-line px-3 py-2.5 text-white placeholder:text-muted outline-none focus:border-brand; }
-@utility label { @apply block text-sm text-muted mb-1.5; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+/* Weicher, farbiger Hintergrund: Glas braucht etwas, das es brechen kann */
+.ambient {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 0% 0%, var(--blob-1), transparent 60%),
+    radial-gradient(36rem 28rem at 100% 15%, var(--blob-3), transparent 60%),
+    radial-gradient(40rem 30rem at 10% 70%, var(--blob-2), transparent 60%),
+    radial-gradient(34rem 26rem at 95% 95%, var(--blob-4), transparent 60%),
+    var(--bg);
+  opacity: 0.9;
+}
 
-@keyframes float-up { 0% { opacity: 0; transform: translateY(10px) scale(.9) } 15% { opacity: 1; transform: translateY(0) scale(1) } 85% { opacity: 1 } 100% { opacity: 0; transform: translateY(-16px) } }
-.animate-float-up { animation: float-up 1.8s ease-out forwards; }
+/* Glas-Material: Unschärfe + Sättigung + Lichtkante oben, Schatten unten */
+@utility glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--glass-shadow);
+}
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+
+@utility card { @apply glass rounded-[22px] p-4; }
+@utility large-title { @apply text-[34px] font-bold leading-[1.1] tracking-[-0.02em]; }
+@utility section-title { @apply text-[20px] font-semibold tracking-[-0.015em]; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-semibold transition active:scale-[0.97] active:opacity-80 disabled:opacity-40; }
+@utility btn-primary { @apply btn bg-accent text-white; }
+@utility btn-ghost { @apply btn bg-fill text-accent; }
+@utility btn-icon { @apply inline-grid h-9 w-9 place-items-center rounded-full bg-fill text-fg transition active:scale-95; }
+@utility input { @apply w-full rounded-xl bg-fill px-3.5 py-3 text-[16px] text-fg placeholder:text-muted outline-none ring-accent focus:ring-2; }
+@utility label { @apply mb-1.5 block px-1 text-[13px] font-medium uppercase tracking-wide text-muted; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full bg-fill px-2 py-0.5 text-[12px] font-semibold; }
+@utility segmented { @apply grid rounded-[10px] bg-fill p-0.5; }
+@utility segment { @apply rounded-[8px] px-2 py-1.5 text-[13px] font-medium text-fg transition; }
+@utility segment-on { background: var(--segment-on); box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.04); font-weight: 600; }
+
+select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 2.25rem; }
+
+@keyframes toast-in { 0% { opacity: 0; transform: translateY(-8px) scale(.96) } 12% { opacity: 1; transform: none } 85% { opacity: 1 } 100% { opacity: 0; transform: translateY(-6px) } }
+.animate-toast { animation: toast-in 2s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+.animate-sheet { animation: sheet-in .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { 0% { transform: scale(.6) } 60% { transform: scale(1.12) } 100% { transform: scale(1) } }
+.animate-pop { animation: pop .3s cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

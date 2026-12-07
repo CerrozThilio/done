@@ -19,7 +19,7 @@ const queryClient = new QueryClient({
 })
 
 function Spinner() {
-  return <div className="grid min-h-[50vh] place-items-center"><div className="h-10 w-10 animate-spin rounded-full border-4 border-brand border-t-transparent" /></div>
+  return <div className="grid min-h-[50vh] place-items-center"><div className="h-10 w-10 animate-spin rounded-full border-[3px] border-accent border-t-transparent" /></div>
 }
 
 function Gate() {

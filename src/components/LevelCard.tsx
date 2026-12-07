@@ -1,22 +1,40 @@
 import { levelFromXP } from '../lib/xp'
 
-export function LevelCard({ totalXP, name }: { totalXP: number; name: string }) {
-  const info = levelFromXP(totalXP)
+function Ring({ progress, level }: { progress: number; level: number }) {
+  const r = 34
+  const c = 2 * Math.PI * r
   return (
-    <div className="card bg-gradient-to-br from-violet-600/30 via-panel to-cyan-500/10">
-      <div className="flex items-center gap-4">
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-brand-2 text-2xl font-black shadow-lg shadow-violet-900/40">
-          {info.level}
+    <div className="relative h-[84px] w-[84px] shrink-0">
+      <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90">
+        <circle cx="42" cy="42" r={r} fill="none" style={{ stroke: 'var(--fill-strong)' }} strokeWidth="9" />
+        <circle
+          cx="42" cy="42" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0.02, progress))}
+          style={{ stroke: 'var(--accent)', transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)' }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center leading-none">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Level</div>
+          <div className="text-[28px] font-bold tracking-tight">{level}</div>
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted">Level {info.level}</p>
-          <p className="truncate text-xl font-bold">{name}</p>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink" role="progressbar" aria-valuenow={info.xpIntoLevel} aria-valuemax={info.xpNeeded} aria-label="Fortschritt zum nächsten Level">
-            <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2 transition-all duration-700" style={{ width: `${info.progress * 100}%` }} />
-          </div>
-          <p className="mt-1 text-xs text-muted">
-            {info.xpIntoLevel} / {info.xpNeeded} XP bis Level {info.level + 1} · gesamt {info.totalXP} XP
-          </p>
+      </div>
+    </div>
+  )
+}
+
+export function LevelCard({ totalXP, xpToday }: { totalXP: number; xpToday: number }) {
+  const info = levelFromXP(totalXP)
+  const remaining = info.xpNeeded - info.xpIntoLevel
+  return (
+    <div className="card flex items-center gap-4">
+      <Ring progress={info.progress} level={info.level} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold">Noch {remaining} XP bis Level {info.level + 1}</p>
+        <p className="mt-0.5 text-[13px] text-muted">{info.xpIntoLevel} von {info.xpNeeded} XP</p>
+        <div className="mt-3 flex gap-4 text-[13px]">
+          <div><span className="font-semibold text-xp">+{xpToday}</span> <span className="text-muted">heute</span></div>
+          <div><span className="font-semibold">{info.totalXP}</span> <span className="text-muted">gesamt</span></div>
         </div>
       </div>
     </div>

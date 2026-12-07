@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
+import { IconTile } from '../components/IconTile'
+import { routineStyle } from '../lib/routineStyle'
 import { useAdoptRoutine, useCategories, useRoutineTemplates } from '../lib/queries'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
@@ -31,58 +33,64 @@ export default function RoutinesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <header className="pt-2">
-        <h1 className="text-2xl font-black">Routinen</h1>
-        <p className="text-muted">Vorlagen zum Übernehmen. Danach gehören sie dir und du kannst alles anpassen.</p>
+    <div className="space-y-5">
+      <header className="pt-3">
+        <h1 className="large-title">Routinen</h1>
+        <p className="mt-1 text-[15px] text-muted">Vorlagen zum Übernehmen. Danach gehören sie dir, du kannst alles anpassen.</p>
       </header>
 
       {templates.isLoading ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-panel" />
+        <div className="glass h-60 animate-pulse rounded-[22px]" />
       ) : (
-        <div className="grid gap-3">
+        <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
           {(templates.data ?? []).map((t) => {
-            const xp = t.routine_template_items.reduce((s, i) => s + XP_BY_DIFFICULTY[i.difficulty], 0)
+            const st = routineStyle(t.slug)
             return (
-              <button key={t.id} onClick={() => open(t)} className="card text-left hover:border-brand">
-                <div className="flex items-start gap-3">
-                  <span className="text-4xl">{t.icon}</span>
-                  <div className="flex-1">
-                    <p className="font-bold">{t.title}</p>
-                    <p className="text-sm text-muted">{t.description}</p>
-                    <p className="mt-2 text-xs text-muted">{t.routine_template_items.length} Aufgaben · bis zu <span className="text-xp">{xp} XP</span> pro Durchlauf</p>
-                  </div>
+              <button key={t.id} onClick={() => open(t)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-fill">
+                <IconTile icon={st.icon} color={st.color} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[16px] font-semibold">{t.title}</p>
+                  <p className="line-clamp-2 text-[13px] leading-snug text-muted">{t.description}</p>
                 </div>
+                <ChevronRight size={18} className="shrink-0 text-muted" />
               </button>
             )
           })}
         </div>
       )}
 
-      <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title={selected ? `${selected.icon} ${selected.title}` : ''}>
-        {selected && (
-          <div className="space-y-4">
-            <ul className="space-y-2">
-              {selected.routine_template_items.map((i) => (
-                <li key={i.id} className="flex items-center gap-3 rounded-xl bg-panel-2 p-3">
-                  <Check size={16} className="text-muted" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">{i.title}</p>
-                    <p className="text-xs text-muted">{describeRecurrence(i)}</p>
+      <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.title ?? ''}>
+        {selected && (() => {
+          const st = routineStyle(selected.slug)
+          const xp = selected.routine_template_items.reduce((s, i) => s + XP_BY_DIFFICULTY[i.difficulty], 0)
+          return (
+            <div className="space-y-5">
+              <div className="flex flex-col items-center text-center">
+                <IconTile icon={st.icon} color={st.color} size={64} />
+                <p className="mt-3 max-w-72 text-[15px] text-muted">{selected.description}</p>
+                <p className="mt-1 text-[13px] text-muted">{selected.routine_template_items.length} Aufgaben · bis zu <span className="font-semibold text-xp">{xp} XP</span> pro Durchlauf</p>
+              </div>
+              <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-fill">
+                {selected.routine_template_items.map((i) => (
+                  <div key={i.id} className="flex items-center gap-3 px-4 py-3">
+                    <div className="flex-1">
+                      <p className="text-[15px]">{i.title}</p>
+                      <p className="text-[12px] text-muted">{describeRecurrence(i)}</p>
+                    </div>
+                    <span className="text-[13px] font-semibold text-xp">+{XP_BY_DIFFICULTY[i.difficulty]}</span>
                   </div>
-                  <span className="chip bg-xp/15 text-xp">+{XP_BY_DIFFICULTY[i.difficulty]}</span>
-                </li>
-              ))}
-            </ul>
-            <div>
-              <label className="label" htmlFor="rcat">Zählt für den Bereich</label>
-              <select id="rcat" className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                {(categories.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-              </select>
+                ))}
+              </div>
+              <div>
+                <label className="label" htmlFor="rcat">Zählt für</label>
+                <select id="rcat" className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  {(categories.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <button className="btn-primary w-full" onClick={onAdopt} disabled={adopt.isPending || !categoryId}>Routine übernehmen</button>
             </div>
-            <button className="btn-primary w-full" onClick={onAdopt} disabled={adopt.isPending || !categoryId}>Routine übernehmen</button>
-          </div>
-        )}
+          )
+        })()}
       </Sheet>
     </div>
   )

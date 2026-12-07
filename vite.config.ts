@@ -13,10 +13,10 @@ export default defineConfig({
       manifest: {
         name: 'Done',
         short_name: 'Done',
-        description: 'Erledigen, XP sammeln, leveln. Allein oder zusammen.',
+        description: 'Erledigen. Wachsen. Zusammen.',
         lang: 'de',
-        theme_color: '#0b0b14',
-        background_color: '#0b0b14',
+        theme_color: '#f2f2f7',
+        background_color: '#f2f2f7',
         display: 'standalone',
         start_url: '/',
         icons: [
