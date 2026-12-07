@@ -1,0 +1,69 @@
+# Done
+
+> Arbeitstitel. Erledigen, XP sammeln, leveln. Allein oder zusammen.
+
+Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrungspunkte, die in Lebensbereiche
+(Gesundheit, Sport, Arbeit, Finanzen, Partner, Freunde & Familie, Hobbys, Self-Care, Zuhause und eigene) einzahlen.
+Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
+Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
+
+## Stand v0.1 (MVP)
+
+- Login/Registrierung (E-Mail + Passwort)
+- Startseite: Level-Karte, Wochenaktivität (ohne Streak-Druck), Tagesliste, Lebensrad (7 / 30 Tage)
+- Aufgaben: einmalig, täglich oder an bestimmten Wochentagen; Aufwand Leicht/Mittel/Schwer = 10/25/50 XP mit Vorschlag
+- Lebensbereiche: 9 Standardbereiche, eigene anlegen, im Radar ein- und ausblenden, archivieren
+- Gruppen: anlegen, per Code einladen, Aufgaben zuweisen oder „wer zuerst kommt“, Wochenüberblick
+- Routinen: 5 eigene Vorlagen zum Übernehmen
+- PWA: auf dem Handy installierbar
+
+## Prinzipien
+
+- **XP entstehen nur auf dem Server** (`complete_task()` in Postgres). Der Client kann keine XP oder Level schreiben.
+- **Privat by default:** Lebensbereiche und das Radar sieht nur die Person selbst. Gruppen sehen nur Gruppenaufgaben.
+- **Sanfte Level-Kurve:** Level L → L+1 braucht `100 + 25 · (L − 1)` XP. Fortschritt bleibt auch nach Monaten spürbar.
+- **Kein Schuldgefühl-Design:** keine reißenden Streaks, kein Ranking unter Partner*innen.
+
+## Stack
+
+React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Recharts · Supabase (Auth, Postgres, RLS) · vite-plugin-pwa
+
+## Einrichtung
+
+1. **Supabase-Projekt anlegen** auf [supabase.com](https://supabase.com) (Region: Frankfurt / `eu-central-1`).
+2. **Schema einspielen.** Entweder mit der CLI:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <projekt-ref>
+   npx supabase db push
+   ```
+   oder die Dateien aus `supabase/migrations/` der Reihe nach im SQL-Editor des Dashboards ausführen.
+3. **Auth einstellen:** Authentication → URL Configuration → Site URL auf die App-Adresse setzen
+   (lokal `http://localhost:5173`). Für den Testbetrieb zu zweit kann „Confirm email“ aus bleiben.
+4. **App konfigurieren:** `.env.example` nach `.env.local` kopieren und URL + anon key eintragen
+   (Project Settings → API).
+5. **Starten:**
+   ```bash
+   npm install
+   npm run dev
+   ```
+   Auf dem Handy im selben WLAN: `npm run dev -- --host` und die angezeigte Netzwerk-Adresse öffnen.
+
+## Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm run dev` | Entwicklungsserver |
+| `npm run build` | Typprüfung + Produktions-Build |
+| `npm test` | Unit-Tests (XP-Kurve, Wiederholungen, Aufwandsvorschlag) |
+| `npm run lint` | Linting (oxlint) |
+
+Datenbank-Smoke-Test ohne Supabase (lokales Postgres):
+`supabase/tests/local_auth_stub.sql`, dann alle Migrationen, dann `supabase/tests/rls_test.sql`.
+
+## Roadmap
+
+1. **Jetzt:** Testphase zu zweit im Haushalt
+2. Routine-Session-Modus (Schritt-für-Schritt mit Timer), Push-Erinnerungen
+3. Wochenrückblick, Joker-Tage, Erfolge
+4. App Stores via Capacitor, eigener Name
