@@ -1,7 +1,9 @@
-import { Check, Repeat, UserRound } from 'lucide-react'
+import { useState } from 'react'
+import { Repeat, UserRound } from 'lucide-react'
 import type { Task } from '../lib/types'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
+import { haptic } from '../lib/feedback'
 
 interface Props {
   task: Task
@@ -10,25 +12,71 @@ interface Props {
   context?: { label: string; color?: string } | null
   assigneeName?: string | null
   disabled?: boolean
-  onToggle: () => void
+  /** Liefert true, wenn der Server das Abhaken bestätigt hat */
+  onToggle: () => Promise<boolean> | void
   onOpen: () => void
 }
 
+// Funken rund um den Haken: 8 Richtungen, leicht versetzt
+const SPARKS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2 + 0.2
+  const r = 22 + (i % 2) * 6
+  return { dx: `${Math.cos(a) * r}px`, dy: `${Math.sin(a) * r}px`, size: i % 2 ? 4 : 5 }
+})
+
 export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen }: Props) {
+  // Optimistisch: der Haken erscheint sofort, nicht erst nach der Server-Antwort
+  const [optimistic, setOptimistic] = useState<boolean | null>(null)
+  const [burst, setBurst] = useState(0)
+  const shown = optimistic ?? done
+  const xp = XP_BY_DIFFICULTY[task.difficulty]
+  const accent = context?.color ?? 'var(--positive)'
+
+  async function handle() {
+    const next = !shown
+    setOptimistic(next)
+    if (next) { setBurst((b) => b + 1); haptic('tap') }
+    try {
+      const ok = await onToggle()
+      if (ok === false) setBurst(0)
+    } finally {
+      setOptimistic(null)
+    }
+  }
+
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
+    <div key={burst} className={`flex items-center gap-3 px-4 py-3 ${burst ? 'animate-row-flash' : ''}`}>
       <button
-        onClick={onToggle}
-        disabled={disabled}
-        aria-label={done ? `${task.title} wieder öffnen` : `${task.title} erledigen`}
-        className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full transition ${
-          done ? 'animate-pop bg-positive text-white' : 'border-[1.5px] border-muted/50 active:scale-90'
+        onClick={handle}
+        disabled={disabled || optimistic !== null}
+        aria-label={shown ? `${task.title} wieder öffnen` : `${task.title} erledigen`}
+        aria-pressed={shown}
+        className={`relative grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full transition ${
+          shown ? '' : 'border-[1.5px] border-muted/50 active:scale-90'
         } disabled:cursor-not-allowed`}
       >
-        {done && <Check size={16} strokeWidth={3} />}
+        {shown && (
+          <>
+            {burst > 0 && <span className="animate-ripple absolute inset-0 rounded-full bg-positive" aria-hidden />}
+            {burst > 0 && SPARKS.map((p, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className="animate-spark absolute left-1/2 top-1/2 rounded-full"
+                style={{ width: p.size, height: p.size, marginLeft: -p.size / 2, marginTop: -p.size / 2, background: i % 2 ? accent : 'var(--positive)', ['--dx' as string]: p.dx, ['--dy' as string]: p.dy }}
+              />
+            ))}
+            <span className={`absolute inset-0 rounded-full bg-positive ${burst ? 'animate-check-fill' : ''}`} />
+            <svg viewBox="0 0 24 24" className="relative h-4 w-4" fill="none" stroke="white" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 12.5l4.5 4.5L19 7.5" className={`check-path ${burst ? 'animate-check-draw' : ''}`} />
+            </svg>
+          </>
+        )}
       </button>
       <button onClick={onOpen} className="min-w-0 flex-1 text-left">
-        <p className={`truncate text-[16px] ${done ? 'text-muted line-through decoration-muted/60' : ''}`}>{task.title}</p>
+        <p className="truncate text-[16px]">
+          <span className={`strike ${shown ? 'strike-on text-muted' : ''}`}>{task.title}</span>
+        </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted">
           {context && (
             <span className="inline-flex items-center gap-1">
@@ -43,7 +91,12 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
           {done && doneBy && <span className="text-positive">Erledigt von {doneBy}</span>}
         </div>
       </button>
-      <span className={`text-[13px] font-semibold tabular-nums ${done ? 'text-muted' : 'text-xp'}`}>+{XP_BY_DIFFICULTY[task.difficulty]}</span>
+      <span className="relative">
+        <span className={`text-[13px] font-semibold tabular-nums transition-colors ${shown ? 'text-muted' : 'text-xp'}`}>+{xp}</span>
+        {burst > 0 && shown && (
+          <span aria-hidden className="animate-xp-float pointer-events-none absolute -top-1 right-0 whitespace-nowrap text-[15px] font-bold text-xp">+{xp} XP</span>
+        )}
+      </span>
     </div>
   )
 }

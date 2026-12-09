@@ -52,3 +52,38 @@ describe('effort', () => {
     expect(suggestDifficulty('xyz')).toBeNull()
   })
 })
+
+import { bestWindow, closestNext, daypartTotals, rankMilestones, streakWeekDays, type Milestone } from './progress'
+
+describe('progress', () => {
+  const hours = (m: Record<number, number>) => Array.from({ length: 24 }, (_, hour) => ({ hour, tasks: m[hour] ?? 0 }))
+
+  it('findet das stärkste Zwei-Stunden-Fenster', () => {
+    expect(bestWindow(hours({ 7: 3, 8: 4, 20: 5 }))).toEqual({ from: 7, to: 9, tasks: 7 })
+    expect(bestWindow(hours({}))).toBeNull()
+  })
+  it('ordnet Nachtstunden dem Nachts-Block zu', () => {
+    const parts = daypartTotals(hours({ 2: 1, 23: 2, 8: 1 }))
+    expect(parts.find((p) => p.key === 'night')?.tasks).toBe(3)
+    expect(parts.find((p) => p.key === 'morning')?.tasks).toBe(1)
+  })
+  it('wählt das nächstgelegene Etappenziel, Serie nur wenn sie läuft', () => {
+    expect(closestNext([
+      { kind: 'tasks', threshold: 25, current: 20 },
+      { kind: 'streak', threshold: 3, current: 0 },
+    ])?.kind).toBe('tasks')
+    expect(closestNext(null)).toBeNull()
+  })
+  it('zeigt Level-Ziele vor Aufgaben-Zielen', () => {
+    const m = (kind: Milestone['kind'], threshold: number) => ({ code: kind + threshold, kind, threshold } as Milestone)
+    expect(rankMilestones([m('tasks', 50), m('level', 5)])[0].kind).toBe('level')
+  })
+  it('markiert Serientage und Ruhetage in der Woche', () => {
+    // Mittwoch, 9.12.2026; Serie Mo, (Di Ruhetag), Mi
+    const days = streakWeekDays(
+      { current: 2, longest: 2, active_today: true, last_active: '2026-12-09', rest_days: ['2026-12-08'], rest_available: false },
+      new Date('2026-12-09T15:00:00'),
+    )
+    expect(days.map((d) => (d.active ? 'x' : d.rest ? 'r' : '.')).join('')).toBe('xrx....')
+  })
+})
