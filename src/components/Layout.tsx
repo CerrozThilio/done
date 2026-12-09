@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { CircleCheckBig, Sparkles, UserRound, UsersRound } from 'lucide-react'
+import { ChartNoAxesColumn, CircleCheckBig, Sparkles, UserRound, UsersRound } from 'lucide-react'
 
 const NAV = [
   { to: '/', label: 'Heute', icon: CircleCheckBig, end: true },
+  { to: '/statistik', label: 'Statistik', icon: ChartNoAxesColumn },
   { to: '/gruppen', label: 'Gruppen', icon: UsersRound },
   { to: '/routinen', label: 'Routinen', icon: Sparkles },
   { to: '/profil', label: 'Profil', icon: UserRound },
@@ -18,10 +19,10 @@ export function Layout() {
       <Ambient />
       <main id="main"><Outlet /></main>
       <nav
-        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto w-[calc(100%-2rem)] max-w-sm"
+        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-md"
         aria-label="Hauptnavigation"
       >
-        <div className="glass-strong grid grid-cols-4 rounded-full p-1.5">
+        <div className="glass-strong grid grid-cols-5 rounded-full p-1.5">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

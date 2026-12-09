@@ -17,6 +17,16 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
 - Routinen: 5 eigene Vorlagen zum Übernehmen
 - PWA: auf dem Handy installierbar
 
+## Stand v0.3: Motivation & Statistik
+
+- **Abhaken mit Gefühl:** Haken zeichnet sich, Funken, +XP steigt auf, Haptik (Android per Vibration, iOS 18 per System-Switch)
+- **Serie mit Ruhetag:** aktive Tage am Stück; ein freier Tag pro 7 Tage wird automatisch überbrückt. Keine Verlust-Nachrichten.
+- **Etappenziele:** Aufgaben (1 … 2.500), Serie (3 … 365), Level, aktive Tage, XP je Lebensbereich. Feier mit dezentem Konfetti.
+- **Tagesabschluss:** Feier, wenn die letzte Aufgabe des Tages erledigt ist
+- **Statistik-Tab:** Auf einen Blick, starke Wochentage, beste Uhrzeiten, starke Lebensbereiche, Aufgabentypen,
+  Top-Aufgaben, Aktivitäts-Kalender (18 Wochen), Verlauf, persönliche Rekorde, Etappenziele
+- Alles serverseitig berechnet (`get_progress`, `claim_progress`, `get_stats`), Etappenziele nur über RPC vergeben
+
 ## Prinzipien
 
 - **XP entstehen nur auf dem Server** (`complete_task()` in Postgres). Der Client kann keine XP oder Level schreiben.
@@ -59,11 +69,11 @@ React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Recharts �
 | `npm run lint` | Linting (oxlint) |
 
 Datenbank-Smoke-Test ohne Supabase (lokales Postgres):
-`supabase/tests/local_auth_stub.sql`, dann alle Migrationen, dann `supabase/tests/rls_test.sql`.
+`supabase/tests/local_auth_stub.sql`, dann alle Migrationen, dann `supabase/tests/rls_test.sql` und `supabase/tests/progress_test.sql`.
 
 ## Roadmap
 
 1. **Jetzt:** Testphase zu zweit im Haushalt
 2. Routine-Session-Modus (Schritt-für-Schritt mit Timer), Push-Erinnerungen
-3. Wochenrückblick, Joker-Tage, Erfolge
+3. Wochenrückblick
 4. App Stores via Capacitor, eigener Name

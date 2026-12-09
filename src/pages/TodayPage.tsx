@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useTasks, useTotalXP } from '../lib/queries'
-import { isDueOn, isoWeekday, startOfWeek, toDateKey, WEEKDAY_SHORT } from '../lib/schedule'
+import { isDueOn, toDateKey } from '../lib/schedule'
 import { LevelCard } from '../components/LevelCard'
 import { LifeRadar } from '../components/LifeRadar'
 import { TaskList, TaskRow } from '../components/TaskRow'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { useTaskToggle } from '../lib/useTaskToggle'
+import { useProgress } from '../lib/progress'
+import { NextMilestoneCard, StreakCard } from '../components/StreakCard'
 import type { Task } from '../lib/types'
+import { XP_BY_DIFFICULTY } from '../lib/xp'
 
 function greeting() {
   const h = new Date().getHours()
@@ -34,6 +37,16 @@ export default function TodayPage() {
   const doneOneOff = useDoneOneOffIds()
   const totalXP = useTotalXP()
   const toggler = useTaskToggle()
+  const progress = useProgress()
+
+  // Frisch abgehakte Aufgaben bleiben kurz an ihrem Platz, damit die Animation sichtbar ist
+  const [settling, setSettling] = useState<Set<string>>(new Set())
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  function settle(id: string) {
+    setSettling((s) => new Set(s).add(id))
+    clearTimeout(timers.current.get(id))
+    timers.current.set(id, setTimeout(() => setSettling((s) => { const n = new Set(s); n.delete(id); return n }), 1100))
+  }
 
   const [editing, setEditing] = useState<Task | null>(null)
   const [creating, setCreating] = useState(false)
@@ -53,15 +66,10 @@ export default function TodayPage() {
       return { task: t, doneToday, hidden: doneEarlier }
     })
     .filter((x) => !x.hidden)
-    .sort((a, b) => Number(Boolean(a.doneToday)) - Number(Boolean(b.doneToday)))
+    .sort((a, b) => Number(Boolean(a.doneToday) && !settling.has(a.task.id)) - Number(Boolean(b.doneToday) && !settling.has(b.task.id)))
 
   const open = list.filter((x) => !x.doneToday).length
   const xpToday = todayCompletions.filter((c) => c.user_id === uid).reduce((s, c) => s + c.xp, 0)
-
-  const weekStart = startOfWeek(today)
-  const activeDays = new Set(
-    (completions.data ?? []).filter((c) => c.user_id === uid && c.completed_on >= toDateKey(weekStart)).map((c) => c.completed_on),
-  )
 
   const loading = tasks.isLoading || categories.isLoading || profile.isLoading
 
@@ -103,7 +111,13 @@ export default function TodayPage() {
                   doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
                   context={group ? { label: group.name } : cat ? { label: cat.name, color: cat.color } : null}
                   disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
-                  onToggle={() => toggler.toggle(task, todayKey, doneByMe)}
+                  onToggle={async () => {
+                    if (!doneByMe) settle(task.id)
+                    const lastOne = !doneToday && open === 1 && list.length > 1
+                    return toggler.toggle(task, todayKey, doneByMe, lastOne ? {
+                      completesDay: { tasks: list.filter((x) => x.doneToday?.user_id === uid).length + 1, xp: xpToday + XP_BY_DIFFICULTY[task.difficulty] },
+                    } : {})
+                  }}
                   onOpen={() => setEditing(task)}
                 />
               )
@@ -112,27 +126,9 @@ export default function TodayPage() {
         )}
       </section>
 
-      <section className="card">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-[15px] font-semibold">Diese Woche</h2>
-            <p className="text-[13px] text-muted">{activeDays.size === 0 ? 'Jeder Tag zählt für sich.' : `An ${activeDays.size} ${activeDays.size === 1 ? 'Tag' : 'Tagen'} aktiv`}</p>
-          </div>
-          <div className="flex gap-1.5" aria-label="Aktive Tage dieser Woche">
-            {WEEKDAY_SHORT.map((label, i) => {
-              const d = new Date(weekStart); d.setDate(d.getDate() + i)
-              const active = activeDays.has(toDateKey(d))
-              const isToday = i + 1 === isoWeekday(today)
-              return (
-                <div key={label} className="flex flex-col items-center gap-1">
-                  <span className={`text-[10px] font-semibold ${isToday ? 'text-accent' : 'text-muted'}`}>{label}</span>
-                  <div className={`h-[22px] w-[22px] rounded-full transition ${active ? 'bg-accent' : 'bg-fill'}`} />
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+      <StreakCard progress={progress.data} />
+
+      <NextMilestoneCard progress={progress.data} />
 
       <LifeRadar categories={categories.data ?? []} completions={completions.data ?? []} userId={uid} />
 

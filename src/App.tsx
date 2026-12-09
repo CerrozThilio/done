@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './lib/auth'
 import { isConfigured } from './lib/supabase'
 import { ToastProvider } from './components/Toast'
+import { CelebrationProvider } from './components/Celebration'
 import { Layout } from './components/Layout'
 import LoginPage from './pages/LoginPage'
 import SetupPage from './pages/SetupPage'
@@ -13,6 +14,7 @@ const GroupsPage = lazy(() => import('./pages/GroupsPage'))
 const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'))
 const RoutinesPage = lazy(() => import('./pages/RoutinesPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const StatsPage = lazy(() => import('./pages/StatsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true } },
@@ -31,6 +33,7 @@ function Gate() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
+          <Route path="statistik" element={<StatsPage />} />
           <Route path="gruppen" element={<GroupsPage />} />
           <Route path="gruppen/:id" element={<GroupDetailPage />} />
           <Route path="routinen" element={<RoutinesPage />} />
@@ -48,9 +51,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <BrowserRouter>
-            <Gate />
-          </BrowserRouter>
+          <CelebrationProvider>
+            <BrowserRouter>
+              <Gate />
+            </BrowserRouter>
+          </CelebrationProvider>
         </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
