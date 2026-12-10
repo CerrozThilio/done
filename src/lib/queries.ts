@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useUserId } from './auth'
-import type { Category, Completion, Group, GroupKind, GroupMember, Profile, RoutineTemplate, Task } from './types'
+import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, RoutineTemplate, Task } from './types'
 import type { Difficulty } from './xp'
 import type { Recurrence } from './schedule'
 
@@ -13,11 +13,13 @@ async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Pr
 
 // ---------- Lesen ----------
 
+const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time'
+
 export function useProfile() {
   const uid = useUserId()
   return useQuery({
     queryKey: ['profile', uid],
-    queryFn: () => unwrap<Profile>(supabase.from('profiles').select('id, display_name').eq('id', uid).single()),
+    queryFn: () => unwrap<MyProfile>(supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', uid).single()),
   })
 }
 
@@ -235,6 +237,40 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: (display_name: string) =>
       unwrap(supabase.from('profiles').update({ display_name }).eq('id', uid)),
+    onSuccess: () => invalidate('profile', 'group-members'),
+  })
+}
+
+export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone'>
+
+/** Erinnerungs-Einstellungen; optimistisch, damit Schalter sofort reagieren */
+export function useUpdateReminders() {
+  const uid = useUserId()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: Partial<ReminderSettings>) =>
+      unwrap(supabase.from('profiles').update(patch).eq('id', uid)),
+    onMutate: (patch) => {
+      qc.setQueryData<MyProfile>(['profile', uid], (p) => (p ? { ...p, ...patch } : p))
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['profile', uid] }),
+  })
+}
+
+export interface OnboardingInput {
+  displayName: string
+  ratings: { category_id: string; score: number }[]
+  focus: string[]
+  timezone: string
+}
+
+export function useCompleteOnboarding() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: (i: OnboardingInput) =>
+      unwrap(supabase.rpc('complete_onboarding', {
+        p_display_name: i.displayName, p_ratings: i.ratings, p_focus: i.focus, p_timezone: i.timezone,
+      })),
     onSuccess: () => invalidate('profile', 'group-members'),
   })
 }
