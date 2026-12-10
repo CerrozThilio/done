@@ -27,12 +27,44 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
   Top-Aufgaben, Aktivitäts-Kalender (18 Wochen), Verlauf, persönliche Rekorde, Etappenziele
 - Alles serverseitig berechnet (`get_progress`, `claim_progress`, `get_stats`), Etappenziele nur über RPC vergeben
 
+## Stand v0.4: Onboarding & Erinnerungen
+
+- **Onboarding in einer Minute:** Name, Lebensrad selbst einschätzen (Zufriedenheit 1 bis 10, Radar zeichnet live mit),
+  bis zu drei Fokusbereiche (vorgeschlagen: die mit der niedrigsten Zufriedenheit), bis zu fünf Starter-Aufgaben,
+  erster Haken mit Feier, dann Erinnerungen. Wer schon Aufgaben hatte, überspringt es.
+- **Erinnerungen per Push:** morgens zur gewählten Zeit, abends nur, wenn heute noch nichts erledigt ist. Höchstens zwei am Tag.
+  Auf dem iPhone mit Anleitung zum Home-Bildschirm (Web-Push geht dort nur installiert, ab iOS 16.4).
+- **Versand serverseitig:** Edge Function `send-reminders` alle 15 Minuten; `claim_due_reminders()` trägt jede Erinnerung
+  vorher ins Log ein (keine Doppelten). Web Push ohne Abhängigkeiten (RFC 8291/8292, nur Web Crypto).
+- **Datum auf Deutsch:** Schnellwahl Heute / Morgen / Wochenende / Datum statt „mm/dd/yyyy“.
+
+### Erinnerungen einrichten (einmalig)
+
+1. Migration `20261210000001_onboarding_reminders.sql` einspielen.
+2. VAPID-Schlüssel erzeugen (`npx @pushforge/builder vapid` oder Node: ECDH P-256, base64url).
+   Vercel: `VITE_VAPID_PUBLIC_KEY`. Supabase → Edge Functions → Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (base64url `d`),
+   `VAPID_SUBJECT` (`mailto:…`), `CRON_SECRET` (beliebige lange Zeichenkette).
+3. Edge Function `send-reminders` deployen (`index.ts` + `webpush.ts`), **JWT-Prüfung aus** (geschützt über `x-cron-secret`).
+4. Cron im SQL-Editor:
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule('done-reminders', '*/15 * * * *', $$
+     select net.http_post(
+       url := 'https://<projekt-ref>.supabase.co/functions/v1/send-reminders',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+       body := '{}'::jsonb,
+       timeout_milliseconds := 10000
+     );
+   $$);
+   ```
+
 ## Prinzipien
 
 - **XP entstehen nur auf dem Server** (`complete_task()` in Postgres). Der Client kann keine XP oder Level schreiben.
 - **Privat by default:** Lebensbereiche und das Radar sieht nur die Person selbst. Gruppen sehen nur Gruppenaufgaben.
 - **Sanfte Level-Kurve:** Level L → L+1 braucht `100 + 25 · (L − 1)` XP. Fortschritt bleibt auch nach Monaten spürbar.
-- **Kein Schuldgefühl-Design:** keine reißenden Streaks, kein Ranking unter Partner*innen.
+- **Kein Schuldgefühl-Design:** keine reißenden Streaks, kein Ranking unter Partner*innen, Erinnerungen ohne Druck.
 
 ## Stack
 

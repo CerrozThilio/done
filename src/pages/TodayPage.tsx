@@ -11,6 +11,7 @@ import { TaskForm } from '../components/TaskForm'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { useProgress } from '../lib/progress'
 import { NextMilestoneCard, StreakCard } from '../components/StreakCard'
+import { ReminderNudge } from '../components/ReminderNudge'
 import type { Task } from '../lib/types'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 
@@ -125,6 +126,8 @@ export default function TodayPage() {
           </TaskList>
         )}
       </section>
+
+      <ReminderNudge />
 
       <StreakCard progress={progress.data} />
 
