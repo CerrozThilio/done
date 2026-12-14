@@ -1,4 +1,5 @@
 import { levelFromXP } from '../lib/xp'
+import { titleForLevel } from '../lib/library'
 
 function Ring({ progress, level }: { progress: number; level: number }) {
   const r = 34
@@ -16,7 +17,7 @@ function Ring({ progress, level }: { progress: number; level: number }) {
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">Level</div>
-          <div className="text-[28px] font-bold tracking-tight">{level}</div>
+          <div className="font-display text-[30px] font-semibold tracking-tight">{level}</div>
         </div>
       </div>
     </div>
@@ -30,8 +31,8 @@ export function LevelCard({ totalXP, xpToday }: { totalXP: number; xpToday: numb
     <div className="card flex items-center gap-4">
       <Ring progress={info.progress} level={info.level} />
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-semibold">Noch {remaining} XP bis Level {info.level + 1}</p>
-        <p className="mt-0.5 text-[13px] text-muted">{info.xpIntoLevel} von {info.xpNeeded} XP</p>
+        <p className="font-display text-[19px] font-semibold leading-tight">{titleForLevel(info.level)}</p>
+        <p className="mt-0.5 text-[13px] text-muted">Noch {remaining} XP bis Level {info.level + 1}</p>
         <div className="mt-3 flex gap-4 text-[13px]">
           <div><span className="font-semibold text-xp">+{xpToday}</span> <span className="text-muted">heute</span></div>
           <div><span className="font-semibold">{info.totalXP}</span> <span className="text-muted">gesamt</span></div>

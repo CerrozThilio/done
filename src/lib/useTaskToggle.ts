@@ -16,10 +16,9 @@ export interface ToggleContext {
 
 export function useTaskToggle() {
   const toast = useToast()
-  const celebrate = useCelebrate()
   const complete = useCompleteTask()
   const total = useTotalXP()
-  const qc = useQueryClient()
+  const celebrateAfter = useCelebrateAfter()
 
   return {
     pending: complete.isPending,
@@ -40,9 +39,15 @@ export function useTaskToggle() {
       }
     },
   }
+}
 
-  /** Serie, Etappenziele, Level-up und Tagesabschluss: alles serverseitig bestätigt */
-  async function celebrateAfter(before: number, gained: number, date: string, ctx: ToggleContext) {
+/** Serie, Etappenziele, Level-up und Tagesabschluss nach einer Erledigung: alles serverseitig bestätigt */
+export function useCelebrateAfter() {
+  const toast = useToast()
+  const celebrate = useCelebrate()
+  const qc = useQueryClient()
+
+  return async function celebrateAfter(before: number, gained: number, date: string, ctx: ToggleContext = {}, delay = 650) {
     const items: CelebrationItem[] = []
     const claim = await claimProgress()
     if (claim) void qc.invalidateQueries({ queryKey: ['completions', 'progress'] })
@@ -70,6 +75,7 @@ export function useTaskToggle() {
     if (ctx.completesDay) items.push({ type: 'day', ...ctx.completesDay })
 
     // Normales Abhaken feiert die Zeile selbst (Haken, Funken, +XP); die Bühne nur für Besonderes
-    if (items.length) setTimeout(() => celebrate(items), 650)
+    if (items.length) setTimeout(() => celebrate(items), delay)
+    return items
   }
 }

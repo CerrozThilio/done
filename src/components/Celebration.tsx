@@ -3,6 +3,7 @@ import { Check, CircleCheckBig, Flame, Moon, Star } from 'lucide-react'
 import { KIND_STYLE, milestoneCopy, streakWeekDays, type Milestone, type StreakInfo } from '../lib/progress'
 import { confetti, haptic, prefersReducedMotion } from '../lib/feedback'
 import { toDateKey } from '../lib/schedule'
+import { newTitleAt, titleForLevel } from '../lib/library'
 
 export type CelebrationItem =
   | { type: 'streak'; streak: StreakInfo }
@@ -97,8 +98,9 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
       : `Dein Rekord liegt bei ${s.longest} Tagen.`
   } else if (item.type === 'level') {
     unit = 'Level'
-    title = 'Level-up'
-    subtitle = `Noch ${item.xpToNext} XP bis Level ${item.level + 1}.`
+    const fresh = newTitleAt(item.level)
+    title = fresh ?? titleForLevel(item.level)
+    subtitle = fresh ? `Dein neuer Titel. Noch ${item.xpToNext} XP bis Level ${item.level + 1}.` : `Level-up. Noch ${item.xpToNext} XP bis Level ${item.level + 1}.`
   } else if (item.type === 'day') {
     unit = item.tasks === 1 ? 'Aufgabe heute' : 'Aufgaben heute'
     title = 'Alles erledigt für heute'
@@ -127,11 +129,11 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
 
         {bigNumber !== null && (
           <div className="animate-rise" style={{ animationDelay: '.12s' }}>
-            <div className="text-[64px] font-bold leading-none tracking-[-0.04em] tabular-nums">{counted.toLocaleString('de-DE')}</div>
+            <div className="font-display text-[68px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{counted.toLocaleString('de-DE')}</div>
             {unit && <div className="mt-1 text-[13px] font-semibold uppercase tracking-wider text-muted">{unit}</div>}
           </div>
         )}
-        <h2 className="animate-rise mt-3 text-[22px] font-bold tracking-[-0.02em]" style={{ animationDelay: '.2s' }}>{title}</h2>
+        <h2 className="font-display animate-rise mt-3 text-[24px] font-semibold tracking-[-0.01em]" style={{ animationDelay: '.2s' }}>{title}</h2>
         <p className="animate-rise mx-auto mt-1 max-w-[260px] text-[15px] text-muted" style={{ animationDelay: '.28s' }}>{subtitle}</p>
 
         {item.type === 'streak' && <StreakWeek streak={item.streak} />}

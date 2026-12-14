@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Repeat, UserRound } from 'lucide-react'
+import { Play, Repeat, UserRound } from 'lucide-react'
 import type { Task } from '../lib/types'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
@@ -15,6 +15,10 @@ interface Props {
   /** Liefert true, wenn der Server das Abhaken bestätigt hat */
   onToggle: () => Promise<boolean> | void
   onOpen: () => void
+  /** Routine: statt Abhaken öffnet sich der Player */
+  onPlay?: () => void
+  /** Abweichende XP-Anzeige, z. B. „bis 45“ bei Routinen */
+  xpLabel?: string
 }
 
 // Funken rund um den Haken: 8 Richtungen, leicht versetzt
@@ -24,7 +28,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   return { dx: `${Math.cos(a) * r}px`, dy: `${Math.sin(a) * r}px`, size: i % 2 ? 4 : 5 }
 })
 
-export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen }: Props) {
+export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel }: Props) {
   // Optimistisch: der Haken erscheint sofort, nicht erst nach der Server-Antwort
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
@@ -46,6 +50,13 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
 
   return (
     <div key={burst} className={`flex items-center gap-3 px-4 py-3 ${burst ? 'animate-row-flash' : ''}`}>
+      {onPlay && !shown ? (
+        <button onClick={onPlay} aria-label={`${task.title} starten`}
+          className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full text-white transition active:scale-90"
+          style={{ background: context?.color ?? 'var(--accent)' }}>
+          <Play size={12} fill="currentColor" strokeWidth={0} className="ml-[1px]" />
+        </button>
+      ) : (
       <button
         onClick={handle}
         disabled={disabled || optimistic !== null}
@@ -73,7 +84,8 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
           </>
         )}
       </button>
-      <button onClick={onOpen} className="min-w-0 flex-1 text-left">
+      )}
+      <button onClick={onPlay && !shown ? onPlay : onOpen} className="min-w-0 flex-1 text-left">
         <p className="truncate text-[16px]">
           <span className={`strike ${shown ? 'strike-on text-muted' : ''}`}>{task.title}</span>
         </p>
@@ -84,6 +96,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
               {context.label}
             </span>
           )}
+          {task.routine_id && <span className="inline-flex items-center gap-1 font-medium">Routine</span>}
           {task.recurrence !== 'none' && (
             <span className="inline-flex items-center gap-1"><Repeat size={11} />{describeRecurrence(task)}</span>
           )}
@@ -92,7 +105,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
         </div>
       </button>
       <span className="relative">
-        <span className={`text-[13px] font-semibold tabular-nums transition-colors ${shown ? 'text-muted' : 'text-xp'}`}>+{xp}</span>
+        <span className={`text-[13px] font-semibold tabular-nums transition-colors ${shown ? 'text-muted' : 'text-xp'}`}>{xpLabel ?? `+${xp}`}</span>
         {burst > 0 && shown && (
           <span aria-hidden className="animate-xp-float pointer-events-none absolute -top-1 right-0 whitespace-nowrap text-[15px] font-bold text-xp">+{xp} XP</span>
         )}

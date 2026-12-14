@@ -1,0 +1,236 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Check, Clock, Play, Repeat, Users } from 'lucide-react'
+import { useAdoptTemplate, useCategories, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
+import { AREAS, areaColor, iconFor } from '../lib/library'
+import { describeRecurrence } from '../lib/schedule'
+import { XP_BY_DIFFICULTY } from '../lib/xp'
+import { routineXP } from '../lib/library'
+import { Sheet } from '../components/Sheet'
+import { useToast } from '../components/Toast'
+import { friendlyError } from '../lib/errors'
+import type { RoutineTemplate } from '../lib/types'
+
+type Kind = 'routine' | 'pack'
+
+/** Kalenderwoche als Index: jede Woche eine andere Routine im Rampenlicht */
+function weekIndex(n: number) {
+  const d = new Date()
+  const start = new Date(d.getFullYear(), 0, 1)
+  return Math.floor((d.getTime() - start.getTime()) / (7 * 864e5)) % Math.max(1, n)
+}
+
+export default function DiscoverPage() {
+  const templates = useRoutineTemplates()
+  const routines = useRoutines()
+  const tasks = useTasks()
+  const navigate = useNavigate()
+  const [kind, setKind] = useState<Kind>('routine')
+  const [area, setArea] = useState<string | null>(null)
+  const [selected, setSelected] = useState<RoutineTemplate | null>(null)
+
+  // Übernommene Vorlage -> meine aktive Routine
+  const ownedByTemplate = useMemo(() => {
+    const active = new Set((tasks.data ?? []).map((t) => t.routine_id).filter(Boolean))
+    return new Map((routines.data ?? []).filter((r) => r.template_id && active.has(r.id)).map((r) => [r.template_id!, r.id]))
+  }, [routines.data, tasks.data])
+
+  const all = templates.data ?? []
+  const ofKind = all.filter((t) => t.kind === kind)
+  const list = ofKind.filter((t) => !area || t.suggested_category === area)
+  const featured = kind === 'routine' && !area && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
+
+  return (
+    <div className="space-y-5">
+      <header className="pt-3">
+        <h1 className="large-title">Entdecken</h1>
+        <p className="mt-1 text-[15px] text-muted">Ausprobieren, übernehmen, anpassen. Für dich allein oder mit deinen Leuten.</p>
+      </header>
+
+      <div className="segmented grid-cols-2" role="tablist">
+        {(['routine', 'pack'] as const).map((k) => (
+          <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`segment py-2 ${kind === k ? 'segment-on' : ''}`}>
+            {k === 'routine' ? `Routinen · ${all.filter((t) => t.kind === 'routine').length}` : `Pakete · ${all.filter((t) => t.kind === 'pack').length}`}
+          </button>
+        ))}
+      </div>
+
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <AreaChip label="Alle" active={!area} onClick={() => setArea(null)} />
+        {AREAS.filter((a) => ofKind.some((t) => t.suggested_category === a.name)).map((a) => (
+          <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
+        ))}
+      </div>
+
+      {templates.isLoading ? (
+        <div className="glass h-60 animate-pulse rounded-[24px]" />
+      ) : (
+        <>
+          {featured && (
+            <FeaturedCard t={featured} owned={ownedByTemplate.get(featured.id)} onOpen={() => setSelected(featured)}
+              onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            {list.filter((t) => t !== featured).map((t) => (
+              <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
+            ))}
+          </div>
+          {kind === 'pack' && (
+            <p className="px-1 text-center text-[13px] text-muted">Pakete sind Aufgaben-Sets. Du kannst sie für dich oder direkt für eine Gruppe übernehmen, zum Beispiel deine WG.</p>
+          )}
+        </>
+      )}
+
+      <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.kind === 'pack' ? 'Paket' : 'Routine'}>
+        {selected && <TemplateDetail key={selected.id} t={selected} ownedRoutineId={ownedByTemplate.get(selected.id)} onDone={() => setSelected(null)} />}
+      </Sheet>
+    </div>
+  )
+}
+
+function AreaChip({ label, color, active, onClick }: { label: string; color?: string; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-pressed={active}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-semibold transition active:scale-95 ${active ? 'bg-[var(--ink)] text-[var(--bg)]' : 'glass text-fg'}`}>
+      {color && <span className="h-2 w-2 rounded-full" style={{ background: color }} />}{label}
+    </button>
+  )
+}
+
+function meta(t: RoutineTemplate) {
+  if (t.kind === 'pack') return `${t.routine_template_items.length} Aufgaben`
+  return `${t.routine_template_items.length} Schritte · ${t.duration_min ?? 5} Min`
+}
+
+function FeaturedCard({ t, owned, onOpen, onPlay }: { t: RoutineTemplate; owned?: string; onOpen: () => void; onPlay: () => void }) {
+  const color = areaColor(t.suggested_category)
+  const Icon = iconFor(t.icon)
+  return (
+    <div className="overflow-hidden rounded-[26px] bg-[var(--paper)] shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.25)]">
+      <button onClick={onOpen} className="relative block h-36 w-full overflow-hidden p-5 text-left" style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}>
+        <Icon aria-hidden className="absolute -right-4 -top-4 text-white/25" size={150} strokeWidth={1.2} />
+        <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-white/85">Routine der Woche</p>
+        <h2 className="font-display mt-1 text-[30px] font-semibold leading-tight text-white">{t.title}</h2>
+        <p className="mt-0.5 text-[14px] font-medium text-white/85">{t.goal} · {meta(t)}</p>
+      </button>
+      <div className="p-4">
+        <p className="text-[15px] leading-snug text-muted">{t.description}</p>
+        <div className="mt-3.5 flex gap-2.5">
+          <button onClick={onPlay} className="btn flex-1 bg-[var(--ink)] text-[var(--bg)]"><Play size={15} fill="currentColor" />{owned ? 'Starten' : 'Ausprobieren'}</button>
+          <button onClick={onOpen} className="btn flex-1 bg-fill text-fg">{owned ? 'Details' : 'Übernehmen'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TemplateCard({ t, owned, onOpen }: { t: RoutineTemplate; owned: boolean; onOpen: () => void }) {
+  const color = areaColor(t.suggested_category)
+  const Icon = iconFor(t.icon)
+  return (
+    <button onClick={onOpen} className="relative flex flex-col rounded-[22px] bg-[var(--paper)] p-3.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_22px_-14px_rgb(0_0_0/0.22)] transition active:scale-[0.98]">
+      <span className="grid h-11 w-11 place-items-center rounded-[14px]" style={{ background: `${color}1c`, color }}>
+        <Icon size={22} strokeWidth={2.1} />
+      </span>
+      {owned && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-positive text-white" aria-label="Übernommen"><Check size={14} strokeWidth={3} /></span>}
+      <p className="mt-3 text-[16px] font-semibold leading-tight">{t.title}</p>
+      <p className="mt-1 text-[12px] font-medium text-muted">{t.goal}</p>
+      <p className="mt-auto pt-2 text-[12px] text-muted">{meta(t)}</p>
+    </button>
+  )
+}
+
+function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; ownedRoutineId?: string; onDone: () => void }) {
+  const navigate = useNavigate()
+  const categories = useCategories()
+  const groups = useGroups()
+  const adopt = useAdoptTemplate()
+  const toast = useToast()
+  const color = areaColor(t.suggested_category)
+  const Icon = iconFor(t.icon)
+  const [picked, setCategoryId] = useState('')
+  // Kategorien können nach dem Öffnen nachladen: Vorschlag dann ableiten statt einfrieren
+  const categoryId = picked || (categories.data?.find((c) => c.name === t.suggested_category)?.id ?? categories.data?.[0]?.id ?? '')
+  const [target, setTarget] = useState<string>('me') // 'me' oder Gruppen-ID
+  const items = t.routine_template_items
+  const isRoutine = t.kind === 'routine'
+
+  async function onAdopt() {
+    try {
+      const groupId = !isRoutine && target !== 'me' ? target : null
+      const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId })
+      if (res.kind === 'routine') {
+        toast('Routine übernommen. Sie steht ab jetzt in deinem Tag.')
+      } else {
+        const g = groups.data?.find((x) => x.id === groupId)
+        toast(g ? `${res.count} Aufgaben für ${g.name} angelegt` : `${res.count} Aufgaben übernommen`)
+      }
+      onDone()
+    } catch (err) { toast(friendlyError(err), 'error') }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col items-center text-center">
+        <span className="grid h-16 w-16 place-items-center rounded-[20px] text-white" style={{ background: color }}><Icon size={30} strokeWidth={2} /></span>
+        <h3 className="font-display mt-3 text-[28px] font-semibold leading-tight">{t.title}</h3>
+        <p className="mt-1 max-w-80 text-[15px] text-muted">{t.description}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{t.suggested_category}</span>
+          {isRoutine && <span className="inline-flex items-center gap-1"><Clock size={12} />ca. {t.duration_min} Min</span>}
+          {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(t)}</span>}
+          {isRoutine && <span className="font-semibold text-xp">bis zu {routineXP(items.length, items.length)} XP</span>}
+        </div>
+      </div>
+
+      <ol className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-fill">
+        {items.map((i, n) => (
+          <li key={i.id} className="flex items-start gap-3 px-4 py-3">
+            {isRoutine && <span className="font-display mt-0.5 w-5 shrink-0 text-[15px] font-semibold" style={{ color }}>{n + 1}</span>}
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-medium">{i.title}</p>
+              <p className="text-[13px] text-muted">{isRoutine ? i.instruction : describeRecurrence(i)}</p>
+            </div>
+            {isRoutine
+              ? i.duration_sec ? <span className="shrink-0 text-[13px] tabular-nums text-muted">{Math.floor(i.duration_sec / 60)}:{String(i.duration_sec % 60).padStart(2, '0')}</span> : null
+              : <span className="shrink-0 text-[13px] font-semibold text-xp">+{XP_BY_DIFFICULTY[i.difficulty]}</span>}
+          </li>
+        ))}
+      </ol>
+
+      {ownedRoutineId ? (
+        <button className="btn w-full py-3.5 text-white" style={{ background: color }} onClick={() => navigate(`/spielen/${ownedRoutineId}`)}>
+          <Play size={16} fill="currentColor" />Jetzt starten
+        </button>
+      ) : (
+        <>
+          {!isRoutine && (groups.data?.length ?? 0) > 0 && (
+            <div>
+              <label className="label" htmlFor="ptarget">Für wen?</label>
+              <select id="ptarget" className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
+                <option value="me">Nur für mich</option>
+                {groups.data!.map((g) => <option key={g.id} value={g.id}>Gruppe: {g.name}</option>)}
+              </select>
+            </div>
+          )}
+          {(isRoutine || target === 'me') && (
+            <div>
+              <label className="label" htmlFor="rcat">Zählt für</label>
+              <select id="rcat" className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                {(categories.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+          )}
+          <div className="flex gap-2.5">
+            {isRoutine && (
+              <button className="btn flex-1 bg-fill py-3.5 text-fg" onClick={() => navigate(`/probieren/${t.slug}`)}><Play size={15} fill="currentColor" />Ausprobieren</button>
+            )}
+            <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (!categoryId && target === 'me')}>
+              {!isRoutine && target !== 'me' ? <><Users size={16} />Für Gruppe übernehmen</> : 'Übernehmen'}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

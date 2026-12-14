@@ -77,7 +77,7 @@ update profiles set reminder_enabled = true,
 reset role;
 set role reminder_runner;
 create temp table run1 as select * from claim_due_reminders();
-select count(*) = 2 as both_due, bool_and(open_count = 6) as open_count_ok_routine_plus_one,
+select count(*) = 2 as both_due, bool_and(open_count = 2) as open_count_ok_routine_plus_one,
        bool_and(display_name = 'Chris') as name_in_payload from run1;
 -- Zweiter Lauf: nichts doppelt
 select count(*) = 0 as no_duplicates from claim_due_reminders();

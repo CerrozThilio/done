@@ -5,8 +5,10 @@
    Alle Farben als Variablen, damit Hell/Dunkel automatisch folgt.
 ---------------------------------------------------------------- */
 :root {
-  --bg: #f2f2f7;
-  --fg: #0b0b0f;
+  --bg: #f7f5f0;
+  --fg: #1c1b19;
+  --ink: #1c1b19;
+  --paper: #fffdf9;
   --muted: rgb(60 60 67 / 0.6);
   --hairline: rgb(60 60 67 / 0.14);
   --fill: rgb(118 118 128 / 0.12);
@@ -17,24 +19,26 @@
   --xp: #ff9500;
   --danger: #ff3b30;
 
-  --glass-bg: rgb(255 255 255 / 0.58);
-  --glass-bg-strong: rgb(255 255 255 / 0.78);
+  --glass-bg: rgb(255 253 249 / 0.7);
+  --glass-bg-strong: rgb(255 253 249 / 0.86);
   --glass-border: rgb(255 255 255 / 0.7);
   --glass-hi: rgb(255 255 255 / 0.9);
   --glass-lo: rgb(255 255 255 / 0.25);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.07);
 
-  --blob-1: #8ec5ff;
-  --blob-2: #b8f0d9;
-  --blob-3: #ffd1e3;
-  --blob-4: #ffe2b8;
+  --blob-1: #ffdcc2;
+  --blob-2: #d9ecdf;
+  --blob-3: #f5d9e6;
+  --blob-4: #dde4ff;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --fg: #f5f5f7;
+    --bg: #0d0d0c;
+    --fg: #f5f3ee;
+    --ink: #f5f3ee;
+    --paper: #1c1b19;
     --muted: rgb(235 235 245 / 0.6);
     --hairline: rgb(255 255 255 / 0.12);
     --fill: rgb(118 118 128 / 0.24);
@@ -71,6 +75,7 @@
   --color-positive: var(--positive);
   --color-xp: var(--xp);
   --color-danger: var(--danger);
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Inter", "Segoe UI", sans-serif;
 }
 
@@ -92,7 +97,7 @@ body {
     radial-gradient(40rem 30rem at 10% 70%, var(--blob-2), transparent 60%),
     radial-gradient(34rem 26rem at 95% 95%, var(--blob-4), transparent 60%),
     var(--bg);
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 /* Glas-Material: Unschärfe + Sättigung + Lichtkante oben, Schatten unten */
@@ -112,7 +117,9 @@ body {
 }
 
 @utility card { @apply glass rounded-[22px] p-4; }
-@utility large-title { @apply text-[34px] font-bold leading-[1.1] tracking-[-0.02em]; }
+/* Edle Display-Schrift für große Momente: Fraunces mit weichen Kanten */
+@utility font-display { font-family: var(--font-display); font-variation-settings: "SOFT" 60, "WONK" 0; }
+@utility large-title { @apply font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.015em]; }
 @utility section-title { @apply text-[20px] font-semibold tracking-[-0.015em]; }
 @utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-semibold transition active:scale-[0.97] active:opacity-80 disabled:opacity-40; }
 @utility btn-primary { @apply btn bg-accent text-white; }

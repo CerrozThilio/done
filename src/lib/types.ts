@@ -61,6 +61,7 @@ export interface Task {
   due_date: string | null
   archived_at: string | null
   created_at: string
+  routine_id: string | null
 }
 
 export interface Completion {
@@ -73,21 +74,49 @@ export interface Completion {
   xp: number
 }
 
+export interface TemplateItem {
+  id: string
+  title: string
+  instruction: string | null
+  duration_sec: number | null
+  difficulty: Difficulty
+  recurrence: Recurrence
+  weekdays: number[]
+  sort_order: number
+}
+
 export interface RoutineTemplate {
   id: string
   slug: string
+  /** routine = Schritte für den Player, pack = Aufgaben-Set (auch für Gruppen) */
+  kind: 'routine' | 'pack'
   title: string
   description: string
   icon: string
   suggested_category: string
-  routine_template_items: {
-    id: string
-    title: string
-    difficulty: Difficulty
-    recurrence: Recurrence
-    weekdays: number[]
-    sort_order: number
-  }[]
+  goal: string | null
+  recurrence: Recurrence
+  weekdays: number[]
+  difficulty: Difficulty
+  duration_min: number | null
+  routine_template_items: TemplateItem[]
+}
+
+export interface RoutineStep {
+  id: string
+  title: string
+  instruction: string | null
+  duration_sec: number | null
+  sort_order: number
+}
+
+export interface Routine {
+  id: string
+  template_id: string | null
+  title: string
+  description: string | null
+  icon: string
+  routine_steps: RoutineStep[]
 }
 
 export const GROUP_KIND_LABEL: Record<GroupKind, string> = {

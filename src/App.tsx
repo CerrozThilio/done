@@ -14,7 +14,8 @@ import { ONBOARDING_FLAG } from './lib/onboarding'
 
 const GroupsPage = lazy(() => import('./pages/GroupsPage'))
 const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'))
-const RoutinesPage = lazy(() => import('./pages/RoutinesPage'))
+const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
+const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
@@ -53,12 +54,15 @@ function Onboarded() {
   return (
     <Suspense fallback={<Spinner />}>
       <Routes>
+        <Route path="spielen/:routineId" element={<PlayerPage />} />
+        <Route path="probieren/:slug" element={<PlayerPage />} />
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
           <Route path="statistik" element={<StatsPage />} />
           <Route path="gruppen" element={<GroupsPage />} />
           <Route path="gruppen/:id" element={<GroupDetailPage />} />
-          <Route path="routinen" element={<RoutinesPage />} />
+          <Route path="entdecken" element={<DiscoverPage />} />
+          <Route path="routinen" element={<Navigate to="/entdecken" replace />} />
           <Route path="profil" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

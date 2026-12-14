@@ -1,11 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { ChartNoAxesColumn, CircleCheckBig, Sparkles, UserRound, UsersRound } from 'lucide-react'
+import { ChartNoAxesColumn, CircleCheckBig, Compass, UserRound, UsersRound } from 'lucide-react'
 
 const NAV = [
   { to: '/', label: 'Heute', icon: CircleCheckBig, end: true },
   { to: '/statistik', label: 'Statistik', icon: ChartNoAxesColumn },
   { to: '/gruppen', label: 'Gruppen', icon: UsersRound },
-  { to: '/routinen', label: 'Routinen', icon: Sparkles },
+  { to: '/entdecken', label: 'Entdecken', icon: Compass },
   { to: '/profil', label: 'Profil', icon: UserRound },
 ]
 
