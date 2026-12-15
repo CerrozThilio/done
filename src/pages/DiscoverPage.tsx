@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Check, Clock, Play, Repeat, Users } from 'lucide-react'
-import { useAdoptTemplate, useCategories, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Check, ChevronRight, Clock, Play, Repeat, Users } from 'lucide-react'
+import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
 import { AREAS, areaColor, iconFor } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
@@ -10,6 +10,9 @@ import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
 import type { RoutineTemplate } from '../lib/types'
+import { useAuth } from '../lib/auth'
+import { radarPoints } from '../lib/plan'
+import { toDateKey } from '../lib/schedule'
 
 type Kind = 'routine' | 'pack'
 
@@ -26,7 +29,12 @@ export default function DiscoverPage() {
   const tasks = useTasks()
   const navigate = useNavigate()
   const [kind, setKind] = useState<Kind>('routine')
-  const [area, setArea] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const [area, setArea] = useState<string | null>(() => params.get('bereich'))
+  const uid = useAuth().session!.user.id
+  const categories = useCategories()
+  const since = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
+  const completions = useCompletionsSince(since)
   const [selected, setSelected] = useState<RoutineTemplate | null>(null)
 
   // Übernommene Vorlage -> meine aktive Routine
@@ -40,12 +48,30 @@ export default function DiscoverPage() {
   const list = ofKind.filter((t) => !area || t.suggested_category === area)
   const featured = kind === 'routine' && !area && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
 
+  // Passt zu deinem Rad: der leiseste Bereich der letzten 30 Tage, für den es Routinen gibt
+  const quiet = useMemo(() => {
+    const pts = radarPoints(categories.data ?? [], completions.data ?? [], uid)
+    if (pts.length < 3 || pts.every((p) => p.xp === 0)) return null
+    return [...pts].sort((a, b) => a.xp - b.xp).find((p) => all.some((t) => t.kind === 'routine' && t.suggested_category === p.name)) ?? null
+  }, [categories.data, completions.data, uid, templates.data]) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="space-y-5">
       <header className="pt-3">
         <h1 className="large-title">Entdecken</h1>
         <p className="mt-1 text-[15px] text-muted">Ausprobieren, übernehmen, anpassen. Für dich allein oder mit deinen Leuten.</p>
       </header>
+
+      {quiet && !area && (
+        <button onClick={() => { setKind('routine'); setArea(quiet.name) }} className="card flex w-full items-center gap-3 py-3.5 text-left transition active:scale-[0.99]">
+          <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: areaColor(quiet.name) }} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-muted">Passt zu deinem Rad</p>
+            <p className="text-[15px]"><span className="font-semibold">{quiet.name}</span> {quiet.xp === 0 ? 'kam zuletzt nicht vor.' : 'war zuletzt eher leise.'} Hier sind Ideen.</p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-muted" />
+        </button>
+      )}
 
       <div className="segmented grid-cols-2" role="tablist">
         {(['routine', 'pack'] as const).map((k) => (

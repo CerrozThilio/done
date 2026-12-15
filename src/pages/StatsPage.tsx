@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useMemo, useState, type ReactNode } from 'react'
 import { CalendarDays, Clock, Lightbulb, Sprout, TrendingUp, Trophy } from 'lucide-react'
 import {
   bestWeekday, bestWindow, changePercent, daypartTotals, KIND_STYLE, milestoneCopy, nextLabel,
@@ -19,23 +18,15 @@ const fmt = (n: number) => n.toLocaleString('de-DE')
 const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })
 const hourLabel = (h: number) => `${h} Uhr`
 
-export default function StatsPage() {
+/** Reiter „Statistik“ in Fortschritt: Zahlen, Muster und Rekorde */
+export function StatsView() {
   const [period, setPeriod] = useState<Period>(30)
   const stats = useStats(period)
   const progress = useProgress()
-  const location = useLocation()
   const s = stats.data
-
-  useEffect(() => {
-    if (location.hash && progress.data) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [location.hash, progress.data])
 
   return (
     <div className="space-y-5">
-      <header className="pt-3">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Dein Fortschritt</p>
-        <h1 className="large-title">Statistik</h1>
-      </header>
 
       <div className="segmented grid-cols-4" role="tablist" aria-label="Zeitraum">
         {PERIODS.map((p) => (
@@ -50,6 +41,7 @@ export default function StatsPage() {
       ) : (
         <div className={`space-y-5 transition-opacity ${stats.isFetching ? 'opacity-70' : ''}`}>
           <SummaryTiles s={s} streak={progress.data?.streak} />
+          <SectionTitle>Muster</SectionTitle>
           {s.totals.tasks === 0 ? (
             <div className="card py-7 text-center">
               <p className="text-[17px] font-semibold">In diesem Zeitraum noch nichts erledigt</p>
@@ -64,15 +56,18 @@ export default function StatsPage() {
               <TaskTypes s={s} />
             </>
           )}
+          <SectionTitle>Verlauf und Rekorde</SectionTitle>
           <Heatmap s={s} />
           <Weekly s={s} />
           <Records s={s} />
         </div>
       )}
-
-      <Milestones />
     </div>
   )
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h2 className="section-title px-1 pt-2">{children}</h2>
 }
 
 // ---------- Bausteine ----------
@@ -387,7 +382,7 @@ function Records({ s }: { s: Stats }) {
   )
 }
 
-function Milestones() {
+export function Milestones() {
   const progress = useProgress()
   const [all, setAll] = useState(false)
   const p = progress.data
