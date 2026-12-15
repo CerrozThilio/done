@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'Done',
         description: 'Erledigen. Wachsen. Zusammen.',
         lang: 'de',
-        theme_color: '#f2f2f7',
-        background_color: '#f2f2f7',
+        theme_color: '#f7f5f0',
+        background_color: '#f7f5f0',
         display: 'standalone',
         start_url: '/',
         icons: [

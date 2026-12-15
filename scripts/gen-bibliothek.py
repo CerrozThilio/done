@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Erzeugt aus content/bibliothek.txt eine SQL-Migration für die Routinen-Bibliothek.
+
+Aufruf: python3 scripts/gen-bibliothek.py content/bibliothek.txt supabase/migrations/<datei>.sql
+Die Migration ist idempotent: Vorlagen werden per slug aktualisiert, ihre Schritte neu geschrieben,
+Vorlagen, die nicht mehr in der Datei stehen, werden entfernt (übernommene Routinen bleiben erhalten).
+"""
+import sys
+
+VALID_REC = {'daily', 'weekly', 'none'}
+VALID_DIFF = {'easy', 'medium', 'hard'}
+
+
+def q(s):
+    return "'" + s.replace("'", "''") + "'"
+
+
+def arr(days):
+    return "'{" + ",".join(str(d) for d in days) + "}'"
+
+
+def parse_rec(s):
+    s = s.strip()
+    if s.startswith('weekly:'):
+        days = [int(x) for x in s.split(':', 1)[1].split(',')]
+        assert all(1 <= d <= 7 for d in days), s
+        return 'weekly', days
+    assert s in VALID_REC, s
+    return s, []
+
+
+def parse(path):
+    items, cur = [], None
+    for n, raw in enumerate(open(path, encoding='utf-8'), 1):
+        line = raw.rstrip('\n')
+        if not line.strip() or line.startswith('#'):
+            continue
+        if line[:2] in ('R ', 'P '):
+            parts = [p.strip() for p in line[2:].split('|')]
+            assert len(parts) == 8, f'Zeile {n}: 8 Felder erwartet'
+            slug, title, area, goal, rec, diff, icon, desc = parts
+            cur = {'kind': 'routine' if line[0] == 'R' else 'pack', 'slug': slug, 'title': title, 'area': area,
+                   'goal': goal, 'icon': icon, 'desc': desc, 'steps': []}
+            if cur['kind'] == 'routine':
+                cur['rec'], cur['days'] = parse_rec(rec)
+                assert diff in VALID_DIFF, f'Zeile {n}'
+                cur['diff'] = diff
+            items.append(cur)
+        elif line.startswith('- '):
+            assert cur, f'Zeile {n}: Schritt ohne Vorlage'
+            parts = [p.strip() for p in line[2:].split('|')]
+            if cur['kind'] == 'routine':
+                assert len(parts) == 3, f'Zeile {n}'
+                cur['steps'].append({'title': parts[0], 'text': parts[1], 'sec': int(parts[2] or 0)})
+            else:
+                assert len(parts) == 4, f'Zeile {n}'
+                title, diff, rec, days = parts
+                assert diff in VALID_DIFF and rec in VALID_REC, f'Zeile {n}'
+                d = [int(x) for x in days.split(',')] if days else []
+                assert (rec == 'weekly') == bool(d), f'Zeile {n}: weekly braucht Wochentage'
+                cur['steps'].append({'title': title, 'diff': diff, 'rec': rec, 'days': d})
+        else:
+            raise SystemExit(f'Zeile {n}: unbekanntes Format')
+    slugs = [i['slug'] for i in items]
+    assert len(slugs) == len(set(slugs)), 'doppelter slug'
+    for i in items:
+        assert i['steps'], f"{i['slug']} hat keine Schritte"
+    return items
+
+
+def minutes(r):
+    # Ungetimte Schritte zählen mit ca. 40 Sekunden
+    total = sum(s['sec'] or 40 for s in r['steps'])
+    return max(1, round(total / 60))
+
+
+def main(src, dst):
+    items = parse(src)
+    out = ['-- Erzeugt von scripts/gen-bibliothek.py aus content/bibliothek.txt. Nicht von Hand ändern.',
+           f'-- {sum(i["kind"] == "routine" for i in items)} Routinen, {sum(i["kind"] == "pack" for i in items)} Pakete', '']
+    out.append('delete from public.routine_templates where slug not in (' + ', '.join(q(i['slug']) for i in items) + ');')
+    out.append('')
+    for n, i in enumerate(items, 1):
+        if i['kind'] == 'routine':
+            rec, days, diff, dur = q(i['rec']), arr(i['days']), q(i['diff']), str(minutes(i))
+        else:
+            rec, days, diff, dur = "'none'", "'{}'", "'medium'", 'null'
+        out.append(
+            'insert into public.routine_templates (slug, kind, title, description, icon, suggested_category, goal, recurrence, weekdays, difficulty, duration_min, sort_order) values ('
+            + ', '.join([q(i['slug']), q(i['kind']), q(i['title']), q(i['desc']), q(i['icon']), q(i['area']), q(i['goal']),
+                         rec + '::public.recurrence', days + '::smallint[]', diff + '::public.difficulty', dur, str(n)])
+            + ')\n  on conflict (slug) do update set kind = excluded.kind, title = excluded.title, description = excluded.description, '
+            'icon = excluded.icon, suggested_category = excluded.suggested_category, goal = excluded.goal, recurrence = excluded.recurrence, '
+            'weekdays = excluded.weekdays, difficulty = excluded.difficulty, duration_min = excluded.duration_min, sort_order = excluded.sort_order;')
+        out.append(f"delete from public.routine_template_items where template_id = (select id from public.routine_templates where slug = {q(i['slug'])});")
+        rows = []
+        for k, s in enumerate(i['steps'], 1):
+            if i['kind'] == 'routine':
+                rows.append(f"({q(s['title'])}, {q(s['text'])}, {s['sec'] or 'null'}, 'easy', 'none', '{{}}', {k})")
+            else:
+                rows.append(f"({q(s['title'])}, null, null, {q(s['diff'])}, {q(s['rec'])}, {arr(s['days'])}, {k})")
+        out.append('insert into public.routine_template_items (template_id, title, instruction, duration_sec, difficulty, recurrence, weekdays, sort_order)\n'
+                   f"select t.id, v.title, v.instruction::text, v.duration_sec::integer, v.difficulty::public.difficulty, v.recurrence::public.recurrence, v.weekdays::smallint[], v.sort_order\n"
+                   f"from public.routine_templates t, (values\n  " + ',\n  '.join(rows) + '\n'
+                   ') as v(title, instruction, duration_sec, difficulty, recurrence, weekdays, sort_order)\n'
+                   f"where t.slug = {q(i['slug'])};")
+        out.append('')
+    open(dst, 'w', encoding='utf-8').write('\n'.join(out))
+    print(f'{len(items)} Vorlagen -> {dst}')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:3])

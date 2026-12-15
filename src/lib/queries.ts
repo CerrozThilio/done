@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useUserId } from './auth'
-import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, RoutineTemplate, Task } from './types'
+import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task } from './types'
 import type { Difficulty } from './xp'
 import type { Recurrence } from './schedule'
 
@@ -222,12 +222,43 @@ export function useSetGroupCategory() {
   })
 }
 
-export function useAdoptRoutine() {
+export interface AdoptResult { kind: 'routine' | 'pack'; count: number; routine_id?: string; task_id?: string }
+
+/** Vorlage übernehmen: Routine (persönlich) oder Paket (für mich oder eine Gruppe) */
+export function useAdoptTemplate() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: ({ templateId, categoryId }: { templateId: string; categoryId: string }) =>
-      unwrap<number>(supabase.rpc('adopt_routine', { p_template_id: templateId, p_category_id: categoryId })),
-    onSuccess: () => invalidate('tasks'),
+    mutationFn: ({ templateId, categoryId, groupId }: { templateId: string; categoryId: string | null; groupId?: string | null }) =>
+      unwrap<AdoptResult>(supabase.rpc('adopt_template', {
+        p_template_id: templateId, p_category_id: categoryId, p_group_id: groupId ?? null,
+      })),
+    onSuccess: () => invalidate('tasks', 'routines'),
+  })
+}
+
+/** Meine Routinen mit Schritten (RLS: nur eigene) */
+export function useRoutines() {
+  return useQuery({
+    queryKey: ['routines'],
+    queryFn: () =>
+      unwrap<Routine[]>(
+        supabase.from('routines').select('id, template_id, title, description, icon, routine_steps(*)')
+          .order('created_at').order('sort_order', { referencedTable: 'routine_steps' }),
+      ),
+  })
+}
+
+export interface RoutineRunResult { xp: number; steps_done: number; steps_total: number; completion_id: string; task_id: string }
+
+/** Durchlauf abschließen: XP entsteht serverseitig */
+export function useCompleteRoutine() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ routineId, stepsDone, durationSec, date }: { routineId: string; stepsDone: number; durationSec: number; date: string }) =>
+      unwrap<RoutineRunResult>(supabase.rpc('complete_routine', {
+        p_routine_id: routineId, p_steps_done: stepsDone, p_duration_sec: durationSec, p_date: date,
+      })),
+    onSuccess: () => invalidate('completions'),
   })
 }
 
