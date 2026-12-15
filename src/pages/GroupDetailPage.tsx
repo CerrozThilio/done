@@ -77,7 +77,7 @@ export default function GroupDetailPage() {
   return (
     <div className="space-y-5">
       <header className="pt-2">
-        <Link to="/gruppen" className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />Gruppen</Link>
+        <Link to="/gruppen" className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />Gemeinsam</Link>
         <div className="mt-2 flex items-center gap-3">
           <IconTile icon={style.icon} color={style.color} size={44} />
           <div className="min-w-0">

@@ -17,7 +17,8 @@ const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'))
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
-const StatsPage = lazy(() => import('./pages/StatsPage'))
+const FortschrittPage = lazy(() => import('./pages/FortschrittPage'))
+const PlanPage = lazy(() => import('./pages/PlanPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
 const queryClient = new QueryClient({
@@ -58,7 +59,9 @@ function Onboarded() {
         <Route path="probieren/:slug" element={<PlayerPage />} />
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
-          <Route path="statistik" element={<StatsPage />} />
+          <Route path="fortschritt" element={<FortschrittPage />} />
+          <Route path="statistik" element={<Navigate to="/fortschritt?ansicht=statistik" replace />} />
+          <Route path="planen" element={<PlanPage />} />
           <Route path="gruppen" element={<GroupsPage />} />
           <Route path="gruppen/:id" element={<GroupDetailPage />} />
           <Route path="entdecken" element={<DiscoverPage />} />

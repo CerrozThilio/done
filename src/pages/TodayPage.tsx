@@ -1,20 +1,21 @@
 import { useMemo, useRef, useState } from 'react'
-import { Play, Plus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTotalXP } from '../lib/queries'
 import { areaColor, estimateMinutes, iconFor, routineXP } from '../lib/library'
 import { isDueOn, toDateKey } from '../lib/schedule'
-import { LevelCard } from '../components/LevelCard'
-import { LifeRadar } from '../components/LifeRadar'
+import { StatusStrip } from '../components/StatusStrip'
 import { TaskList, TaskRow } from '../components/TaskRow'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { useProgress } from '../lib/progress'
-import { NextMilestoneCard, StreakCard } from '../components/StreakCard'
-import { ReminderNudge } from '../components/ReminderNudge'
-import type { Category, Routine, Task } from '../lib/types'
+import { NextMilestoneCard } from '../components/StreakCard'
+import { ReminderNudge, reminderNudgePending } from '../components/ReminderNudge'
+import { closestNext } from '../lib/progress'
+import { isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
+import type { Category, Completion, Routine, Task } from '../lib/types'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 
 function greeting() {
@@ -58,13 +59,12 @@ export default function TodayPage() {
   const [creating, setCreating] = useState(false)
 
   const catById = new Map((categories.data ?? []).map((c) => [c.id, c]))
-  const groupById = new Map((groups.data ?? []).map((g) => [g.id, g]))
   const nameById = new Map((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? 'Jemand']))
 
   const todayCompletions = (completions.data ?? []).filter((c) => c.completed_on === todayKey)
 
   const list = (tasks.data ?? [])
-    .filter((t) => (t.group_id ? !t.assignee_id || t.assignee_id === uid : t.created_by === uid))
+    .filter((t) => isMine(t, uid))
     .filter((t) => isDueOn(t, today))
     .map((t) => {
       const doneToday = todayCompletions.find((c) => c.task_id === t.id)
@@ -90,17 +90,68 @@ export default function TodayPage() {
     : doneByMeToday === 1 ? 'Der erste Haken sitzt. Weiter so.'
     : `${doneByMeToday} erledigt. Läuft bei dir.`
 
+  const [showDone, setShowDone] = useState(false)
+  const openList = list.filter((x) => !x.doneToday || settling.has(x.task.id))
+  const doneList = list.filter((x) => x.doneToday && !settling.has(x.task.id))
+  const personal = openList.filter((x) => !x.task.group_id)
+  const groupSections = (groups.data ?? [])
+    .map((g) => ({ group: g, items: openList.filter((x) => x.task.group_id === g.id) }))
+    .filter((s) => s.items.length > 0)
+
+  const radar = radarPoints(categories.data ?? [], completions.data ?? [], uid)
+  const quiet = quietestArea(radar)
+  const soon = upcoming(tasks.data ?? [], uid, doneOneOff.data ?? new Set(), today)
+  const soonWeek = soon.tomorrow.length + soon.week.length
+
+  // Ein Hinweis-Platz: erst Erinnerungen, sonst ein fast erreichtes Etappenziel
+  const near = closestNext(progress.data?.next)
+  const hint = reminderNudgePending(profile.data?.reminder_enabled) ? 'reminder'
+    : near && near.current / near.threshold >= 0.8 ? 'milestone' : null
+
   const loading = tasks.isLoading || categories.isLoading || profile.isLoading
+
+  function renderRow({ task, doneToday }: (typeof list)[number]) {
+    const cat = task.category_id ? catById.get(task.category_id) : null
+    const doneByMe = doneToday?.user_id === uid
+    const routine = task.routine_id ? routineById.get(task.routine_id) : undefined
+    return (
+      <TaskRow
+        onPlay={routine ? () => navigate(`/spielen/${routine.id}`) : undefined}
+        xpLabel={routine ? (doneToday ? `+${doneToday.xp}` : `bis ${routineXP(routine.routine_steps.length, routine.routine_steps.length)}`) : undefined}
+        key={task.id}
+        task={task}
+        done={Boolean(doneToday)}
+        doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
+        context={cat ? { label: cat.name, color: cat.color } : null}
+        disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
+        onToggle={async () => {
+          if (!doneByMe) settle(task.id)
+          const lastOne = !doneToday && open === 1 && list.length > 1
+          return toggler.toggle(task, todayKey, doneByMe, lastOne ? {
+            completesDay: { tasks: list.filter((x) => x.doneToday?.user_id === uid).length + 1, xp: xpToday + XP_BY_DIFFICULTY[task.difficulty] },
+          } : {})
+        }}
+        onOpen={() => setEditing(task)}
+      />
+    )
+  }
 
   const dateLabel = today.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <div className="space-y-5">
-      <header className="pt-3">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">{dateLabel}</p>
-        <h1 className="large-title">{greeting()}{profile.data ? `, ${profile.data.display_name}` : ''}</h1>
-        {!loading && <p className="mt-1.5 text-[15px] text-muted">{subline}</p>}
+      <header className="flex items-start justify-between gap-3 pt-3">
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">{dateLabel}</p>
+          <h1 className="large-title">{greeting()}{profile.data ? `, ${profile.data.display_name}` : ''}</h1>
+          {!loading && <p className="mt-1.5 text-[15px] text-muted">{subline}</p>}
+        </div>
+        <Link to="/profil" aria-label="Profil und Einstellungen" className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#a1a1aa] to-[#71717a] text-[17px] font-semibold text-white">
+          {(profile.data?.display_name ?? '?').slice(0, 1).toUpperCase()}
+        </Link>
       </header>
+
+      <StatusStrip totalXP={totalXP.data ?? 0} xpToday={xpToday} progress={progress.data} radar={radar} quiet={quiet} />
 
       {!loading && nextRoutine?.task.routine_id && (
         <NextRoutineCard
@@ -117,13 +168,7 @@ export default function TodayPage() {
         </div>
       )}
 
-      <LevelCard totalXP={totalXP.data ?? 0} xpToday={xpToday} />
-
       <section>
-        <div className="mb-2 flex items-baseline justify-between px-1">
-          <h2 className="section-title">Heute</h2>
-          <p className="text-[13px] text-muted">{open === 0 && list.length > 0 ? 'Alles erledigt' : `${open} offen`}</p>
-        </div>
         {loading ? (
           <div className="glass h-40 animate-pulse rounded-[22px]" />
         ) : list.length === 0 ? (
@@ -136,52 +181,54 @@ export default function TodayPage() {
             </div>
           </div>
         ) : (
-          <TaskList>
-            {list.map(({ task, doneToday }) => {
-              const cat = task.category_id ? catById.get(task.category_id) : null
-              const group = task.group_id ? groupById.get(task.group_id) : null
-              const doneByMe = doneToday?.user_id === uid
-              const routine = task.routine_id ? routineById.get(task.routine_id) : undefined
-              return (
-                <TaskRow
-                  onPlay={routine ? () => navigate(`/spielen/${routine.id}`) : undefined}
-                  xpLabel={routine ? (doneToday ? `+${doneToday.xp}` : `bis ${routineXP(routine.routine_steps.length, routine.routine_steps.length)}`) : undefined}
-                  key={task.id}
-                  task={task}
-                  done={Boolean(doneToday)}
-                  doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
-                  context={group ? { label: group.name } : cat ? { label: cat.name, color: cat.color } : null}
-                  disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
-                  onToggle={async () => {
-                    if (!doneByMe) settle(task.id)
-                    const lastOne = !doneToday && open === 1 && list.length > 1
-                    return toggler.toggle(task, todayKey, doneByMe, lastOne ? {
-                      completesDay: { tasks: list.filter((x) => x.doneToday?.user_id === uid).length + 1, xp: xpToday + XP_BY_DIFFICULTY[task.difficulty] },
-                    } : {})
-                  }}
-                  onOpen={() => setEditing(task)}
-                />
-              )
-            })}
-          </TaskList>
+          <div className="space-y-5">
+            {personal.length > 0 && (
+              <Section title="Für dich" aside={`${personal.filter((x) => !x.doneToday).length} offen`}>
+                <TaskList>{personal.map(renderRow)}</TaskList>
+              </Section>
+            )}
+            {groupSections.map(({ group, items }) => (
+              <Section
+                key={group.id}
+                title={<Link to={`/gruppen/${group.id}`} className="inline-flex items-center gap-0.5">{group.name}<ChevronRight size={18} className="text-muted" /></Link>}
+                aside={othersLine(todayCompletions, group.id, uid, nameById) ?? `${items.filter((x) => !x.doneToday).length} offen`}
+              >
+                <TaskList>{items.map(renderRow)}</TaskList>
+              </Section>
+            ))}
+            {open === 0 && (
+              <div className="card py-5 text-center">
+                <p className="font-display text-[20px] font-semibold">Alles erledigt.</p>
+                <p className="mt-0.5 text-[14px] text-muted">Der Rest des Tages gehört dir.</p>
+              </div>
+            )}
+            {doneList.length > 0 && (
+              <div>
+                <button onClick={() => setShowDone((v) => !v)} aria-expanded={showDone} className="flex w-full items-center gap-1.5 px-1 py-1 text-[15px] font-semibold text-muted">
+                  <ChevronDown size={18} className={`transition ${showDone ? '' : '-rotate-90'}`} />{doneList.length} erledigt
+                </button>
+                {showDone && <div className="mt-2"><TaskList>{doneList.map(renderRow)}</TaskList></div>}
+              </div>
+            )}
+          </div>
         )}
       </section>
 
-      <ReminderNudge />
+      {!loading && (
+        <Link to="/planen" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
+          <CalendarDays size={22} className="shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-semibold">Demnächst</p>
+            <p className="truncate text-[13px] text-muted">
+              {soonWeek === 0 ? 'Diese Woche ist noch frei.' : `Morgen ${soon.tomorrow.length} · nächste 7 Tage ${soonWeek}`}
+            </p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-muted" />
+        </Link>
+      )}
 
-      <StreakCard progress={progress.data} />
-
-      <NextMilestoneCard progress={progress.data} />
-
-      <LifeRadar categories={categories.data ?? []} completions={completions.data ?? []} userId={uid} />
-
-      <button
-        onClick={() => setCreating(true)}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] right-[max(1.25rem,calc(50%-15rem))] z-40 grid h-14 w-14 place-items-center rounded-full bg-accent text-white shadow-[0_8px_24px_rgb(0_122_255/0.35)] transition active:scale-95"
-        aria-label="Neue Aufgabe"
-      >
-        <Plus size={26} strokeWidth={2.5} />
-      </button>
+      {hint === 'reminder' && <ReminderNudge />}
+      {hint === 'milestone' && <NextMilestoneCard progress={progress.data} />}
 
       <Sheet open={creating || Boolean(editing)} onClose={() => { setCreating(false); setEditing(null) }} title={editing ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'}>
         <TaskForm
@@ -195,6 +242,28 @@ export default function TodayPage() {
       </Sheet>
     </div>
   )
+}
+
+function Section({ title, aside, children }: { title: React.ReactNode; aside?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
+        <h2 className="section-title min-w-0 truncate">{title}</h2>
+        {aside && <p className="shrink-0 text-[13px] text-muted">{aside}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** „Lea hat 2 erledigt“: was andere in der Gruppe heute geschafft haben */
+function othersLine(todays: Completion[], groupId: string, uid: string, names: Map<string, string>): string | null {
+  const counts = new Map<string, number>()
+  for (const c of todays) if (c.group_id === groupId && c.user_id !== uid) counts.set(c.user_id, (counts.get(c.user_id) ?? 0) + 1)
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
+  if (!top) return null
+  const name = names.get(top[0]) ?? 'Jemand'
+  return counts.size > 1 ? `${name} und ${counts.size - 1} weitere aktiv` : `${name} hat ${top[1]} erledigt`
 }
 
 function NextRoutineCard({ routine, category, onStart }: { routine: Routine; category?: Category; onStart: () => void }) {

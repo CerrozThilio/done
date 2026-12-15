@@ -7,6 +7,13 @@ import { ReminderSetup } from './ReminderSetup'
 
 const DISMISSED_KEY = 'done:reminder-nudge-dismissed'
 
+/** Würde die Einladung gerade erscheinen? Heute zeigt immer nur einen Hinweis gleichzeitig. */
+export function reminderNudgePending(reminderEnabled: boolean | undefined): boolean {
+  if (reminderEnabled !== false || localStorage.getItem(DISMISSED_KEY) === '1') return false
+  const state = pushState()
+  return !(state === 'unconfigured' || state === 'unsupported' || state === 'denied')
+}
+
 /** Einmalige, freundliche Einladung auf „Heute“, Erinnerungen einzurichten */
 export function ReminderNudge() {
   const profile = useProfile()
