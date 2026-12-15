@@ -98,6 +98,10 @@ body {
     radial-gradient(34rem 26rem at 95% 95%, var(--blob-4), transparent 60%),
     var(--bg);
   opacity: 0.85;
+  /* Oben weich in die Grundfarbe auslaufen: Die iPhone-Statusleiste trägt theme-color (= --bg),
+     so gibt es unter der Notch keine harte Kante zwischen Leiste und Farbverlauf */
+  -webkit-mask-image: linear-gradient(to bottom, transparent env(safe-area-inset-top), #000 calc(env(safe-area-inset-top) + 9rem));
+  mask-image: linear-gradient(to bottom, transparent env(safe-area-inset-top), #000 calc(env(safe-area-inset-top) + 9rem));
 }
 
 /* Glas-Material: Unschärfe + Sättigung + Lichtkante oben, Schatten unten */
