@@ -27,6 +27,8 @@ export interface Category {
   show_in_radar: boolean
   sort_order: number
   archived_at: string | null
+  /** Selbst gesetztes Wochenziel (erledigte Aufgaben pro Woche), null = noch keins */
+  weekly_target?: number | null
 }
 
 export type GroupKind = 'household' | 'partner' | 'friends' | 'team'

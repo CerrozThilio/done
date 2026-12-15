@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { feelingFromScore, isNearLevelUp, isoWeekKey, levelName, nextStep, quietArea, scoreFromFeeling, type AreaContent, type AreaState } from './areas'
+import type { Category, Completion } from './types'
+
+const content: AreaContent[] = [1, 2, 3, 4, 5].map((level) => ({
+  area: 'Sport', level, description: `L${level}`, criteria: level === 1 ? [] : ['a', 'b'],
+}))
+const base: AreaState = {
+  category_id: 'c1', area: 'Sport', level: 2, provisional: false, level_since: '2026-12-01',
+  weekly_target: 3, week_count: 1, full_weeks: 12, weeks_for_next: 13, checks: [],
+}
+
+describe('Stufen pro Bereich', () => {
+  it('hat fünf einheitliche Stufen-Namen', () => {
+    expect(levelName(1)).toBe('Startpunkt')
+    expect(levelName(5)).toBe('Meisterhaft')
+    expect(levelName(9)).toBe('Meisterhaft')
+  })
+
+  it('zeigt das alte Gefühl 1 … 10 auf der Skala 1 … 5 und speichert Gesichter verlustfrei', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(feelingFromScore)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5])
+    for (const f of [1, 2, 3, 4, 5]) expect(feelingFromScore(scoreFromFeeling(f))).toBe(f)
+  })
+
+  it('braucht für den Aufstieg Wochen in Folge und alle Häkchen', () => {
+    expect(nextStep(base, content)).toEqual({ weeksLeft: 1, weeksNeeded: 13, openCriteria: 2, totalCriteria: 2 })
+    expect(isNearLevelUp(base, content)).toBe(false)
+    const checked = { ...base, checks: [{ level: 3, idx: 1 }, { level: 3, idx: 2 }] }
+    expect(isNearLevelUp(checked, content)).toBe(true)
+    expect(isNearLevelUp({ ...checked, full_weeks: 5 }, content)).toBe(false)
+  })
+
+  it('schlägt kein Wochenziel vor: ohne eigenes Ziel gibt es keinen nächsten Schritt', () => {
+    expect(nextStep({ ...base, weekly_target: null }, content)).toBeNull()
+  })
+
+  it('bestätigt vorläufige Einstufungen nach 4 Wochen', () => {
+    expect(nextStep({ ...base, provisional: true, full_weeks: 1 }, content)?.weeksLeft).toBe(3)
+    expect(isNearLevelUp({ ...base, provisional: true, full_weeks: 3 }, content)).toBe(false)
+  })
+
+  it('kennt ISO-Wochen über den Jahreswechsel', () => {
+    expect(isoWeekKey(new Date(2026, 11, 15))).toBe('2026-W51')
+    expect(isoWeekKey(new Date(2027, 0, 1))).toBe('2026-W53')
+    expect(isoWeekKey(new Date(2027, 0, 4))).toBe('2027-W01')
+  })
+
+  it('lädt nur ein, wenn sonst etwas passiert ist, und nur in Standardbereichen', () => {
+    const cats = [{ id: 'a', name: 'Sport' }, { id: 'b', name: 'Freunde & Familie' }, { id: 'c', name: 'Eigenes' }] as Category[]
+    const done = (category_id: string, completed_on: string) => ({ user_id: 'u', category_id, completed_on }) as Completion
+    const today = new Date(2026, 11, 15)
+    expect(quietArea(cats, [], 'u', today)).toBeUndefined()
+    expect(quietArea(cats, [done('a', '2026-12-10')], 'u', today)?.id).toBe('b')
+    expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-11-01')], 'u', today)?.id).toBe('b')
+    expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-12-01')], 'u', today)).toBeUndefined()
+  })
+})

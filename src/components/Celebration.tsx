@@ -1,15 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check, CircleCheckBig, Flame, Moon, Star } from 'lucide-react'
+import { Check, CircleCheckBig, Flame, Moon, Mountain, Star } from 'lucide-react'
 import { KIND_STYLE, milestoneCopy, streakWeekDays, type Milestone, type StreakInfo } from '../lib/progress'
 import { confetti, haptic, prefersReducedMotion } from '../lib/feedback'
 import { toDateKey } from '../lib/schedule'
 import { newTitleAt, titleForLevel } from '../lib/library'
+import { levelName, type AreaEvent } from '../lib/areas'
 
 export type CelebrationItem =
   | { type: 'streak'; streak: StreakInfo }
   | { type: 'milestone'; milestone: Milestone }
   | { type: 'level'; level: number; xpToNext: number }
   | { type: 'day'; tasks: number; xp: number }
+  | { type: 'area'; event: AreaEvent }
 
 const CelebrationContext = createContext<(items: CelebrationItem[]) => void>(() => {})
 export const useCelebrate = () => useContext(CelebrationContext)
@@ -51,6 +53,7 @@ function heroFor(item: CelebrationItem) {
     case 'streak': return { icon: Flame, color: KIND_STYLE.streak.color }
     case 'level': return { icon: Star, color: KIND_STYLE.level.color }
     case 'day': return { icon: CircleCheckBig, color: KIND_STYLE.tasks.color }
+    case 'area': return { icon: Mountain, color: item.event.color }
     case 'milestone': {
       const s = KIND_STYLE[item.milestone.kind]
       return { icon: s.icon, color: item.milestone.kind === 'area' ? item.milestone.category_color ?? s.color : s.color }
@@ -67,12 +70,13 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
     item.type === 'streak' ? item.streak.current
     : item.type === 'level' ? item.level
     : item.type === 'day' ? item.tasks
+    : item.type === 'area' ? item.event.level
     : item.milestone.kind === 'tasks' || item.milestone.kind === 'streak' || item.milestone.kind === 'active_days' || item.milestone.kind === 'level'
       ? item.milestone.threshold : null
   const counted = useCountUp(bigNumber ?? 0)
 
   useEffect(() => {
-    const big = item.type === 'milestone' || item.type === 'level'
+    const big = item.type === 'milestone' || item.type === 'level' || item.type === 'area'
     const t = setTimeout(() => {
       haptic(big ? 'celebrate' : 'success')
       if (big) confetti({ count: 110 })
@@ -105,6 +109,10 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
     unit = item.tasks === 1 ? 'Aufgabe heute' : 'Aufgaben heute'
     title = 'Alles erledigt für heute'
     subtitle = `+${item.xp} XP. Der Rest des Tages gehört dir.`
+  } else if (item.type === 'area') {
+    unit = 'Stufe'
+    title = `${item.event.name}: ${levelName(item.event.level)}`
+    subtitle = 'Neue Stufe. Über Wochen gewachsen, nicht an einem Tag.'
   } else {
     const copy = milestoneCopy(item.milestone)
     title = copy.title
