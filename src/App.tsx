@@ -19,6 +19,7 @@ const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const FortschrittPage = lazy(() => import('./pages/FortschrittPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
+const AreaPage = lazy(() => import('./pages/AreaPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
 const queryClient = new QueryClient({
@@ -60,6 +61,7 @@ function Onboarded() {
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
           <Route path="fortschritt" element={<FortschrittPage />} />
+          <Route path="fortschritt/bereich/:id" element={<AreaPage />} />
           <Route path="statistik" element={<Navigate to="/fortschritt?ansicht=statistik" replace />} />
           <Route path="planen" element={<PlanPage />} />
           <Route path="gruppen" element={<GroupsPage />} />

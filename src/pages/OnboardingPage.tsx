@@ -14,8 +14,10 @@ import { useTaskToggle } from '../lib/useTaskToggle'
 import { useThemeColors } from '../lib/useThemeColors'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import type { Category } from '../lib/types'
+import { contentFor, FEELING_FACES, FEELING_WORDS, feelingFromScore, scoreFromFeeling, useAreaContent, useAreaMutations } from '../lib/areas'
+import { FaceScale, LevelPicker } from '../components/AreaBits'
 
-type Step = 'welcome' | 'wheel' | 'focus' | 'starters' | 'first' | 'reminders'
+type Step = 'welcome' | 'wheel' | 'focus' | 'level' | 'starters' | 'first' | 'reminders'
 const MAX_FOCUS = 3
 const MAX_STARTERS = 5
 
@@ -68,7 +70,6 @@ function WheelPreview({ categories, scores }: { categories: Category[]; scores: 
   )
 }
 
-const SCORE_WORD = ['', 'gar nicht', 'kaum', 'wenig', 'eher nicht', 'geht so', 'okay', 'ganz gut', 'gut', 'sehr gut', 'rundum']
 
 export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
   const toast = useToast()
@@ -78,11 +79,13 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
   const saveTask = useSaveTask()
   const complete = useCompleteOnboarding()
   const toggler = useTaskToggle()
+  const areaContent = useAreaContent()
+  const { setLevel } = useAreaMutations()
 
   const categories = (categoriesQ.data ?? []).filter((c) => c.show_in_radar)
   // Erinnerungen-Schritt nur, wenn der Server dafür eingerichtet ist
   const withReminders = pushState() !== 'unconfigured'
-  const order: Step[] = ['welcome', 'wheel', 'focus', 'starters', 'first', ...(withReminders ? ['reminders' as const] : [])]
+  const order: Step[] = ['welcome', 'wheel', 'focus', 'level', 'starters', 'first', ...(withReminders ? ['reminders' as const] : [])]
 
   const [step, setStep] = useState<Step>('welcome')
   const [name, setName] = useState<string | null>(null)
@@ -91,15 +94,18 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [createdIds, setCreatedIds] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [levelPicks, setLevelPicks] = useState<Record<string, number>>({})
+  const [levelAt, setLevelAt] = useState(0)
 
   const idx = order.indexOf(step)
   const next = () => setStep(order[Math.min(idx + 1, order.length - 1)])
-  const back = idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
+  const back = step === 'level' && levelAt > 0 ? () => setLevelAt(levelAt - 1)
+    : idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
 
   const displayName = name ?? profile.data?.display_name ?? ''
-  const scoreOf = (id: string) => scores[id] ?? 5
+  const scoreOf = (id: string) => scores[id] ?? 6
   const suggested = useMemo(
-    () => suggestFocus(categories.map((c) => ({ id: c.id, score: scores[c.id] ?? 5 }))),
+    () => suggestFocus(categories.map((c) => ({ id: c.id, score: scores[c.id] ?? 6 }))),
     [categories, scores],
   )
   const focusIds = focus ?? suggested
@@ -124,6 +130,8 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
         }
       }
       setCreatedIds(ids)
+      // Selbsteinstufung, nur für die gewählten Fokus-Bereiche (vorläufig)
+      for (const c of focusCats) if (levelPicks[c.id]) await setLevel.mutateAsync({ categoryId: c.id, level: levelPicks[c.id] })
       await complete.mutateAsync({
         displayName: displayName.trim(),
         ratings: categories.map((c) => ({ category_id: c.id, score: scoreOf(c.id) })),
@@ -176,16 +184,10 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
                   <span className="flex items-center gap-2 text-[16px] font-medium">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />{c.name}
                   </span>
-                  <span className="text-[13px] text-muted"><b className="text-fg">{scoreOf(c.id)}</b> · {SCORE_WORD[scoreOf(c.id)]}</span>
+                  <span className="text-[13px] text-muted">{scores[c.id] ? FEELING_WORDS[feelingFromScore(scores[c.id]) - 1] : ''}</span>
                 </div>
-                <input
-                  type="range" min={1} max={10} step={1}
-                  className="range w-full"
-                  style={{ ['--range-color' as string]: c.color, ['--range-pct' as string]: `${((scoreOf(c.id) - 1) / 9) * 100}%` }}
-                  value={scoreOf(c.id)}
-                  aria-label={`Zufriedenheit ${c.name}`}
-                  onChange={(e) => setScores((s) => ({ ...s, [c.id]: Number(e.target.value) }))}
-                />
+                <FaceScale value={scores[c.id] ? feelingFromScore(scores[c.id]) : null} label={`Zufriedenheit ${c.name}`}
+                  onChange={(f) => setScores((s) => ({ ...s, [c.id]: scoreFromFeeling(f) }))} />
               </div>
             ))}
           </div>
@@ -215,17 +217,38 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
                 >
                   <span className="block h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
                   <span className="mt-2 block text-[16px] font-semibold leading-tight">{c.name}</span>
-                  <span className="text-[13px] text-muted">Zufriedenheit {scoreOf(c.id)}/10</span>
+                  <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scoreOf(c.id)) - 1]} {FEELING_WORDS[feelingFromScore(scoreOf(c.id)) - 1]}</span>
                   {on && <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Check size={13} strokeWidth={3} /></span>}
                 </button>
               )
             })}
           </div>
         </>,
-        <button className="btn-primary w-full" disabled={focusIds.length === 0} onClick={next}>
+        <button className="btn-primary w-full" disabled={focusIds.length === 0} onClick={() => { setLevelAt(0); next() }}>
           {focusIds.length === 0 ? 'Wähle mindestens einen Bereich' : 'Weiter'}
         </button>,
       )
+
+    case 'level': {
+      const c = focusCats[Math.min(levelAt, focusCats.length - 1)]
+      if (!c) return null
+      const last = levelAt >= focusCats.length - 1
+      const go = () => (last ? next() : setLevelAt(levelAt + 1))
+      return shell(
+        <>
+          <Title sub={focusCats.length > 1 ? `Fokus-Bereich ${levelAt + 1} von ${focusCats.length}. Die anderen kannst du später einstufen.` : 'Die anderen Bereiche kannst du später einstufen.'}>
+            Wo stehst du bei {c.name}?
+          </Title>
+          <LevelPicker content={contentFor(areaContent.data, c.name)} value={levelPicks[c.id] ?? null} color={c.color}
+            onPick={(l) => setLevelPicks((p) => ({ ...p, [c.id]: l }))} />
+          <p className="mt-3 px-1 text-[13px] leading-snug text-muted">Vorläufig, bis du dein Wochenziel ein paar Wochen erreicht hast. Kein Vergleich mit anderen, nur dein Startpunkt.</p>
+        </>,
+        <div className="space-y-2">
+          <button className="btn-primary w-full" disabled={!levelPicks[c.id]} onClick={go}>Weiter</button>
+          <button className="w-full py-2 text-[15px] font-semibold text-accent" onClick={() => { setLevelPicks((p) => { const n = { ...p }; delete n[c.id]; return n }); go() }}>Später einstufen</button>
+        </div>,
+      )
+    }
 
     case 'starters':
       return shell(

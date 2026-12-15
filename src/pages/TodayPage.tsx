@@ -17,6 +17,8 @@ import { closestNext } from '../lib/progress'
 import { isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
 import type { Category, Completion, Routine, Task } from '../lib/types'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
+import { contentFor, feelingHintDismissed, isNearLevelUp, quietArea, quietHintDismissed, useAreaContent, useAreaLevels, useFeelings } from '../lib/areas'
+import { AreaHint, type AreaHintKind } from '../components/AreaHint'
 
 function greeting() {
   const h = new Date().getHours()
@@ -43,6 +45,9 @@ export default function TodayPage() {
   const toggler = useTaskToggle()
   const progress = useProgress()
   const routines = useRoutines()
+  const areaLevels = useAreaLevels()
+  const areaContent = useAreaContent()
+  const feelings = useFeelings()
   const navigate = useNavigate()
   const routineById = new Map((routines.data ?? []).map((r) => [r.id, r]))
 
@@ -105,8 +110,19 @@ export default function TodayPage() {
 
   // Ein Hinweis-Platz: erst Erinnerungen, sonst ein fast erreichtes Etappenziel
   const near = closestNext(progress.data?.next)
+  const nearArea = (areaLevels.data ?? []).find((s) => isNearLevelUp(s, contentFor(areaContent.data, s.area)))
+  const nearCat = nearArea ? catById.get(nearArea.category_id) : undefined
+  const monthStart = todayKey.slice(0, 8) + '01'
+  const feelingDue = feelings.data != null && ![...feelings.data.values()].some((f) => f.rated_on >= monthStart) && !feelingHintDismissed()
+  const quietCat = quietHintDismissed() ? undefined : quietArea((categories.data ?? []).filter((c) => c.show_in_radar), completions.data ?? [], uid)
+  const areaHint: AreaHintKind | null = nearCat && nearArea?.level ? { kind: 'near', cat: nearCat, level: nearArea.level + 1, left: Math.max(0, (nearArea.weekly_target ?? 0) - nearArea.week_count) }
+    : feelingDue ? { kind: 'feeling' }
+    : quietCat ? { kind: 'quiet', cat: quietCat } : null
+  // Ein Hinweis-Platz: Erinnerungen, naher Stufen-Aufstieg, fast erreichtes Etappenziel, dann Gefühls-Check oder Einladung
   const hint = reminderNudgePending(profile.data?.reminder_enabled) ? 'reminder'
-    : near && near.current / near.threshold >= 0.8 ? 'milestone' : null
+    : areaHint?.kind === 'near' ? 'area'
+    : near && near.current / near.threshold >= 0.8 ? 'milestone'
+    : areaHint ? 'area' : null
 
   const loading = tasks.isLoading || categories.isLoading || profile.isLoading
 
@@ -229,6 +245,7 @@ export default function TodayPage() {
 
       {hint === 'reminder' && <ReminderNudge />}
       {hint === 'milestone' && <NextMilestoneCard progress={progress.data} />}
+      {hint === 'area' && areaHint && <AreaHint hint={areaHint} />}
 
       <Sheet open={creating || Boolean(editing)} onClose={() => { setCreating(false); setEditing(null) }} title={editing ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'}>
         <TaskForm

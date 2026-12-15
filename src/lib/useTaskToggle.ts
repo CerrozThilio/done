@@ -6,6 +6,7 @@ import { friendlyError } from './errors'
 import { levelFromXP, XP_BY_DIFFICULTY } from './xp'
 import { claimProgress, milestoneCopy, rankMilestones, todayKey } from './progress'
 import type { Task } from './types'
+import { claimAreaLevels, levelName } from './areas'
 
 const STREAK_SEEN_KEY = 'done:streak-celebrated'
 
@@ -49,8 +50,12 @@ export function useCelebrateAfter() {
 
   return async function celebrateAfter(before: number, gained: number, date: string, ctx: ToggleContext = {}, delay = 650) {
     const items: CelebrationItem[] = []
-    const claim = await claimProgress()
+    const [claim, areaEvents] = await Promise.all([claimProgress(), claimAreaLevels()])
     if (claim) void qc.invalidateQueries({ queryKey: ['completions', 'progress'] })
+    void qc.invalidateQueries({ queryKey: ['area-levels'] })
+
+    // 0. Stufen-Aufstieg: der seltenste Moment zuerst
+    areaEvents.filter((e) => e.kind === 'up').forEach((e) => items.push({ type: 'area', event: e }))
 
     // 1. Serie: einmal pro Tag, beim ersten Abhaken für heute
     const today = todayKey()
@@ -63,6 +68,10 @@ export function useCelebrateAfter() {
     const fresh = rankMilestones(claim?.new ?? [])
     fresh.slice(0, 2).forEach((m) => items.push({ type: 'milestone', milestone: m }))
     fresh.slice(2).forEach((m, i) => setTimeout(() => toast(milestoneCopy(m).title, 'level'), 400 + i * 400))
+
+    // Stufen: Bestätigung der Einstufung als kurze Nachricht (der Aufstieg kommt als erste Bühne, siehe oben)
+    areaEvents.filter((e) => e.kind === 'confirmed').forEach((e, i) =>
+      setTimeout(() => toast(`${e.name}: Stufe ${e.level} · ${levelName(e.level)} bestätigt`, 'level'), 600 + i * 400))
 
     // 3. Level-up (außer es wurde schon als Etappenziel gefeiert)
     const lvlBefore = levelFromXP(before).level
