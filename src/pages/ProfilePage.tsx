@@ -5,6 +5,7 @@ import { useCategories, useProfile, useSaveCategory, useUpdateProfile } from '..
 import { useToast } from '../components/Toast'
 import { Switch } from '../components/Switch'
 import { friendlyError } from '../lib/errors'
+import { ReminderSetup } from '../components/ReminderSetup'
 
 // iOS-Systemfarben
 const COLORS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#30b0c7', '#007aff', '#5856d6', '#af52de', '#ff2d55', '#a2845e', '#8e8e93']
@@ -56,6 +57,11 @@ export default function ProfilePage() {
       </section>
 
       <section>
+        <h2 className="label">Erinnerungen</h2>
+        <div className="card"><ReminderSetup /></div>
+      </section>
+
+      <section>
         <div className="flex items-baseline justify-between">
           <h2 className="label">Lebensbereiche im Radar</h2>
           <button className="mb-1.5 px-1 text-[15px] font-semibold text-accent" onClick={() => setEditing(!editing)}>{editing ? 'Fertig' : 'Bearbeiten'}</button>
@@ -103,7 +109,7 @@ export default function ProfilePage() {
       <div className="glass overflow-hidden rounded-[22px]">
         <button className="w-full px-4 py-3 text-center text-[16px] text-danger" onClick={() => supabase.auth.signOut()}>Abmelden</button>
       </div>
-      <p className="pb-2 text-center text-[12px] text-muted">Done · v0.2</p>
+      <p className="pb-2 text-center text-[12px] text-muted">Done · v0.4</p>
     </div>
   )
 }

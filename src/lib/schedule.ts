@@ -49,3 +49,15 @@ export function describeRecurrence(t: Pick<Schedulable, 'recurrence' | 'weekdays
   }
   return 'Einmalig'
 }
+
+/** Deutsches Datumslabel, z. B. „Fr., 12. Dez.“; heute/morgen als Wort */
+export function formatDueDate(key: string, now = new Date()): string {
+  const today = toDateKey(now)
+  const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1)
+  if (key === today) return 'Heute'
+  if (key === toDateKey(tomorrow)) return 'Morgen'
+  const [y, m, d] = key.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  const sameYear = y === now.getFullYear()
+  return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
+}

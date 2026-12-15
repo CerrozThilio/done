@@ -6,6 +6,7 @@ import { WEEKDAY_SHORT, type Recurrence } from '../lib/schedule'
 import { suggestDifficulty } from '../lib/effort'
 import { useArchiveTask, useSaveTask, type TaskInput } from '../lib/queries'
 import { useToast } from './Toast'
+import { DateField } from './DateField'
 import { friendlyError } from '../lib/errors'
 
 interface Props {
@@ -157,7 +158,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
           </div>
         )}
         {recurrence === 'none' && (
-          <input type="date" className="input mt-3" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label="Fällig am (optional)" />
+          <DateField value={dueDate} onChange={setDueDate} />
         )}
       </div>
 

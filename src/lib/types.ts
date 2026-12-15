@@ -6,6 +6,18 @@ export interface Profile {
   display_name: string
 }
 
+/** Eigenes Profil mit Einstellungen (andere sehen nur id + display_name) */
+export interface MyProfile extends Profile {
+  onboarded_at: string | null
+  focus_category_ids: string[]
+  timezone: string
+  reminder_enabled: boolean
+  /** HH:MM:SS */
+  reminder_time: string
+  evening_enabled: boolean
+  evening_time: string
+}
+
 export interface Category {
   id: string
   user_id: string

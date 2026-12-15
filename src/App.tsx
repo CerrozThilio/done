@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -9,12 +9,15 @@ import { Layout } from './components/Layout'
 import LoginPage from './pages/LoginPage'
 import SetupPage from './pages/SetupPage'
 import TodayPage from './pages/TodayPage'
+import { useProfile } from './lib/queries'
+import { ONBOARDING_FLAG } from './lib/onboarding'
 
 const GroupsPage = lazy(() => import('./pages/GroupsPage'))
 const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'))
 const RoutinesPage = lazy(() => import('./pages/RoutinesPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true } },
@@ -28,6 +31,25 @@ function Gate() {
   const { session, loading } = useAuth()
   if (loading) return <Spinner />
   if (!session) return <LoginPage />
+  return <Onboarded />
+}
+
+/** Neue Menschen sehen zuerst das Onboarding; es bleibt offen, bis sie es selbst beenden. */
+function Onboarded() {
+  const profile = useProfile()
+  const [active, setActive] = useState(() => sessionStorage.getItem(ONBOARDING_FLAG) === '1')
+  const needs = Boolean(profile.data && !profile.data.onboarded_at)
+  // Einmal gestartet, bleibt das Onboarding offen, auch wenn onboarded_at unterwegs gesetzt wird
+  if (needs && !active) setActive(true)
+  useEffect(() => { if (active) sessionStorage.setItem(ONBOARDING_FLAG, '1') }, [active])
+  if (profile.isLoading) return <Spinner />
+  if (needs || active) {
+    return (
+      <Suspense fallback={<Spinner />}>
+        <OnboardingPage onFinish={() => { sessionStorage.removeItem(ONBOARDING_FLAG); setActive(false); history.replaceState(null, '', '/') }} />
+      </Suspense>
+    )
+  }
   return (
     <Suspense fallback={<Spinner />}>
       <Routes>
