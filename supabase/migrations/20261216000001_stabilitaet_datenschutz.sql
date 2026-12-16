@@ -84,6 +84,7 @@ create table if not exists public.join_attempts (
   at timestamptz not null default now()
 );
 create index if not exists join_attempts_user_idx on public.join_attempts(user_id, at);
+create index if not exists join_attempts_at_idx on public.join_attempts(at);
 alter table public.join_attempts enable row level security;
 -- keine Policies: nur security definer
 
@@ -129,9 +130,19 @@ begin
     user_agent = excluded.user_agent, created_at = now();
 end $$;
 
+-- Bestehende Anmeldungen bei unbekannten Diensten entfernen
+delete from public.push_subscriptions
+ where endpoint !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com)/';
+
 -- ---------------------------------------------------------------------------
 -- 6a. Konto löschen
+-- Gruppen dürfen nicht still per Kaskade verschwinden, wenn ein Konto im Dashboard gelöscht wird:
+-- dann schlägt das Löschen laut fehl. Konten bitte immer über delete_my_account() löschen.
 -- ---------------------------------------------------------------------------
+alter table public.groups drop constraint if exists groups_created_by_fkey;
+alter table public.groups add constraint groups_created_by_fkey
+  foreign key (created_by) references auth.users(id) on delete restrict;
+
 create or replace function public.delete_my_account()
 returns void language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); r record; heir uuid;
@@ -177,17 +188,22 @@ create or replace function public.export_my_data()
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'exportiert_am', now(),
-    'konto', (select jsonb_build_object('id', u.id, 'email', u.email) from auth.users u where u.id = auth.uid()),
+    'konto', (select jsonb_build_object('id', u.id, 'email', u.email, 'erstellt', u.created_at, 'letzte_anmeldung', u.last_sign_in_at)
+              from auth.users u where u.id = auth.uid()),
     'profil', (select to_jsonb(p) from public.profiles p where p.id = auth.uid()),
     'lebensbereiche', coalesce((select jsonb_agg(to_jsonb(c)) from public.categories c where c.user_id = auth.uid()), '[]'),
     'aufgaben', coalesce((select jsonb_agg(to_jsonb(t)) from public.tasks t where t.created_by = auth.uid()), '[]'),
     'erledigungen', coalesce((select jsonb_agg(to_jsonb(x) order by x.completed_on) from public.task_completions x where x.user_id = auth.uid()), '[]'),
-    'gruppen', coalesce((select jsonb_agg(jsonb_build_object('gruppe', g.name, 'rolle', m.role, 'beigetreten', m.joined_at))
+    'gruppen', coalesce((select jsonb_agg(jsonb_build_object('gruppe', g.name, 'rolle', m.role, 'beigetreten', m.joined_at, 'xp_bereich', m.category_id))
                 from public.group_members m join public.groups g on g.id = m.group_id where m.user_id = auth.uid()), '[]'),
     'routinen', coalesce((select jsonb_agg(to_jsonb(r)) from public.routines r where r.created_by = auth.uid()), '[]'),
+    'routinen_schritte', coalesce((select jsonb_agg(to_jsonb(st)) from public.routine_steps st
+                join public.routines r on r.id = st.routine_id where r.created_by = auth.uid()), '[]'),
     'routinen_durchlaeufe', coalesce((select jsonb_agg(to_jsonb(r)) from public.routine_runs r where r.user_id = auth.uid()), '[]'),
     'etappenziele', coalesce((select jsonb_agg(to_jsonb(m)) from public.user_milestones m where m.user_id = auth.uid()), '[]'),
     'lebensrad_einschaetzungen', coalesce((select jsonb_agg(to_jsonb(l)) from public.life_ratings l where l.user_id = auth.uid()), '[]'),
+    'bereichs_haken', coalesce((select jsonb_agg(to_jsonb(a)) from public.area_criteria_checks a where a.user_id = auth.uid()), '[]'),
+    'erinnerungs_protokoll', coalesce((select jsonb_agg(to_jsonb(l)) from public.reminder_log l where l.user_id = auth.uid()), '[]'),
     'bereichs_stufen', coalesce((select jsonb_agg(to_jsonb(a)) from public.area_levels a where a.user_id = auth.uid()), '[]'),
     'push_geraete', coalesce((select jsonb_agg(jsonb_build_object('user_agent', s.user_agent, 'seit', s.created_at))
                 from public.push_subscriptions s where s.user_id = auth.uid()), '[]')

@@ -15,6 +15,10 @@ function isChunkError(err: unknown) {
 /** Fängt Abstürze beim Rendern ab, statt die App weiß zu lassen. Nach einem Update fehlende Dateien: einmal neu laden. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: unknown }> {
   state = { error: null as unknown }
+  private timer?: number
+  // Läuft die App eine Weile stabil, darf ein späteres Update wieder automatisch neu laden
+  componentDidMount() { this.timer = window.setTimeout(() => sessionStorage.removeItem(CHUNK_RELOAD), 10_000) }
+  componentWillUnmount() { window.clearTimeout(this.timer) }
   static getDerivedStateFromError(error: unknown) { return { error } }
   componentDidCatch(error: unknown) {
     console.error(error)
@@ -58,6 +62,10 @@ export function ConnectionBanner() {
     return () => window.removeEventListener(LOAD_FAILED_EVENT, onFail)
   }, [])
   useEffect(() => { if (online && failed) void qc.refetchQueries({ type: 'active' }) }, [online]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Sobald nichts mehr im Fehlerzustand ist, verschwindet der Hinweis von selbst
+  useEffect(() => qc.getQueryCache().subscribe((e) => {
+    if (e.type === 'updated' && e.action.type === 'success' && !qc.getQueryCache().getAll().some((q) => q.state.status === 'error')) setFailed(false)
+  }), [qc])
 
   if (online && !failed) return null
   return (

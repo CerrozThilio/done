@@ -53,16 +53,16 @@ export function DatenschutzPage() {
       <Operator />
 
       <h2>2. Konto und Anmeldung</h2>
-      <p>Für dein Konto speichern wir E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Anzeigename und den Zeitpunkt der Registrierung. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben gespeichert, bis du dein Konto löschst.</p>
+      <p>Für dein Konto speichern wir E-Mail-Adresse, Passwort (nur als Hash, nie im Klartext), Anzeigename und den Zeitpunkt der Registrierung. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben gespeichert, bis du dein Konto löschst. Für E-Mails rund ums Konto (Bestätigung, Passwort zurücksetzen) nutzen wir den Mailversand unseres Dienstleisters Supabase.</p>
 
       <h2>3. Deine Inhalte</h2>
       <p>Wir speichern deine Lebensbereiche, Aufgaben (Titel, Notiz, Fälligkeit, Wiederholung, Zuweisung), Erledigungen mit Datum und Punkten, Etappenziele, Routinen und deren Durchläufe sowie deine Einstellungen wie Zeitzone und Erinnerungszeiten. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).</p>
 
       <h2>4. Lebensrad und Stufen</h2>
-      <p>Deine Einschätzungen zur Zufriedenheit je Lebensbereich und deine Stufen siehst nur du. Einige Bereiche, etwa „Gesundheit“, können Rückschlüsse auf deine Gesundheit zulassen. Diese Angaben sind freiwillig, du kannst sie jederzeit ändern oder mit deinem Konto löschen. Bitte trag keine Gesundheitsdetails wie Diagnosen oder Medikamente in Aufgaben ein, die du mit einer Gruppe teilst.</p>
+      <p>Deine Einschätzungen zur Zufriedenheit je Lebensbereich und deine Stufen siehst nur du. Einige Bereiche, etwa „Gesundheit“, können Rückschlüsse auf deine Gesundheit zulassen. Diese Angaben sind freiwillig: Du entscheidest selbst, ob und was du einträgst, und kannst sie jederzeit ändern oder mit deinem Konto löschen. Bitte trag keine Gesundheitsdetails wie Diagnosen oder Medikamente in Aufgaben ein, die du mit einer Gruppe teilst.</p>
 
       <h2>5. Gruppen</h2>
-      <p>Wenn du eine Gruppe erstellst oder ihr beitrittst, sehen die anderen Mitglieder deinen Anzeigenamen, die Aufgaben der Gruppe und wer sie wann erledigt hat (Art. 6 Abs. 1 lit. b DSGVO). Dein Lebensrad, deine Stufen und deine persönlichen Aufgaben bleiben privat. Wenn du austrittst, bleiben deine bisherigen Erledigungen in der Gruppe sichtbar; Aufgaben, die dir zugewiesen waren, werden für alle freigegeben.</p>
+      <p>Wenn du eine Gruppe erstellst oder ihr beitrittst, sehen die anderen Mitglieder deinen Anzeigenamen, die Aufgaben der Gruppe und wer sie wann erledigt hat (Art. 6 Abs. 1 lit. b DSGVO). Technisch können Gruppenmitglieder außerdem deine Zeitzone und Erinnerungszeiten abrufen; die App zeigt sie nicht an. Dein Lebensrad, deine Stufen und deine persönlichen Aufgaben bleiben privat. Wenn du austrittst, bleiben deine bisherigen Erledigungen in der Gruppe sichtbar; Aufgaben, die dir zugewiesen waren, werden für alle freigegeben.</p>
 
       <h2>6. Erinnerungen per Push</h2>
       <p>Schaltest du Erinnerungen ein, speichern wir die Push-Adresse deines Browsers, zwei Schlüssel zur Verschlüsselung, eine Browser-Kennung, deine Zeitzone und Erinnerungszeiten sowie, an welchem Tag wir erinnert haben. Die Nachricht läuft über den Push-Dienst deines Browsers bzw. Geräts (Apple, Google, Mozilla oder Microsoft), dabei kann eine Übermittlung in die USA stattfinden. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Du kannst sie jederzeit im Profil unter „Erinnerungen“ oder in deinen Geräteeinstellungen widerrufen.</p>
@@ -71,7 +71,7 @@ export function DatenschutzPage() {
       <p>Damit du angemeldet bleibst und die App schnell lädt, nutzt Done den lokalen Speicher deines Browsers und einen Service Worker. Das ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Tracking- oder Werbezwecken setzen wir nicht ein.</p>
 
       <h2>8. Hosting und Server-Logs</h2>
-      <p>Beim Aufruf verarbeitet unser Hosting-Anbieter technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Seite und Browser, um die App auszuliefern und abzusichern (Art. 6 Abs. 1 lit. f DSGVO).</p>
+      <p>Beim Aufruf verarbeiten unser Hosting-Anbieter (Vercel) und unser Datenbank-Dienstleister (Supabase) technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browser, um die App auszuliefern und abzusichern. Supabase speichert zu Anmeldungen zusätzlich IP-Adresse und Browser in einem Sicherheitsprotokoll (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
       <h2>9. Dienstleister</h2>
       <ul>
@@ -83,7 +83,7 @@ export function DatenschutzPage() {
 
       <h2>10. Deine Rechte</h2>
       <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) und Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO).</p>
-      <p>Direkt in der App unter Profil: <strong>Daten exportieren</strong> lädt alle deine Daten als JSON-Datei herunter. <strong>Konto löschen</strong> löscht dein Konto mit allen persönlichen Daten. Gruppenaufgaben, die andere schon erledigt haben, bleiben für die Gruppe bestehen.</p>
+      <p>Direkt in der App unter Profil: <strong>Daten exportieren</strong> lädt alle deine Daten als JSON-Datei herunter. <strong>Konto löschen</strong> löscht dein Konto, dein Profil und deine Inhalte. Was du in Gruppen beigetragen hast (Gruppenaufgaben, die andere schon erledigt haben, und von dir gegründete Gruppen), bleibt für die übrigen Mitglieder bestehen. Sicherheitsprotokolle und Backups unseres Dienstleisters können Daten noch für eine begrenzte Zeit enthalten.</p>
       <p>Für alles andere schreib uns an {contact}. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
 
       <h2>11. Mindestalter</h2>
