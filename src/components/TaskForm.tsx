@@ -32,7 +32,12 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
   const [weekdays, setWeekdays] = useState<number[]>(task?.weekdays ?? [])
   const [dueDate, setDueDate] = useState(task?.due_date ?? '')
   const [groupId, setGroupId] = useState<string>(task?.group_id ?? defaultGroupId ?? '')
-  const [categoryId, setCategoryId] = useState<string>(task?.category_id ?? categories[0]?.id ?? '')
+  // Neue Aufgabe: zuletzt gewählten Bereich vorschlagen statt still den ersten Bereich (sonst landet alles in "Gesundheit")
+  const [categoryId, setCategoryId] = useState<string>(() => {
+    if (task) return task.category_id ?? categories[0]?.id ?? ''
+    const last = readLastCategory()
+    return categories.some((c) => c.id === last) ? last! : categories[0]?.id ?? ''
+  })
   const [assigneeId, setAssigneeId] = useState<string>(task?.assignee_id ?? '')
 
   const suggestion = useMemo(() => suggestDifficulty(title), [title])
@@ -59,6 +64,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
     }
     try {
       await save.mutateAsync({ id: task?.id, input })
+      if (!groupId && categoryId) writeLastCategory(categoryId)
       onDone()
     } catch (err) {
       toast(friendlyError(err), 'error')
@@ -176,9 +182,17 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
           <button type="button" onClick={remove} className="btn-ghost px-4 text-danger" aria-label="Aufgabe löschen"><Trash2 size={18} /></button>
         )}
         <button type="submit" className="btn-primary flex-1" disabled={save.isPending || !title.trim()}>
-          {task ? 'Speichern' : `Hinzufügen`}
+          {task ? 'Speichern' : 'Hinzufügen'}
         </button>
       </div>
     </form>
   )
+}
+
+const LAST_CATEGORY_KEY = 'done.lastCategory'
+function readLastCategory(): string | null {
+  try { return localStorage.getItem(LAST_CATEGORY_KEY) } catch { return null }
+}
+function writeLastCategory(id: string) {
+  try { localStorage.setItem(LAST_CATEGORY_KEY, id) } catch { /* privater Modus: egal */ }
 }

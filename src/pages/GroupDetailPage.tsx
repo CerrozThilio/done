@@ -58,7 +58,8 @@ export default function GroupDetailPage() {
       const mine = weekCompletions.filter((c) => c.user_id === m.user_id)
       return { member: m, count: mine.length, xp: mine.reduce((s, c) => s + c.xp, 0) }
     })
-    .sort((a, b) => b.count - a.count)
+    // Feste Reihenfolge nach Name, nicht nach Anzahl: Überblick, keine Rangliste
+    .sort((a, b) => (a.member.profiles?.display_name ?? '').localeCompare(b.member.profiles?.display_name ?? '', 'de'))
   const maxCount = Math.max(1, ...board.map((b) => b.count))
 
   async function share() {
@@ -143,7 +144,8 @@ export default function GroupDetailPage() {
 
       {others.length > 0 && (
         <section>
-          <h2 className="section-title mb-2 px-1">Weitere Aufgaben</h2>
+          <h2 className="section-title px-1">Nicht heute dran</h2>
+          <p className="mb-2 px-1 text-[13px] text-muted">Abhaken geht, sobald sie fällig sind. Tippen zum Bearbeiten.</p>
           <TaskList>
             {others.map((task) => (
               <TaskRow key={task.id} task={task} done={false} assigneeName={task.assignee_id ? nameOf(task.assignee_id) : 'Alle'} disabled onToggle={() => {}} onOpen={() => setEditing(task)} />
