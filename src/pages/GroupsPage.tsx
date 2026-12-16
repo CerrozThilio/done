@@ -126,6 +126,7 @@ export default function GroupsPage() {
             </div>
           </div>
           <button className="btn-primary w-full" disabled={create.isPending || !name.trim()}>Gruppe anlegen</button>
+          <p className="px-1 text-center text-[13px] leading-snug text-muted">In der Gruppe sehen alle deinen Namen und was du erledigst.</p>
         </form>
       </Sheet>
 
@@ -133,9 +134,10 @@ export default function GroupsPage() {
         <form onSubmit={onJoin} className="space-y-5">
           <div>
             <label className="label" htmlFor="code">Einladungscode</label>
-            <input id="code" className="input text-center font-mono text-[22px] uppercase tracking-[0.3em]" value={code} onChange={(e) => setCode(e.target.value)} placeholder="AB12CD34" maxLength={8} required autoFocus />
+            <input id="code" className="input text-center font-mono text-[22px] uppercase tracking-[0.3em]" value={code} onChange={(e) => setCode(e.target.value.replace(/\s/g, '').toUpperCase().slice(0, 8))} placeholder="AB12CD34" required autoFocus />
           </div>
           <button className="btn-primary w-full" disabled={join.isPending || code.trim().length < 8}>Beitreten</button>
+          <p className="px-1 text-center text-[13px] leading-snug text-muted">In der Gruppe sehen alle deinen Namen und was du erledigst.</p>
         </form>
       </Sheet>
     </div>

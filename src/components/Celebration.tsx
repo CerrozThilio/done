@@ -95,7 +95,7 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
     const s = item.streak
     unit = s.current === 1 ? 'Tag in Folge' : 'Tage in Folge'
     title = s.current === 1 ? 'Eine neue Serie beginnt' : 'Deine Serie wächst'
-    const restYesterday = s.rest_days.includes(toDateKey(new Date(Date.now() - 864e5)))
+    const restYesterday = s.rest_days.includes((() => { const n = new Date(); return toDateKey(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)) })())
     subtitle = restYesterday ? 'Gestern war Ruhetag. Er zählt mit, deine Serie läuft weiter.'
       : s.current >= s.longest && s.current > 1 ? 'Neuer persönlicher Rekord.'
       : s.current === 1 ? 'Jeder Tag zählt für sich. Heute ist einer davon.'

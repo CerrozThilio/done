@@ -49,8 +49,8 @@ exception when others then
 end $$;
 
 -- Push-Abo speichern, wieder speichern (gleiches Gerät) bleibt ein Eintrag
-select save_push_subscription('https://push.example/abc', 'key', 'auth', 'Test');
-select save_push_subscription('https://push.example/abc', 'key2', 'auth2', 'Test');
+select save_push_subscription('https://fcm.googleapis.com/fcm/send/abc', 'key', 'auth', 'Test');
+select save_push_subscription('https://fcm.googleapis.com/fcm/send/abc', 'key2', 'auth2', 'Test');
 select count(*) = 1 and min(p256dh) = 'key2' as push_upsert_ok from push_subscriptions;
 
 -- Andere sehen fremde Abos nicht und dürfen den Versand nicht auslösen

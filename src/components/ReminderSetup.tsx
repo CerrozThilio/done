@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
 import { BellRing, Download, Moon, Plus, Share, SquarePlus, Sun } from 'lucide-react'
-import { browserTimezone, canPromptInstall, enablePush, hasSubscriptionOnThisDevice, onInstallPromptChange, promptInstall, pushState, type PushState } from '../lib/push'
+import { browserTimezone, canPromptInstall, disablePushOnThisDevice, enablePush, hasSubscriptionOnThisDevice, onInstallPromptChange, promptInstall, pushState, type PushState } from '../lib/push'
 import { useProfile, useUpdateReminders } from '../lib/queries'
 import { timeSlots } from '../lib/starters'
 import { useToast } from './Toast'
@@ -59,7 +60,15 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
     setBusy(false)
     setState(pushState())
     if (result === 'ok') {
-      await update.mutateAsync({ reminder_enabled: true, timezone: browserTimezone() })
+      try {
+        await update.mutateAsync({ reminder_enabled: true, timezone: browserTimezone() })
+      } catch {
+        // Zurückrollen: Gerät wieder abmelden, damit Anzeige und Server übereinstimmen
+        await disablePushOnThisDevice().catch(() => {})
+        setDeviceSubscribed(false)
+        toast('Das hat nicht geklappt. Versuch es gleich noch einmal.', 'error')
+        return
+      }
       setDeviceSubscribed(true)
       toast('Erinnerungen sind an')
       onEnabled?.()
@@ -71,7 +80,7 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
   }
 
   if (state === 'unconfigured') {
-    return <p className="text-[15px] text-muted">Erinnerungen sind gleich startklar. Es fehlt nur noch die Einrichtung auf dem Server.</p>
+    return <p className="text-[15px] text-muted">Erinnerungen sind gerade nicht verfügbar.</p>
   }
 
   if (state === 'needs-install') {
@@ -133,9 +142,15 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
           <Switch checked label="Erinnerungen" onChange={() => update.mutate({ reminder_enabled: false })} />
         </div>
       ) : (
-        <button className="btn-primary w-full" onClick={turnOn} disabled={busy}>
-          <BellRing size={18} />{busy ? 'Einen Moment …' : 'Erinnerungen einschalten'}
-        </button>
+        <>
+          <p className="px-1 text-[13px] leading-snug text-muted">
+            Für Erinnerungen speichern wir eine Geräte-Adresse deines Browsers. Du kannst sie hier jederzeit wieder abschalten.{' '}
+            <Link to="/datenschutz" className="font-medium text-accent">Datenschutz</Link>
+          </p>
+          <button className="btn-primary w-full" onClick={turnOn} disabled={busy}>
+            <BellRing size={18} />{busy ? 'Einen Moment …' : 'Erinnerungen einschalten'}
+          </button>
+        </>
       )}
       <p className="px-1 text-[13px] leading-snug text-muted">Höchstens zwei kurze Nachrichten am Tag, nie mit Druck. Ausschalten geht jederzeit hier.</p>
     </div>

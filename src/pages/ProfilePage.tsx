@@ -1,17 +1,56 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useProfile, useUpdateProfile } from '../lib/queries'
 import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
 import { ReminderSetup } from '../components/ReminderSetup'
+import { disablePushOnThisDevice } from '../lib/push'
+import { LegalLinks } from './LoginPage'
+
+/** Erinnerungen dieses Geräts gehören zum Konto: beim Abmelden mit abmelden */
+async function signOut() {
+  try { await disablePushOnThisDevice() } catch (err) { console.error(err) }
+  await supabase.auth.signOut()
+}
+
+async function exportData() {
+  const { data, error } = await supabase.rpc('export_my_data')
+  if (error) throw error
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `done-daten-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 export default function ProfilePage() {
   const profile = useProfile()
   const updateProfile = useUpdateProfile()
   const toast = useToast()
   const [name, setName] = useState<string | null>(null)
+  const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
+
+  async function onExport() {
+    setBusy('export')
+    try { await exportData(); toast('Export heruntergeladen') } catch (err) { toast(friendlyError(err), 'error') } finally { setBusy(null) }
+  }
+
+  async function onDelete() {
+    if (!window.confirm('Konto wirklich löschen? Deine Aufgaben, Punkte, Lebensbereiche und Einstellungen werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.')) return
+    const typed = window.prompt('Zur Sicherheit: Tippe LÖSCHEN ein.')
+    if (typed?.trim().toUpperCase() !== 'LÖSCHEN') { if (typed !== null) toast('Nicht gelöscht: Das Wort stimmte nicht.', 'error'); return }
+    setBusy('delete')
+    try {
+      try { await disablePushOnThisDevice() } catch (err) { console.error(err) }
+      const { error } = await supabase.rpc('delete_my_account')
+      if (error) throw error
+      await supabase.auth.signOut({ scope: 'local' })
+    } catch (err) { toast(friendlyError(err), 'error'); setBusy(null) }
+  }
   const initial = (profile.data?.display_name ?? '?').slice(0, 1).toUpperCase()
 
   return (
@@ -50,10 +89,24 @@ export default function ProfilePage() {
         </Link>
       </section>
 
-      <div className="glass overflow-hidden rounded-[22px]">
-        <button className="w-full px-4 py-3 text-center text-[16px] text-danger" onClick={() => supabase.auth.signOut()}>Abmelden</button>
+      <section>
+        <h2 className="label">Deine Daten</h2>
+        <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+          <button className="flex w-full items-center justify-between px-4 py-3 text-left text-[16px]" onClick={onExport} disabled={busy !== null}>
+            {busy === 'export' ? 'Wird vorbereitet …' : 'Daten exportieren'} <Download size={18} className="text-muted" />
+          </button>
+          <Link to="/datenschutz" className="flex items-center justify-between px-4 py-3 text-[16px]">
+            Datenschutz <ChevronRight size={18} className="text-muted" />
+          </Link>
+        </div>
+      </section>
+
+      <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+        <button className="w-full px-4 py-3 text-center text-[16px] text-danger" onClick={() => void signOut()} disabled={busy !== null}>Abmelden</button>
+        <button className="w-full px-4 py-3 text-center text-[15px] text-muted" onClick={onDelete} disabled={busy !== null}>{busy === 'delete' ? 'Wird gelöscht …' : 'Konto löschen'}</button>
       </div>
-      <p className="pb-2 text-center text-[12px] text-muted">Done · v0.6</p>
+      <LegalLinks />
+      <p className="pb-2 text-center text-[12px] text-muted">Done · v0.8</p>
     </div>
   )
 }

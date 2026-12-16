@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { createElement, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -11,6 +11,7 @@ import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { useProgress } from '../lib/progress'
+import { useToday } from '../lib/useToday'
 import { NextMilestoneCard } from '../components/StreakCard'
 import { ReminderNudge, reminderNudgePending } from '../components/ReminderNudge'
 import { closestNext } from '../lib/progress'
@@ -30,9 +31,8 @@ function greeting() {
 
 export default function TodayPage() {
   const uid = useAuth().session!.user.id
-  const today = new Date()
-  const todayKey = toDateKey(today)
-  const radarFrom = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
+  const { today, todayKey } = useToday()
+  const radarFrom = useMemo(() => { const d = new Date(today); d.setDate(d.getDate() - 30); return toDateKey(d) }, [today])
 
   const profile = useProfile()
   const categories = useCategories()
@@ -112,8 +112,9 @@ export default function TodayPage() {
   const near = closestNext(progress.data?.next)
   const nearArea = (areaLevels.data ?? []).find((s) => isNearLevelUp(s, contentFor(areaContent.data, s.area)))
   const nearCat = nearArea ? catById.get(nearArea.category_id) : undefined
-  const monthStart = todayKey.slice(0, 8) + '01'
-  const feelingDue = feelings.data != null && ![...feelings.data.values()].some((f) => f.rated_on >= monthStart) && !feelingHintDismissed()
+  const recentFrom = new Date(today); recentFrom.setDate(recentFrom.getDate() - 14)
+  const recentKey = toDateKey(recentFrom)
+  const feelingDue = feelings.data != null && ![...feelings.data.values()].some((f) => f.rated_on >= recentKey) && !feelingHintDismissed()
   const quietCat = quietHintDismissed() ? undefined : quietArea((categories.data ?? []).filter((c) => c.show_in_radar), completions.data ?? [], uid)
   const areaHint: AreaHintKind | null = nearCat && nearArea?.level ? { kind: 'near', cat: nearCat, level: nearArea.level + 1, left: Math.max(0, (nearArea.weekly_target ?? 0) - nearArea.week_count) }
     : feelingDue ? { kind: 'feeling' }
@@ -179,7 +180,7 @@ export default function TodayPage() {
       {!loading && !nextRoutine && bigRock && open > 1 && (
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
-          <p className="font-display mt-0.5 text-[21px] font-semibold leading-snug">{bigRock.task.title}</p>
+          <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
           <p className="mt-0.5 text-[13px] text-muted">Der größte Brocken zuerst. Danach fühlt sich alles leichter an.</p>
         </div>
       )}
@@ -285,14 +286,13 @@ function othersLine(todays: Completion[], groupId: string, uid: string, names: M
 
 function NextRoutineCard({ routine, category, onStart }: { routine: Routine; category?: Category; onStart: () => void }) {
   const color = areaColor(category?.name)
-  const Icon = iconFor(routine.icon)
   const steps = routine.routine_steps
   return (
     <div className="relative overflow-hidden rounded-[26px] bg-[var(--paper)] p-5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_14px_34px_-16px_rgb(0_0_0/0.28)]">
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full" style={{ background: `${color}1f` }} />
-      <Icon aria-hidden className="pointer-events-none absolute right-5 top-5" size={30} strokeWidth={1.8} style={{ color }} />
+      {createElement(iconFor(routine.icon), { 'aria-hidden': true, className: 'pointer-events-none absolute right-5 top-5', size: 30, strokeWidth: 1.8, style: { color } })}
       <p className="relative text-[12px] font-bold uppercase tracking-[0.12em]" style={{ color }}>Als Nächstes</p>
-      <h2 className="font-display relative mt-1 pr-10 text-[28px] font-semibold leading-[1.1] tracking-[-0.01em]">{routine.title}</h2>
+      <h2 className="font-display relative mt-1 min-w-0 pr-10 text-[28px] [overflow-wrap:anywhere] font-semibold leading-[1.1] tracking-[-0.01em]">{routine.title}</h2>
       <p className="relative mt-1 text-[14px] text-muted">
         {steps.length} Schritte · ca. {estimateMinutes(steps)} Min · bis zu <span className="font-semibold text-xp">{routineXP(steps.length, steps.length)} XP</span>
       </p>

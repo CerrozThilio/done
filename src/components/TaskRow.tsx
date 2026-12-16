@@ -14,7 +14,8 @@ interface Props {
   disabled?: boolean
   /** Liefert true, wenn der Server das Abhaken bestätigt hat */
   onToggle: () => Promise<boolean> | void
-  onOpen: () => void
+  /** Ohne onOpen ist der Titel reiner Text */
+  onOpen?: () => void
   /** Routine: statt Abhaken öffnet sich der Player */
   onPlay?: () => void
   /** Abweichende XP-Anzeige, z. B. „bis 45“ bei Routinen */
@@ -48,6 +49,8 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
     }
   }
 
+  const interactive = Boolean((onPlay && !shown) || onOpen)
+  const Tag = interactive ? 'button' : 'div'
   return (
     <div key={burst} className={`flex items-center gap-3 px-4 py-3 ${burst ? 'animate-row-flash' : ''}`}>
       {onPlay && !shown ? (
@@ -85,8 +88,8 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
         )}
       </button>
       )}
-      <button onClick={onPlay && !shown ? onPlay : onOpen} className="min-w-0 flex-1 text-left">
-        <p className="truncate text-[16px]">
+      <Tag onClick={onPlay && !shown ? onPlay : onOpen} className="min-w-0 flex-1 text-left">
+        <p className="truncate text-[16px] [overflow-wrap:anywhere]">
           <span className={`strike ${shown ? 'strike-on text-muted' : ''}`}>{task.title}</span>
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted">
@@ -103,7 +106,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
           {assigneeName && !(done && doneBy) && <span className="inline-flex items-center gap-1"><UserRound size={11} />{assigneeName}</span>}
           {done && doneBy && <span className="text-positive">Erledigt von {doneBy}</span>}
         </div>
-      </button>
+      </Tag>
       <span className="relative">
         <span className={`text-[13px] font-semibold tabular-nums transition-colors ${shown ? 'text-muted' : 'text-xp'}`}>{xpLabel ?? `+${xp}`}</span>
         {burst > 0 && shown && (

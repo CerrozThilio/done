@@ -316,7 +316,6 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
                       if (ok) setDoneIds((s) => { const n = new Set(s); if (done) n.delete(t.id); else n.add(t.id); return n })
                       return ok
                     }}
-                    onOpen={() => {}}
                   />
                 )
               })}

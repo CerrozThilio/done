@@ -137,7 +137,7 @@ function FeaturedCard({ t, owned, onOpen, onPlay }: { t: RoutineTemplate; owned?
         <Icon aria-hidden className="absolute -right-4 -top-4 text-white/25" size={150} strokeWidth={1.2} />
         <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-white/85">Routine der Woche</p>
         <h2 className="font-display mt-1 text-[30px] font-semibold leading-tight text-white">{t.title}</h2>
-        <p className="mt-0.5 text-[14px] font-medium text-white/85">{t.goal} · {meta(t)}</p>
+        <p className="mt-0.5 text-[14px] font-medium text-white/85">{[t.goal, meta(t)].filter(Boolean).join(' · ')}</p>
       </button>
       <div className="p-4">
         <p className="text-[15px] leading-snug text-muted">{t.description}</p>
@@ -160,7 +160,7 @@ function TemplateCard({ t, owned, onOpen }: { t: RoutineTemplate; owned: boolean
       </span>
       {owned && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-positive text-white" aria-label="Übernommen"><Check size={14} strokeWidth={3} /></span>}
       <p className="mt-3 text-[16px] font-semibold leading-tight">{t.title}</p>
-      <p className="mt-1 text-[12px] font-medium text-muted">{t.goal}</p>
+      {t.goal && <p className="mt-1 text-[12px] font-medium text-muted">{t.goal}</p>}
       <p className="mt-auto pt-2 text-[12px] text-muted">{meta(t)}</p>
     </button>
   )
@@ -171,6 +171,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   const categories = useCategories()
   const groups = useGroups()
   const adopt = useAdoptTemplate()
+  const tasks = useTasks()
   const toast = useToast()
   const color = areaColor(t.suggested_category)
   const Icon = iconFor(t.icon)
@@ -184,6 +185,11 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   async function onAdopt() {
     try {
       const groupId = !isRoutine && target !== 'me' ? target : null
+      if (!isRoutine) {
+        // Paket schon übernommen? Dann vor dem Duplizieren nachfragen
+        const existing = new Set((tasks.data ?? []).filter((x) => (x.group_id ?? null) === groupId).map((x) => x.title.trim().toLowerCase()))
+        if (items.length > 0 && items.every((i) => existing.has(i.title.trim().toLowerCase())) && !window.confirm('Das Paket hast du schon. Nochmal hinzufügen?')) return
+      }
       const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId })
       if (res.kind === 'routine') {
         toast('Routine übernommen. Sie steht ab jetzt in deinem Tag.')

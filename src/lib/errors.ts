@@ -4,6 +4,14 @@ const MESSAGES: Record<string, string> = {
   'invalid invite code': 'Diesen Einladungscode gibt es nicht.',
   'Invalid login credentials': 'E-Mail oder Passwort stimmen nicht.',
   'User already registered': 'Mit dieser E-Mail gibt es schon ein Konto.',
+  'too many attempts': 'Zu viele falsche Codes. Probier es in einer Stunde wieder.',
+  'Email not confirmed': 'Bitte bestätige zuerst deine E-Mail.',
+  'rate limit': 'Zu viele Versuche. Warte kurz und probier es dann nochmal.',
+  'Password should be': 'Das Passwort ist zu kurz oder zu einfach.',
+  'New password should be different': 'Das neue Passwort muss sich vom alten unterscheiden.',
+  'Failed to fetch': 'Keine Verbindung. Versuch es gleich nochmal.',
+  'NetworkError': 'Keine Verbindung. Versuch es gleich nochmal.',
+  'Load failed': 'Keine Verbindung. Versuch es gleich nochmal.',
 }
 
 export function friendlyError(err: unknown): string {

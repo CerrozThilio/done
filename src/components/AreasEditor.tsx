@@ -20,9 +20,14 @@ export function AreasEditor() {
 
   async function addCategory(e: React.FormEvent) {
     e.preventDefault()
-    if (!newCat.trim()) return
+    const name = newCat.trim()
+    if (!name) return
+    if ((categories.data ?? []).some((c) => !c.archived_at && c.name.trim().toLowerCase() === name.toLowerCase())) {
+      toast('Den Bereich gibt es schon.', 'error')
+      return
+    }
     try {
-      await saveCategory.mutateAsync({ patch: { name: newCat.trim(), color, icon: '', sort_order: (categories.data?.length ?? 0) + 1 } })
+      await saveCategory.mutateAsync({ patch: { name, color, icon: '', sort_order: (categories.data?.length ?? 0) + 1 } })
       setNewCat('')
     } catch (err) { toast(friendlyError(err), 'error') }
   }

@@ -14,6 +14,8 @@ import { useTaskToggle } from '../lib/useTaskToggle'
 import { GROUP_KIND_LABEL, type Task } from '../lib/types'
 import { friendlyError } from '../lib/errors'
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
   const uid = useAuth().session!.user.id
@@ -24,7 +26,7 @@ export default function GroupDetailPage() {
   const weekKey = toDateKey(startOfWeek(today))
 
   const groups = useGroups()
-  const members = useGroupMembers(id)
+  const members = useGroupMembers(id && UUID_RE.test(id) ? id : undefined)
   const tasks = useTasks()
   const categories = useCategories()
   const completions = useCompletionsSince(weekKey)
@@ -63,9 +65,21 @@ export default function GroupDetailPage() {
     const text = `Komm in unsere Gruppe „${group!.name}“ bei Done. Einladungscode: ${group!.invite_code}`
     try {
       if (navigator.share) await navigator.share({ text })
-      else { await navigator.clipboard.writeText(group!.invite_code); toast('Code kopiert') }
-    } catch { /* Teilen abgebrochen */ }
+      else await copyCode()
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return // Teilen abgebrochen
+      toastCopyFailed()
+    }
   }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(group!.invite_code)
+      toast('Code kopiert')
+    } catch { toastCopyFailed() }
+  }
+
+  function toastCopyFailed() { toast(`Kopieren ging nicht. Code: ${group!.invite_code}`, 'error') }
 
   async function onLeave() {
     if (!window.confirm(`„${group!.name}“ wirklich verlassen?`)) return
@@ -93,7 +107,7 @@ export default function GroupDetailPage() {
           <p className="font-mono text-[22px] font-semibold tracking-[0.2em]">{group.invite_code}</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn-icon h-10 w-10 text-accent" onClick={() => navigator.clipboard.writeText(group.invite_code).then(() => toast('Code kopiert'))} aria-label="Code kopieren"><Copy size={18} /></button>
+          <button className="btn-icon h-10 w-10 text-accent" onClick={copyCode} aria-label="Code kopieren"><Copy size={18} /></button>
           <button className="btn-primary h-10 px-4 py-0 text-[15px]" onClick={share}><Share size={16} />Einladen</button>
         </div>
       </section>
