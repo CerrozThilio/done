@@ -51,7 +51,7 @@ export function DateField({ value, onChange }: { value: string; onChange: (v: st
             aria-hidden
             className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
             value={value}
-            min={plusDays(0)}
+            min={!value || value >= plusDays(0) ? plusDays(0) : undefined}
             onChange={(e) => onChange(e.target.value)}
           />
         </span>

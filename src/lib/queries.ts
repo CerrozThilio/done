@@ -11,6 +11,17 @@ async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Pr
   return data as T
 }
 
+/** Holt alle Zeilen seitenweise (der Server liefert höchstens 1000 pro Anfrage) */
+const PAGE = 1000
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const out: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const rows = await unwrap<T[]>(page(from, from + PAGE - 1))
+    out.push(...rows)
+    if (rows.length < PAGE) return out
+  }
+}
+
 // ---------- Lesen ----------
 
 const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time'
@@ -48,7 +59,8 @@ export function useCompletionsSince(fromDate: string) {
   return useQuery({
     queryKey: ['completions', fromDate],
     queryFn: () =>
-      unwrap<Completion[]>(supabase.from('task_completions').select('*').gte('completed_on', fromDate)),
+      fetchAll<Completion>((from, to) =>
+        supabase.from('task_completions').select('*').gte('completed_on', fromDate).order('id').range(from, to)),
   })
 }
 
@@ -57,8 +69,8 @@ export function useDoneOneOffIds() {
   return useQuery({
     queryKey: ['completions', 'oneoff'],
     queryFn: async () => {
-      const rows = await unwrap<{ task_id: string }[]>(
-        supabase.from('task_completions').select('task_id, tasks!inner(recurrence)').eq('tasks.recurrence', 'none'),
+      const rows = await fetchAll<{ task_id: string }>((from, to) =>
+        supabase.from('task_completions').select('task_id, tasks!inner(recurrence)').eq('tasks.recurrence', 'none').order('id').range(from, to),
       )
       return new Set(rows.map((r) => r.task_id))
     },
@@ -69,10 +81,7 @@ export function useTotalXP() {
   const uid = useUserId()
   return useQuery({
     queryKey: ['completions', 'total', uid],
-    queryFn: async () => {
-      const rows = await unwrap<{ xp: number }[]>(supabase.from('task_completions').select('xp').eq('user_id', uid))
-      return rows.reduce((s, r) => s + r.xp, 0)
-    },
+    queryFn: () => unwrap<number>(supabase.rpc('get_total_xp')),
   })
 }
 
@@ -132,6 +141,8 @@ export function useCompleteTask() {
       return unwrap<Completion>(supabase.rpc('complete_task', { p_task_id: taskId, p_date: date }))
     },
     onSuccess: () => invalidate('completions'),
+    // Z. B. „wer zuerst kommt“ verloren: echten Stand holen, damit der Haken nicht falsch stehen bleibt
+    onError: () => invalidate('completions', 'tasks'),
   })
 }
 
@@ -191,15 +202,19 @@ export function useCreateGroup() {
   return useMutation({
     mutationFn: ({ name, kind }: { name: string; kind: GroupKind }) =>
       unwrap<Group>(supabase.rpc('create_group', { p_name: name, p_kind: kind })),
-    onSuccess: () => invalidate('groups'),
+    onSuccess: () => invalidate('groups', 'group-members'),
   })
 }
 
 export function useJoinGroup() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: (code: string) => unwrap<Group>(supabase.rpc('join_group', { p_code: code })),
-    onSuccess: () => invalidate('groups', 'tasks', 'completions'),
+    mutationFn: async (code: string) => {
+      const g = await unwrap<Group | null>(supabase.rpc('join_group', { p_code: code }))
+      if (!g?.id) throw new Error('invalid invite code')
+      return g
+    },
+    onSuccess: () => invalidate('groups', 'group-members', 'tasks', 'completions'),
   })
 }
 
@@ -209,7 +224,7 @@ export function useLeaveGroup() {
   return useMutation({
     mutationFn: (groupId: string) =>
       unwrap(supabase.from('group_members').delete().eq('group_id', groupId).eq('user_id', uid)),
-    onSuccess: () => invalidate('groups', 'tasks', 'completions'),
+    onSuccess: () => invalidate('groups', 'group-members', 'tasks', 'completions'),
   })
 }
 

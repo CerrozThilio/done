@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { friendlyError } from '../lib/errors'
@@ -9,8 +10,21 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [adult, setAdult] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
+
+  async function resetPassword() {
+    if (!email.trim()) { setMessage({ text: 'Trag oben deine E-Mail ein, dann schicken wir dir einen Link.', error: true }); return }
+    setBusy(true); setMessage(null)
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin })
+      if (error) throw error
+      setMessage({ text: 'Wenn es ein Konto mit dieser E-Mail gibt, ist ein Link zum Zurücksetzen unterwegs.' })
+    } catch (err) {
+      setMessage({ text: friendlyError(err), error: true })
+    } finally { setBusy(false) }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -56,9 +70,33 @@ export default function LoginPage() {
           <input aria-label="E-Mail" placeholder="E-Mail" type="email" className="w-full bg-transparent px-4 py-3.5 text-[16px] outline-none placeholder:text-muted" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
           <input aria-label="Passwort" placeholder="Passwort (mind. 8 Zeichen)" type="password" className="w-full bg-transparent px-4 py-3.5 text-[16px] outline-none placeholder:text-muted" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
         </div>
-        {message && <p className={`px-2 text-[13px] ${message.error ? 'text-danger' : 'text-positive'}`}>{message.text}</p>}
-        <button className="btn-primary w-full py-3.5 text-[17px]" disabled={busy}>{mode === 'login' ? 'Anmelden' : 'Konto erstellen'}</button>
+        {mode === 'signup' && (
+          <label className="flex items-start gap-3 px-2 text-[14px] leading-snug">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-accent)]" checked={adult} onChange={(e) => setAdult(e.target.checked)} required />
+            <span>Ich bin mindestens 16 Jahre alt.</span>
+          </label>
+        )}
+        {message && <p role="status" className={`px-2 text-[13px] ${message.error ? 'text-danger' : 'text-positive'}`}>{message.text}</p>}
+        <button className="btn-primary w-full py-3.5 text-[17px]" disabled={busy || (mode === 'signup' && !adult)}>{mode === 'login' ? 'Anmelden' : 'Konto erstellen'}</button>
+        {mode === 'login' && (
+          <button type="button" className="w-full py-2 text-[15px] text-accent" onClick={resetPassword} disabled={busy}>Passwort vergessen?</button>
+        )}
+        {mode === 'signup' && (
+          <p className="px-2 text-center text-[13px] text-muted">
+            Wie wir mit deinen Daten umgehen, steht in der <Link to="/datenschutz" className="text-accent">Datenschutzerklärung</Link>.
+          </p>
+        )}
       </form>
+      <LegalLinks />
     </div>
+  )
+}
+
+export function LegalLinks() {
+  return (
+    <nav className="mt-8 flex justify-center gap-5 text-[13px] text-muted" aria-label="Rechtliches">
+      <Link to="/impressum">Impressum</Link>
+      <Link to="/datenschutz">Datenschutz</Link>
+    </nav>
   )
 }

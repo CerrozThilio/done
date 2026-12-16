@@ -67,6 +67,10 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, on
 
   async function remove() {
     if (!task) return
+    const msg = task.group_id
+      ? `„${task.title}“ löschen? Die Aufgabe verschwindet für alle in der Gruppe.`
+      : `„${task.title}“ löschen?`
+    if (!window.confirm(msg)) return
     try {
       await archive.mutateAsync(task.id)
       onDone()

@@ -27,7 +27,7 @@ export function AreaHint({ hint }: { hint: AreaHintKind }) {
     )
   }
   const { icon, text, to, key, value } = hint.kind === 'feeling'
-    ? { icon: <Smile size={18} />, text: <>Neuer Monat. Wie zufrieden bist du gerade mit deinen Bereichen?</>, to: '/fortschritt?gefuehl=1', key: FEELING_HINT_KEY, value: monthKey() }
+    ? { icon: <Smile size={18} />, text: <>Wie zufrieden bist du gerade mit deinen Bereichen?</>, to: '/fortschritt?gefuehl=1', key: FEELING_HINT_KEY, value: monthKey() }
     : { icon: <span className="h-2.5 w-2.5 rounded-full" style={{ background: hint.cat.color }} />, text: <><b>{hint.cat.name}</b> war zuletzt eher ruhig. Vielleicht lohnt sich ein Blick?</>, to: `/entdecken?bereich=${encodeURIComponent(hint.cat.name)}`, key: QUIET_HINT_KEY, value: isoWeekKey() }
   return (
     <div className="card flex items-center gap-3 py-3">

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './lib/auth'
 import { isConfigured } from './lib/supabase'
 import { ToastProvider } from './components/Toast'
@@ -11,6 +11,8 @@ import SetupPage from './pages/SetupPage'
 import TodayPage from './pages/TodayPage'
 import { useProfile } from './lib/queries'
 import { ONBOARDING_FLAG } from './lib/onboarding'
+import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
+import { DatenschutzPage, ImpressumPage } from './pages/LegalPage'
 
 const GroupsPage = lazy(() => import('./pages/GroupsPage'))
 const GroupDetailPage = lazy(() => import('./pages/GroupDetailPage'))
@@ -23,17 +25,30 @@ const AreaPage = lazy(() => import('./pages/AreaPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true } },
+  // Fehlgeschlagene Ladevorgänge melden (Banner), statt still leere Listen zu zeigen
+  queryCache: new QueryCache({ onError: () => window.dispatchEvent(new Event(LOAD_FAILED_EVENT)) }),
+  mutationCache: new MutationCache(),
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
+    // Offline nicht endlos „hängen“: sofort scheitern, Fehler-Toast und Rückbau übernehmen die Aufrufer
+    mutations: { networkMode: 'always' },
+  },
 })
+// Nach dem Abmelden darf nichts vom vorigen Konto im Speicher bleiben
+const clearCache = () => queryClient.clear()
 
 function Spinner() {
   return <div className="grid min-h-[50vh] place-items-center"><div className="h-10 w-10 animate-spin rounded-full border-[3px] border-accent border-t-transparent" /></div>
 }
 
 function Gate() {
-  const { session, loading } = useAuth()
+  const { session, loading, recovery } = useAuth()
+  const { pathname } = useLocation()
+  if (pathname === '/impressum') return <ImpressumPage />
+  if (pathname === '/datenschutz') return <DatenschutzPage />
   if (loading) return <Spinner />
   if (!session) return <LoginPage />
+  if (recovery) return <NewPasswordPage />
   return <Onboarded />
 }
 
@@ -79,16 +94,19 @@ function Onboarded() {
 export default function App() {
   if (!isConfigured) return <SetupPage />
   return (
+    <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <AuthProvider onSignedOut={clearCache}>
         <ToastProvider>
           <CelebrationProvider>
             <BrowserRouter>
+              <ConnectionBanner />
               <Gate />
             </BrowserRouter>
           </CelebrationProvider>
         </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

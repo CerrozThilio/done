@@ -8,7 +8,7 @@ export function StreakCard({ progress }: { progress: Progress | undefined }) {
   const s = progress?.streak
   const days = s ? streakWeekDays(s) : []
   const current = s?.current ?? 0
-  const yesterday = toDateKey(new Date(Date.now() - 864e5))
+  const yesterday = (() => { const n = new Date(); return toDateKey(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)) })()
 
   const line = !s ? ' '
     : current === 0 ? 'Mit der ersten Aufgabe heute startet eine neue Serie.'

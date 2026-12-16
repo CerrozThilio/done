@@ -140,6 +140,11 @@ function Player({ routine, onExit }: { routine: PlayRoutine; onExit: () => void 
 
   const doneCount = marks.filter((m) => m === 'done').length
 
+  function requestExit() {
+    if (phase === 'step' && doneCount > 0 && !window.confirm('Routine abbrechen? Dein Fortschritt in diesem Durchlauf geht verloren.')) return
+    onExit()
+  }
+
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-bg">
       {/* Weicher Farbschein in der Farbe des Lebensbereichs */}
@@ -147,7 +152,7 @@ function Player({ routine, onExit }: { routine: PlayRoutine; onExit: () => void 
 
       <div className="relative mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <header className="flex items-center gap-3">
-          <button onClick={onExit} className="btn-icon h-11 w-11 bg-[var(--paper)] shadow-[0_1px_2px_rgb(0_0_0/0.06)]" aria-label="Routine schließen"><X size={18} strokeWidth={2.4} /></button>
+          <button onClick={requestExit} className="btn-icon h-11 w-11 bg-[var(--paper)] shadow-[0_1px_2px_rgb(0_0_0/0.06)]" aria-label="Routine schließen"><X size={18} strokeWidth={2.4} /></button>
           <div className="min-w-0 flex-1 text-center">
             <p className="truncate text-[15px] font-semibold">{routine.title}</p>
             {phase === 'step' && <p className="text-[12px] font-medium text-muted">Schritt {index + 1} von {total}</p>}
@@ -175,7 +180,15 @@ function Player({ routine, onExit }: { routine: PlayRoutine; onExit: () => void 
           </div>
         )}
 
-        {phase === 'intro' && (
+        {total === 0 && (
+          <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <p className="font-display text-[26px] font-semibold">Diese Routine hat noch keine Schritte</p>
+            <p className="mt-2 max-w-72 text-[16px] text-muted">Füge erst Schritte hinzu, dann kannst du sie spielen.</p>
+            <button onClick={onExit} className="btn-primary mt-6">Zurück</button>
+          </div>
+        )}
+
+        {total > 0 && phase === 'intro' && (
           <Intro routine={routine} icon={Icon} onStart={start} />
         )}
 
@@ -321,23 +334,44 @@ function Finish({ routine, doneCount, bestCombo, elapsed, color, onExit, onResta
   const toast = useToast()
   const [gained, setGained] = useState<number | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [failed, setFailed] = useState(false)
   const sent = useRef(false)
+  const adoptedId = useRef<string | null>(null)
   const potential = routineXP(doneCount, total)
   const praise = useMemo(() => PRAISE[Math.floor(Math.random() * PRAISE.length)], [])
   const all = doneCount === total
 
-  async function save(routineId: string) {
+  /** true, wenn der Server das Ergebnis kennt (auch „heute schon geschafft“) */
+  async function save(routineId: string): Promise<boolean> {
+    setFailed(false)
     const before = totalXP.data ?? 0
     const date = todayKey()
     try {
       const res = await complete.mutateAsync({ routineId, stepsDone: doneCount, durationSec: elapsed, date })
       setGained(res.xp)
+      setSaved(true)
       void celebrateAfter(before, res.xp, date, {}, 1400)
+      return true
     } catch (err) {
       const msg = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? '')
-      if (msg.includes('already completed')) setNote('Heute schon geschafft. Dieser Durchlauf war eine Zugabe, XP gibt es einmal pro Tag.')
-      else toast(friendlyError(err), 'error')
+      if (msg.includes('already completed')) {
+        setNote('Heute schon geschafft. Dieser Durchlauf war eine Zugabe, XP gibt es einmal pro Tag.')
+        setSaved(true)
+        return true
+      }
+      setFailed(true)
+      toast(friendlyError(err), 'error')
+      return false
     }
+  }
+
+  async function retry() {
+    if (sent.current) return
+    if (routine.routineId) {
+      sent.current = true
+      if (!(await save(routine.routineId))) sent.current = false
+    } else await adoptAndSave()
   }
 
   // Eigene Routine: sofort abschließen (einmal)
@@ -345,7 +379,7 @@ function Finish({ routine, doneCount, bestCombo, elapsed, color, onExit, onResta
     if (doneCount > 0) { haptic('celebrate'); if (all) confetti({ count: 80, y: 0.35, colors: [color, '#ff9f0a', '#ffd60a', '#34c759'] }) }
     if (!routine.routineId || doneCount === 0 || sent.current) return
     sent.current = true
-    void save(routine.routineId)
+    void save(routine.routineId).then((ok) => { if (!ok) sent.current = false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -354,17 +388,23 @@ function Finish({ routine, doneCount, bestCombo, elapsed, color, onExit, onResta
     const cat = categories.data?.find((c) => c.name === routine.suggestedCategory) ?? categories.data?.[0]
     if (!cat) return
     sent.current = true
+    setFailed(false)
     try {
-      const res = await adopt.mutateAsync({ templateId: routine.templateId, categoryId: cat.id })
-      if (res.routine_id) await save(res.routine_id)
+      if (!adoptedId.current) {
+        const res = await adopt.mutateAsync({ templateId: routine.templateId, categoryId: cat.id })
+        adoptedId.current = res.routine_id ?? null
+      }
+      if (adoptedId.current && !(await save(adoptedId.current))) { sent.current = false; return }
+      setSaved(true)
       toast('Routine übernommen. Sie steht ab jetzt in deinem Tag.')
     } catch (err) {
       sent.current = false
+      setFailed(true)
       toast(friendlyError(err), 'error')
     }
   }
 
-  const xpShown = gained ?? potential
+  const xpShown = gained ?? (routine.routineId ? 0 : potential)
   const xp = useCountUp(doneCount > 0 ? xpShown : 0)
 
   if (doneCount === 0) {
@@ -393,20 +433,26 @@ function Finish({ routine, doneCount, bestCombo, elapsed, color, onExit, onResta
       </div>
 
       <div className="animate-rise mt-8 grid grid-cols-3 gap-2.5" style={{ animationDelay: '.16s' }}>
-        <Stat value={`+${xp}`} label={routine.routineId || gained !== null ? 'XP' : 'XP möglich'} accent="var(--xp)" />
+        <Stat value={routine.routineId && gained === null ? (failed || note ? '–' : '…') : `+${xp}`} label={routine.routineId || gained !== null ? 'XP' : 'XP möglich'} accent="var(--xp)" />
         <Stat value={formatClock(elapsed)} label="Zeit" />
         <Stat value={bestCombo >= 2 ? `${bestCombo}×` : `${doneCount}/${total}`} label={bestCombo >= 2 ? 'am Stück' : 'Schritte'} />
       </div>
       {all && <p className="mt-3 text-center text-[13px] text-muted">inklusive 10 XP Bonus für alle Schritte</p>}
+      {failed && <p role="alert" className="mt-4 rounded-2xl bg-fill px-4 py-3 text-center text-[14px] text-danger">Das Speichern hat nicht geklappt. Dein Durchlauf ist noch da, versuch es einfach nochmal.</p>}
       {note && <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-center text-[14px] text-muted">{note}</p>}
 
       <div className="mt-auto flex flex-col gap-3 pt-8">
-        {!routine.routineId && gained === null ? (
+        {!routine.routineId && !saved ? (
           <>
-            <button onClick={adoptAndSave} disabled={adopt.isPending || complete.isPending} className="btn w-full py-4 text-[17px] text-white" style={{ background: color }}>
-              Übernehmen und XP sichern
+            <button onClick={failed ? retry : adoptAndSave} disabled={adopt.isPending || complete.isPending} className="btn w-full py-4 text-[17px] text-white" style={{ background: color }}>
+              {failed ? 'Erneut versuchen' : 'Übernehmen und XP sichern'}
             </button>
             <button onClick={onExit} className="btn w-full bg-fill py-3.5 text-fg">Nur ausprobiert</button>
+          </>
+        ) : failed ? (
+          <>
+            <button onClick={retry} disabled={complete.isPending} className="btn w-full py-4 text-[17px] text-white" style={{ background: color }}>Erneut versuchen</button>
+            <button onClick={onExit} className="btn w-full bg-fill py-3.5 text-fg">Schließen</button>
           </>
         ) : (
           <button onClick={onExit} className="btn w-full py-4 text-[17px] text-white" style={{ background: color }}>Fertig</button>
