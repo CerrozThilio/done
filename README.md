@@ -105,7 +105,9 @@ Datenbank-Smoke-Test ohne Supabase (lokales Postgres):
 
 ## Roadmap
 
-1. **Jetzt:** Testphase zu zweit im Haushalt
-2. Routine-Session-Modus (Schritt-für-Schritt mit Timer), Push-Erinnerungen
+Erledigt seit v0.1: Routinen-Player, Entdecken mit Paketen, Push-Erinnerungen, Stufen je Lebensbereich (siehe Git-Verlauf).
+
+1. **Jetzt:** Testphase, Auswertung simulierter Persona-Tests
+2. Gemeinsam stärker machen (Einladungslink, Gruppen-Erinnerungen, faire Wochenbilanz)
 3. Wochenrückblick
 4. App Stores via Capacitor, eigener Name

@@ -91,7 +91,7 @@ export default function TodayPage() {
 
   const subline = list.length === 0 ? 'Was willst du heute schaffen?'
     : open === 0 ? 'Alles erledigt. Der Rest des Tages gehört dir.'
-    : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache wartet' : 'Sachen warten'} auf dich. Fang klein an.`
+    : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache steht' : 'Sachen stehen'} heute an.`
     : doneByMeToday === 1 ? 'Der erste Haken sitzt. Weiter so.'
     : `${doneByMeToday} erledigt. Läuft bei dir.`
 
@@ -181,7 +181,7 @@ export default function TodayPage() {
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
           <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted">Der größte Brocken zuerst. Danach fühlt sich alles leichter an.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Dein größter offener Brocken heute · +{XP_BY_DIFFICULTY[bigRock.task.difficulty]} XP</p>
         </div>
       )}
 

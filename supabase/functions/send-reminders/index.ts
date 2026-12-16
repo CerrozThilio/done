@@ -30,8 +30,8 @@ function message(d: Due) {
   return {
     title: `Guten Morgen${name}`,
     body: d.open_count === 1
-      ? 'Heute steht eine Aufgabe an. Du schaffst das.'
-      : `Heute stehen ${d.open_count} Aufgaben an. Fang mit der kleinsten an.`,
+      ? 'Heute steht eine Aufgabe an.'
+      : `Heute stehen ${d.open_count} Aufgaben an.`,
   }
 }
 

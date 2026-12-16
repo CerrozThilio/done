@@ -162,7 +162,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     case 'welcome':
       return shell(
         <>
-          <Title sub="Ein Lebensrad für dich und die Menschen, mit denen du lebst. In einer Minute bist du startklar.">
+          <Title sub="Sachen erledigen, kleine Dinge feiern. Allein oder mit den Menschen, mit denen du lebst. In einer Minute bist du startklar.">
             Willkommen bei Done
           </Title>
           <label className="label" htmlFor="ob-name">Wie sollen wir dich nennen?</label>
@@ -175,7 +175,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     case 'wheel':
       return shell(
         <>
-          <Title sub="Ehrlich ist besser als schön. Das sieht nur du.">Wie zufrieden bist du gerade?</Title>
+          <Title sub="Ehrlich ist besser als schön. Das siehst nur du.">Wie zufrieden bist du gerade?</Title>
           <WheelPreview categories={categories} scores={scores} />
           <div className="glass mt-2 divide-y divide-hairline overflow-hidden rounded-[22px]">
             {categories.map((c) => (
