@@ -42,7 +42,8 @@ Deno.serve(async (req) => {
   }
 
   // Vor dem Claimen prüfen: sonst wären Erinnerungen im Log, könnten aber nie verschickt werden
-  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY')
+  // In Prod wurde das Secret als „APID_PUBLIC_KEY“ angelegt: beide Namen akzeptieren
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? Deno.env.get('APID_PUBLIC_KEY')
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')
   const subject = Deno.env.get('VAPID_SUBJECT')
   if (!publicKey || !privateKey || !subject) {
