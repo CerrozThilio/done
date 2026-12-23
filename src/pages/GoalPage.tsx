@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Pencil, Repeat, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
-import { useAllMembers, useCategories, useGroups, useTasks } from '../lib/queries'
+import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useRoutineTemplates, useSaveTask, useTasks } from '../lib/queries'
 import { formatAmount, goalPace, parseAmount, useGoalMutations, useGoals } from '../lib/goals'
-import { describeRecurrence, formatDueDate, fromDateKey } from '../lib/schedule'
+import { describeRecurrence, formatDueDate, fromDateKey, toDateKey } from '../lib/schedule'
 import { friendlyError } from '../lib/errors'
 import { GoalBar, GoalForm, goalStatus } from '../components/Goals'
 import { Sheet } from '../components/Sheet'
+import { TaskForm } from '../components/TaskForm'
 import { useToast } from '../components/Toast'
+import { areaColor, formatMinutes, iconFor, routinesForGoal } from '../lib/library'
+import { useTaskToggle } from '../lib/useTaskToggle'
+import type { Category, Goal, Group, GroupMember, Task } from '../lib/types'
 
 export default function GoalPage() {
   const { id } = useParams()
@@ -60,21 +64,23 @@ export default function GoalPage() {
       </header>
 
       <section className="card">
-        <p className="font-display text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{formatAmount(goal.current, goal.unit)}</p>
-        <p className="mb-3 mt-1.5 text-[14px] text-muted">{goal.achieved_at ? `Geschafft am ${new Date(goal.achieved_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}` : goalStatus(goal)}</p>
+        <p className="font-display text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{goal.by_steps ? `${formatAmount(goal.current)} von ${formatAmount(goal.target_value)}` : formatAmount(goal.current, goal.unit)}</p>
+        <p className="mb-3 mt-1.5 text-[14px] text-muted">{goal.achieved_at ? `Geschafft am ${new Date(goal.achieved_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}` : goal.by_steps ? 'Schritten geschafft' : goalStatus(goal)}</p>
         <GoalBar goal={goal} color={color} />
         {pace != null && <p className="mt-2 text-[14px] text-muted">Noch rund {formatAmount(Number(pace.toFixed(pace < 10 ? 1 : 0)), goal.unit)} pro Woche bis zu deinem Termin.</p>}
         {goal.best != null && <p className="mt-2 text-[14px]">Bestwert: <span className="font-semibold">{formatAmount(goal.best, goal.unit)}</span></p>}
       </section>
 
-      <form onSubmit={add} className="card space-y-2.5">
+      {goal.by_steps && <GoalSteps goal={goal} tasks={linked} color={color} categories={categories.data ?? []} groups={groups.data ?? []} members={members.data ?? []} />}
+
+      {!goal.by_steps && <form onSubmit={add} className="card space-y-2.5">
         <h2 className="text-[17px] font-semibold">{goal.kind === 'sum' ? 'Beitrag eintragen' : 'Aktuellen Wert eintragen'}</h2>
         <div className="flex gap-2">
           <input className="input w-28" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder={goal.unit || 'Zahl'} aria-label={goal.kind === 'sum' ? 'Beitrag' : 'Wert'} />
           <input className="input min-w-0 flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional)" aria-label="Notiz" maxLength={200} />
         </div>
         <button className="btn-primary w-full" disabled={!value.trim() || addEntry.isPending}>Eintragen</button>
-      </form>
+      </form>}
 
       {group && goal.kind === 'sum' && goal.by_user.length > 0 && (
         <section className="card">
@@ -87,7 +93,7 @@ export default function GoalPage() {
         </section>
       )}
 
-      {goal.kind === 'sum' && (
+      {goal.kind === 'sum' && !goal.by_steps && (
         <section>
           <h2 className="label">Zahlt von selbst ein</h2>
           {linked.length === 0 ? (
@@ -106,7 +112,9 @@ export default function GoalPage() {
         </section>
       )}
 
-      {goal.entries.length > 0 && (
+      {!goal.achieved_at && <HelpfulRoutines title={goal.title} area={cat?.name} steps={linked.map((t) => t.title)} />}
+
+      {!goal.by_steps && goal.entries.length > 0 && (
         <section>
           <h2 className="label">Verlauf</h2>
           <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
@@ -132,5 +140,91 @@ export default function GoalPage() {
         {editing && <GoalForm goal={goal} categories={categories.data ?? []} onDone={() => setEditing(false)} />}
       </Sheet>
     </div>
+  )
+}
+
+/** Schritte abhaken, ergänzen, bearbeiten. Die Reihenfolge ist ein Vorschlag, abhaken geht immer. */
+function GoalSteps({ goal, tasks, color, categories, groups, members }: { goal: Goal; tasks: Task[]; color: string; categories: Category[]; groups: Group[]; members: GroupMember[] }) {
+  const uid = useAuth().session!.user.id
+  const toast = useToast()
+  const save = useSaveTask()
+  const toggler = useTaskToggle()
+  const todayKey = toDateKey(new Date())
+  const doneIds = useDoneOneOffIds()
+  const todays = useCompletionsSince(todayKey)
+  const [title, setTitle] = useState('')
+  const [editing, setEditing] = useState<Task | null>(null)
+  const steps = tasks.filter((t) => t.step_order != null).sort((a, b) => a.step_order! - b.step_order!)
+  const next = steps.find((t) => !doneIds.data?.has(t.id))
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    if (!title.trim()) return
+    try {
+      await save.mutateAsync({ input: {
+        title: title.trim(), difficulty: 'medium', recurrence: 'none', weekdays: [], due_date: null,
+        category_id: goal.category_id, group_id: goal.group_id, assignee_id: null, goal_id: goal.id,
+      } })
+      setTitle('')
+    } catch (err) { toast(friendlyError(err), 'error') }
+  }
+
+  return (
+    <section>
+      <h2 className="label">Schritte</h2>
+      <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+        {steps.map((t) => {
+          const done = Boolean(doneIds.data?.has(t.id))
+          const mineToday = todays.data?.some((c) => c.task_id === t.id && c.user_id === uid && c.completed_on === todayKey)
+          return (
+            <div key={t.id} className="flex items-center gap-1 pr-4">
+              <button className="grid h-[52px] w-14 shrink-0 place-items-center" aria-label={`${t.title} ${done ? 'wieder öffnen' : 'abhaken'}`} aria-pressed={done}
+                disabled={!doneIds.data || toggler.pending || (done && !mineToday)} onClick={() => toggler.toggle(t, todayKey, done)}>
+                <span className={`grid h-[26px] w-[26px] place-items-center rounded-full border-2 transition ${done ? 'border-transparent text-white' : ''}`}
+                  style={done ? { background: color } : { borderColor: t === next ? color : 'var(--fill-strong)' }}>{done && <Check size={15} strokeWidth={3} />}</span>
+              </button>
+              <button className="min-w-0 flex-1 py-3 text-left" onClick={() => setEditing(t)}>
+                <span className={`block text-[16px] leading-snug [overflow-wrap:anywhere] ${done ? 'text-muted line-through' : t === next ? 'font-semibold' : ''}`}>{t.title}</span>
+                {(t === next || (!done && t.due_date)) && <span className="text-[13px] text-muted">{[t === next && 'Als Nächstes', t.due_date && formatDueDate(t.due_date)].filter(Boolean).join(' · ')}</span>}
+              </button>
+            </div>
+          )
+        })}
+        <form onSubmit={add} className="flex items-center gap-1 pr-3">
+          <span className="grid h-[52px] w-14 shrink-0 place-items-center text-muted"><Plus size={20} /></span>
+          <input className="min-w-0 flex-1 bg-transparent py-3 text-[16px] outline-none placeholder:text-muted" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Schritt hinzufügen" aria-label="Schritt hinzufügen" maxLength={120} enterKeyHint="done" />
+          {title.trim() && <button className="text-[15px] font-semibold text-accent" disabled={save.isPending}>Hinzufügen</button>}
+        </form>
+      </div>
+      <p className="mt-2 px-1 text-[13px] text-muted">Auf Heute steht immer nur der nächste Schritt.</p>
+      <Sheet open={Boolean(editing)} onClose={() => setEditing(null)} title="Schritt bearbeiten">
+        {editing && <TaskForm key={editing.id} task={editing} categories={categories} groups={groups} members={members} onDone={() => setEditing(null)} />}
+      </Sheet>
+    </section>
+  )
+}
+
+/** Routinen aus der Bibliothek, die zum Ziel passen: ein Angebot, keine Empfehlung */
+function HelpfulRoutines({ title, area, steps }: { title: string; area?: string; steps: string[] }) {
+  const templates = useRoutineTemplates()
+  const list = routinesForGoal(templates.data ?? [], title, area, steps)
+  if (!list.length) return null
+  return (
+    <section>
+      <h2 className="label">Routinen, die dazu passen</h2>
+      <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+        {list.map((t) => {
+          const Icon = iconFor(t.icon)
+          const c = areaColor(t.suggested_category)
+          return (
+            <Link key={t.id} to={`/entdecken?vorlage=${t.slug}`} className="flex items-center gap-3 px-4 py-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px]" style={{ background: `${c}1c`, color: c }}><Icon size={20} /></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-medium">{t.title}</span><span className="text-[13px] text-muted">{[formatMinutes(t.duration_min ?? 5), describeRecurrence(t)].join(' · ')}</span></span>
+              <ChevronRight size={18} className="shrink-0 text-muted" />
+            </Link>
+          )
+        })}
+      </div>
+    </section>
   )
 }

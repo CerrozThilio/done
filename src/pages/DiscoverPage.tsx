@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ChevronRight, Clock, ListPlus, Play, Repeat, Users } from 'lucide-react'
+import { Check, ChevronRight, Clock, ListPlus, Play, Repeat, Search, Target, Users, X } from 'lucide-react'
 import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
-import { AREAS, areaColor, iconFor } from '../lib/library'
+import { AREAS, areaColor, formatMinutes, iconFor, isPlan, searchTemplates } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { routineXP } from '../lib/library'
+import { useGoalMutations } from '../lib/goals'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
@@ -14,7 +15,14 @@ import { useAuth } from '../lib/auth'
 import { radarPoints } from '../lib/plan'
 import { toDateKey } from '../lib/schedule'
 
-type Kind = 'routine' | 'pack'
+type Kind = 'routine' | 'plan' | 'pack'
+const KINDS: { key: Kind; label: string; hint: string | null }[] = [
+  { key: 'routine', label: 'Routinen', hint: null },
+  { key: 'plan', label: 'Zielpläne', hint: 'Größere Vorhaben, schon in Schritte zerlegt. Auf Heute steht immer nur der nächste.' },
+  { key: 'pack', label: 'Pakete', hint: 'Fertige Aufgaben-Sets für dich oder für eine Gruppe, zum Beispiel deine WG.' },
+]
+const kindOf = (t: RoutineTemplate): Kind => (t.kind === 'routine' ? 'routine' : isPlan(t) ? 'plan' : 'pack')
+const TIMES = [5, 15, 30]
 
 /** Kalenderwoche als Index: jede Woche eine andere Routine im Rampenlicht */
 function weekIndex(n: number) {
@@ -28,14 +36,16 @@ export default function DiscoverPage() {
   const routines = useRoutines()
   const tasks = useTasks()
   const navigate = useNavigate()
-  const [kind, setKind] = useState<Kind>('routine')
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const [kind, setKind] = useState<Kind>(() => (params.get('art') === 'plan' ? 'plan' : 'routine'))
+  const [query, setQuery] = useState('')
+  const [maxMin, setMaxMin] = useState<number | null>(null)
   const [area, setArea] = useState<string | null>(() => params.get('bereich'))
   const uid = useAuth().session!.user.id
   const categories = useCategories()
   const since = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
   const completions = useCompletionsSince(since)
-  const [selected, setSelected] = useState<RoutineTemplate | null>(null)
+  const [picked, setSelected] = useState<RoutineTemplate | null>(null)
 
   // Übernommene Vorlage -> meine aktive Routine
   const ownedByTemplate = useMemo(() => {
@@ -44,9 +54,18 @@ export default function DiscoverPage() {
   }, [routines.data, tasks.data])
 
   const all = templates.data ?? []
-  const ofKind = all.filter((t) => t.kind === kind)
-  const list = ofKind.filter((t) => !area || t.suggested_category === area)
-  const featured = kind === 'routine' && !area && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
+  // Direktlink aus einem Ziel: /entdecken?vorlage=slug
+  const linked = params.get('vorlage')
+  const selected = picked ?? (linked ? all.find((t) => t.slug === linked) ?? null : null)
+  const closeDetail = () => { setSelected(null); if (linked) setParams({}, { replace: true }) }
+  const searching = query.trim().length > 1
+  const ofKind = all.filter((t) => kindOf(t) === kind)
+  // Die Suche geht über alles, auch über Zielpläne und Pakete
+  const list = (searching ? searchTemplates(all, query) : ofKind)
+    .filter((t) => searching || ((!area || t.suggested_category === area) && (!maxMin || (t.duration_min ?? 5) <= maxMin)))
+  const overview = !searching && !area && !maxMin
+  const featured = kind === 'routine' && overview && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
+  const card = (t: RoutineTemplate) => <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
 
   // Passt zu deinem Rad: der leiseste Bereich der letzten 30 Tage, für den es Routinen gibt
   const quiet = useMemo(() => {
@@ -62,7 +81,13 @@ export default function DiscoverPage() {
         <p className="mt-1 text-[15px] text-muted">Ausprobieren, übernehmen, anpassen. Für dich allein oder mit deinen Leuten.</p>
       </header>
 
-      {quiet && !area && (
+      <label className="relative block">
+        <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <input className="input !pl-10 !pr-10" type="text" inputMode="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Was willst du erreichen?" aria-label="Entdecken durchsuchen" />
+        {query && <button className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center text-muted" aria-label="Suche leeren" onClick={() => setQuery('')}><X size={17} /></button>}
+      </label>
+
+      {quiet && overview && kind === 'routine' && (
         <button onClick={() => { setKind('routine'); setArea(quiet.name) }} className="card flex w-full items-center gap-3 py-3.5 text-left transition active:scale-[0.99]">
           <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: areaColor(quiet.name) }} />
           <div className="min-w-0 flex-1">
@@ -73,49 +98,65 @@ export default function DiscoverPage() {
         </button>
       )}
 
-      <div className="segmented grid-cols-2" role="tablist">
-        {(['routine', 'pack'] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className={`segment py-2 ${kind === k ? 'segment-on' : ''}`}>
-            {k === 'routine' ? `Routinen · ${all.filter((t) => t.kind === 'routine').length}` : `Pakete · ${all.filter((t) => t.kind === 'pack').length}`}
-          </button>
-        ))}
-      </div>
-
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <AreaChip label="Alle" active={!area} onClick={() => setArea(null)} />
-        {AREAS.filter((a) => ofKind.some((t) => t.suggested_category === a.name)).map((a) => (
-          <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
-        ))}
-      </div>
+      {!searching && (
+        <>
+          <div className="segmented grid-cols-3" role="tablist">
+            {KINDS.map((k) => (
+              <button key={k.key} role="tab" aria-selected={kind === k.key} onClick={() => { setKind(k.key); setMaxMin(null) }} className={`segment py-2 ${kind === k.key ? 'segment-on' : ''}`}>{k.label}</button>
+            ))}
+          </div>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            <AreaChip label="Alle" active={!area} onClick={() => setArea(null)} />
+            {AREAS.filter((a) => ofKind.some((t) => t.suggested_category === a.name)).map((a) => (
+              <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
+            ))}
+          </div>
+          {kind === 'routine' && (
+            <div className="flex items-center gap-2 px-1 text-[13px] text-muted" role="group" aria-label="Dauer">
+              <Clock size={14} />
+              {TIMES.map((m) => (
+                <button key={m} aria-pressed={maxMin === m} onClick={() => setMaxMin(maxMin === m ? null : m)}
+                  className={`rounded-full px-3 py-1.5 font-semibold transition ${maxMin === m ? 'bg-accent text-white' : 'bg-fill text-fg'}`}>bis {m} Min</button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       {templates.isLoading ? (
         <div className="glass h-60 animate-pulse rounded-[24px]" />
       ) : (
         <>
+          {!searching && KINDS.find((k) => k.key === kind)!.hint && <p className="px-1 text-[14px] leading-snug text-muted">{KINDS.find((k) => k.key === kind)!.hint}</p>}
           {featured && (
             <FeaturedCard t={featured} owned={ownedByTemplate.get(featured.id)} onOpen={() => setSelected(featured)}
               onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
           )}
-          {kind === 'routine' && (
+          {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'In dieser Länge gibt es hier noch nichts.'}</p>}
+          {kind === 'routine' && overview ? AREAS.map((a) => {
+            const items = list.filter((t) => t.suggested_category === a.name && t !== featured)
+            return items.length > 0 && (
+              <section key={a.name}>
+                <div className="mb-2 flex items-baseline justify-between px-1">
+                  <h2 className="section-title">{a.name}</h2>
+                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alle Routinen für ${a.name}`} onClick={() => { setArea(a.name); window.scrollTo({ top: 0 }) }}>Alle</button>
+                </div>
+                <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&>*]:w-[168px] [&>*]:shrink-0 [&>*]:snap-start">{items.map(card)}</div>
+              </section>
+            )
+          }) : <div className="grid grid-cols-2 gap-3">{list.map(card)}</div>}
+          {(kind === 'routine' || searching) && (
             <Link to="/routine/neu" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
               <ListPlus size={22} className="shrink-0 text-accent" />
               <div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">Eigene Routine bauen</p><p className="text-[13px] text-muted">Deine Schritte, deine Reihenfolge</p></div>
               <ChevronRight size={18} className="shrink-0 text-muted" />
             </Link>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            {list.filter((t) => t !== featured).map((t) => (
-              <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
-            ))}
-          </div>
-          {kind === 'pack' && (
-            <p className="px-1 text-center text-[13px] text-muted">Pakete sind Aufgaben-Sets. Du kannst sie für dich oder direkt für eine Gruppe übernehmen, zum Beispiel deine WG.</p>
-          )}
         </>
       )}
 
-      <Sheet open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.kind === 'pack' ? 'Paket' : 'Routine'}>
-        {selected && <TemplateDetail key={selected.id} t={selected} ownedRoutineId={ownedByTemplate.get(selected.id)} onDone={() => setSelected(null)} />}
+      <Sheet open={Boolean(selected)} onClose={closeDetail} title={!selected || kindOf(selected) === 'routine' ? 'Routine' : kindOf(selected) === 'plan' ? 'Zielplan' : 'Paket'}>
+        {selected && <TemplateDetail key={selected.id} t={selected} ownedRoutineId={ownedByTemplate.get(selected.id)} onDone={closeDetail} />}
       </Sheet>
     </div>
   )
@@ -131,8 +172,8 @@ function AreaChip({ label, color, active, onClick }: { label: string; color?: st
 }
 
 function meta(t: RoutineTemplate) {
-  if (t.kind === 'pack') return `${t.routine_template_items.length} Aufgaben`
-  return `${t.routine_template_items.length} Schritte · ${t.duration_min ?? 5} Min`
+  if (t.kind === 'pack') return isPlan(t) ? `Zielplan · ${t.routine_template_items.length} Schritte` : `${t.routine_template_items.length} Aufgaben`
+  return `${t.routine_template_items.length} Schritte · ${formatMinutes(t.duration_min ?? 5)}`
 }
 
 function FeaturedCard({ t, owned, onOpen, onPlay }: { t: RoutineTemplate; owned?: string; onOpen: () => void; onPlay: () => void }) {
@@ -161,14 +202,17 @@ function TemplateCard({ t, owned, onOpen }: { t: RoutineTemplate; owned: boolean
   const color = areaColor(t.suggested_category)
   const Icon = iconFor(t.icon)
   return (
-    <button onClick={onOpen} className="relative flex flex-col rounded-[22px] bg-[var(--paper)] p-3.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_22px_-14px_rgb(0_0_0/0.22)] transition active:scale-[0.98]">
-      <span className="grid h-11 w-11 place-items-center rounded-[14px]" style={{ background: `${color}1c`, color }}>
-        <Icon size={22} strokeWidth={2.1} />
+    <button onClick={onOpen} className="relative flex flex-col overflow-hidden rounded-[22px] bg-[var(--paper)] text-left shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_22px_-14px_rgb(0_0_0/0.22)] transition active:scale-[0.98]">
+      <span className="relative block h-[76px] w-full overflow-hidden" style={{ background: `linear-gradient(140deg, ${color}38, ${color}14)`, color }}>
+        <Icon aria-hidden className="absolute -bottom-5 -right-3 opacity-20" size={92} strokeWidth={1.3} />
+        <Icon aria-hidden className="absolute left-3.5 top-3.5" size={26} strokeWidth={2} />
       </span>
       {owned && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-positive text-white" aria-label="Übernommen"><Check size={14} strokeWidth={3} /></span>}
-      <p className="mt-3 text-[16px] font-semibold leading-tight">{t.title}</p>
-      {t.goal && <p className="mt-1 text-[12px] font-medium text-muted">{t.goal}</p>}
-      <p className="mt-auto pt-2 text-[12px] text-muted">{meta(t)}</p>
+      <span className="flex flex-1 flex-col p-3.5 pt-3">
+        <span className="text-[16px] font-semibold leading-tight [hyphens:auto]" lang="de">{t.title}</span>
+        {t.goal && <span className="mt-1 text-[12px] font-medium text-muted">{t.goal}</span>}
+        <span className="mt-auto pt-2 text-[12px] text-muted">{meta(t)}</span>
+      </span>
     </button>
   )
 }
@@ -188,6 +232,18 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   const [target, setTarget] = useState<string>('me') // 'me' oder Gruppen-ID
   const items = t.routine_template_items
   const isRoutine = t.kind === 'routine'
+  const plan = isPlan(t)
+  const { createSteps } = useGoalMutations()
+
+  /** Zielplan: ein Ziel in Schritten, die sich danach frei ändern lassen */
+  async function onAdoptPlan() {
+    const groupId = target !== 'me' ? target : null
+    try {
+      const id = await createSteps.mutateAsync({ title: t.title, steps: items.map((i) => i.title), categoryId: groupId ? null : categoryId, groupId })
+      toast('Ziel angelegt. Pass die Schritte an, wie es für dich passt.')
+      navigate(`/ziele/${id}`)
+    } catch (err) { toast(friendlyError(err), 'error') }
+  }
 
   async function onAdopt() {
     try {
@@ -216,7 +272,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         <p className="mt-1 max-w-80 text-[15px] text-muted">{t.description}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{t.suggested_category}</span>
-          {isRoutine && <span className="inline-flex items-center gap-1"><Clock size={12} />ca. {t.duration_min} Min</span>}
+          {isRoutine && <span className="inline-flex items-center gap-1"><Clock size={12} />ca. {formatMinutes(t.duration_min ?? 5)}</span>}
           {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(t)}</span>}
           {isRoutine && <span className="font-semibold text-xp">bis zu {routineXP(items.length, items.length)} XP</span>}
         </div>
@@ -225,10 +281,10 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
       <ol className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-fill">
         {items.map((i, n) => (
           <li key={i.id} className="flex items-start gap-3 px-4 py-3">
-            {isRoutine && <span className="font-display mt-0.5 w-5 shrink-0 text-[15px] font-semibold" style={{ color }}>{n + 1}</span>}
+            {(isRoutine || plan) && <span className="font-display mt-0.5 w-5 shrink-0 text-[15px] font-semibold" style={{ color }}>{n + 1}</span>}
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-medium">{i.title}</p>
-              <p className="text-[13px] text-muted">{isRoutine ? i.instruction : describeRecurrence(i)}</p>
+              <p className="text-[13px] text-muted">{isRoutine ? i.instruction : plan ? null : describeRecurrence(i)}</p>
             </div>
             {isRoutine
               ? i.duration_sec ? <span className="shrink-0 text-[13px] tabular-nums text-muted">{Math.floor(i.duration_sec / 60)}:{String(i.duration_sec % 60).padStart(2, '0')}</span> : null
@@ -264,9 +320,11 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
             {isRoutine && (
               <button className="btn flex-1 bg-fill py-3.5 text-fg" onClick={() => navigate(`/probieren/${t.slug}`)}><Play size={15} fill="currentColor" />Ausprobieren</button>
             )}
-            <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (!categoryId && target === 'me')}>
+            {plan ? (
+              <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdoptPlan} disabled={createSteps.isPending || (!categoryId && target === 'me')}><Target size={16} />Als Ziel setzen</button>
+            ) : <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (!categoryId && target === 'me')}>
               {!isRoutine && target !== 'me' ? <><Users size={16} />Für Gruppe übernehmen</> : 'Übernehmen'}
-            </button>
+            </button>}
           </div>
         </>
       )}

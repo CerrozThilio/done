@@ -51,7 +51,9 @@ def parse(path):
             parts = [p.strip() for p in line[2:].split('|')]
             if cur['kind'] == 'routine':
                 assert len(parts) == 3, f'Zeile {n}'
-                cur['steps'].append({'title': parts[0], 'text': parts[1], 'sec': int(parts[2] or 0)})
+                sec = parts[2] or '0'
+                est = int(sec[1:]) if sec.startswith('~') else 0
+                cur['steps'].append({'title': parts[0], 'text': parts[1], 'sec': 0 if est else int(sec), 'est': est})
             else:
                 assert len(parts) == 4, f'Zeile {n}'
                 title, diff, rec, days = parts
@@ -69,8 +71,8 @@ def parse(path):
 
 
 def minutes(r):
-    # Ungetimte Schritte zählen mit ca. 40 Sekunden
-    total = sum(s['sec'] or 40 for s in r['steps'])
+    # Schritte ohne Timer zählen mit ihrer Schätzung, sonst mit 40 Sekunden
+    total = sum(s['sec'] or s['est'] or 40 for s in r['steps'])
     return max(1, round(total / 60))
 
 
@@ -96,15 +98,19 @@ def main(src, dst):
         rows = []
         for k, s in enumerate(i['steps'], 1):
             if i['kind'] == 'routine':
-                rows.append(f"({q(s['title'])}, {q(s['text'])}, {s['sec'] or 'null'}, 'easy', 'none', '{{}}', {k})")
+                rows.append(f"({q(s['title'])}, {q(s['text'])}, {s['sec'] or 'null'}, {s['est'] or 'null'}, 'easy', 'none', '{{}}', {k})")
             else:
-                rows.append(f"({q(s['title'])}, null, null, {q(s['diff'])}, {q(s['rec'])}, {arr(s['days'])}, {k})")
-        out.append('insert into public.routine_template_items (template_id, title, instruction, duration_sec, difficulty, recurrence, weekdays, sort_order)\n'
-                   f"select t.id, v.title, v.instruction::text, v.duration_sec::integer, v.difficulty::public.difficulty, v.recurrence::public.recurrence, v.weekdays::smallint[], v.sort_order\n"
+                rows.append(f"({q(s['title'])}, null, null, null, {q(s['diff'])}, {q(s['rec'])}, {arr(s['days'])}, {k})")
+        out.append('insert into public.routine_template_items (template_id, title, instruction, duration_sec, estimate_sec, difficulty, recurrence, weekdays, sort_order)\n'
+                   f"select t.id, v.title, v.instruction::text, v.duration_sec::integer, v.estimate_sec::integer, v.difficulty::public.difficulty, v.recurrence::public.recurrence, v.weekdays::smallint[], v.sort_order\n"
                    f"from public.routine_templates t, (values\n  " + ',\n  '.join(rows) + '\n'
-                   ') as v(title, instruction, duration_sec, difficulty, recurrence, weekdays, sort_order)\n'
+                   ') as v(title, instruction, duration_sec, estimate_sec, difficulty, recurrence, weekdays, sort_order)\n'
                    f"where t.slug = {q(i['slug'])};")
         out.append('')
+    out += ['-- Bereits übernommene Routinen: geschätzte Dauer nachtragen',
+            'update public.routine_steps s set estimate_sec = i.estimate_sec',
+            'from public.routines r join public.routine_template_items i on i.template_id = r.template_id',
+            'where s.routine_id = r.id and i.title = s.title and s.duration_sec is null and i.estimate_sec is not null;', '']
     open(dst, 'w', encoding='utf-8').write('\n'.join(out))
     print(f'{len(items)} Vorlagen -> {dst}')
 

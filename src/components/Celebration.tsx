@@ -123,7 +123,7 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
     const copy = milestoneCopy(item.milestone)
     title = copy.title
     subtitle = copy.subtitle
-    unit = item.milestone.kind === 'area' ? '' : 'Etappenziel'
+    unit = item.milestone.kind === 'area' ? '' : 'Meilenstein'
   }
 
   return (

@@ -67,7 +67,7 @@ describe('progress', () => {
     expect(parts.find((p) => p.key === 'night')?.tasks).toBe(3)
     expect(parts.find((p) => p.key === 'morning')?.tasks).toBe(1)
   })
-  it('wählt das nächstgelegene Etappenziel, Serie nur wenn sie läuft', () => {
+  it('wählt den nächstgelegenen Meilenstein, Serie nur wenn sie läuft', () => {
     expect(closestNext([
       { kind: 'tasks', threshold: 25, current: 20 },
       { kind: 'streak', threshold: 3, current: 0 },

@@ -7,6 +7,14 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.1: Vom Wunsch zum nächsten Schritt
+
+- **Ziele in Schritten:** Umzug, neuer Job, Reise. Schritte sind normale Einmal-Aufgaben (`tasks.step_order`), auf Heute steht immer nur der nächste.
+- **Ziele auf Heute** und passende Routinen direkt am Ziel (`routinesForGoal`)
+- **Entdecken:** Suche nach Wunsch, Filter nach Dauer, 66 Routinen, 14 Zielpläne, 5 Pakete, geschätzte Dauer auch ohne Timer (`~300` in `content/bibliothek.txt`)
+- **Start:** erstes Ziel und eine geführte Routine statt der Einstufung (die geht weiter im Lebensbereich)
+- Migrationen `20261225000001` und `20261225000002`, danach erst die App deployen
+
 ## Stand v1.0
 
 - **Alltag:** freie Intervalle (alle 2 Wochen, jeden Monat …), verpasstes Wöchentliches bleibt stehen, bis es wieder dran ist, verschieben, bis zu
@@ -31,11 +39,11 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
 
 - **Abhaken mit Gefühl:** Haken zeichnet sich, Funken, +XP steigt auf, Haptik (Android per Vibration, iOS 18 per System-Switch)
 - **Serie mit Ruhetag:** aktive Tage am Stück; ein freier Tag pro 7 Tage wird automatisch überbrückt. Keine Verlust-Nachrichten.
-- **Etappenziele:** Aufgaben (1 … 2.500), Serie (3 … 365), Level, aktive Tage, XP je Lebensbereich. Feier mit dezentem Konfetti.
+- **Meilensteine:** Aufgaben (1 … 2.500), Serie (3 … 365), Level, aktive Tage, XP je Lebensbereich. Feier mit dezentem Konfetti.
 - **Tagesabschluss:** Feier, wenn die letzte Aufgabe des Tages erledigt ist
 - **Statistik-Tab:** Auf einen Blick, starke Wochentage, beste Uhrzeiten, starke Lebensbereiche, Aufgabentypen,
-  Top-Aufgaben, Aktivitäts-Kalender (18 Wochen), Verlauf, persönliche Rekorde, Etappenziele
-- Alles serverseitig berechnet (`get_progress`, `claim_progress`, `get_stats`), Etappenziele nur über RPC vergeben
+  Top-Aufgaben, Aktivitäts-Kalender (18 Wochen), Verlauf, persönliche Rekorde, Meilensteine
+- Alles serverseitig berechnet (`get_progress`, `claim_progress`, `get_stats`), Meilensteine nur über RPC vergeben
 
 ## Stand v0.4: Onboarding & Erinnerungen
 

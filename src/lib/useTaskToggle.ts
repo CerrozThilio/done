@@ -42,7 +42,7 @@ export function useTaskToggle() {
   }
 }
 
-/** Serie, Etappenziele, Level-up und Tagesabschluss nach einer Erledigung: alles serverseitig bestätigt */
+/** Serie, Meilensteine, Level-up und Tagesabschluss nach einer Erledigung: alles serverseitig bestätigt */
 export function useCelebrateAfter() {
   const toast = useToast()
   const celebrate = useCelebrate()
@@ -64,7 +64,7 @@ export function useCelebrateAfter() {
       items.push({ type: 'streak', streak: claim.streak })
     }
 
-    // 2. Etappenziele: höchstens zwei als Bühne, der Rest als kurze Nachricht
+    // 2. Meilensteine: höchstens zwei als Bühne, der Rest als kurze Nachricht
     const fresh = rankMilestones(claim?.new ?? [])
     fresh.slice(0, 2).forEach((m) => items.push({ type: 'milestone', milestone: m }))
     fresh.slice(2).forEach((m, i) => setTimeout(() => toast(milestoneCopy(m).title, 'level'), 400 + i * 400))
@@ -73,7 +73,7 @@ export function useCelebrateAfter() {
     areaEvents.filter((e) => e.kind === 'confirmed').forEach((e, i) =>
       setTimeout(() => toast(`${e.name}: Stufe ${e.level} · ${levelName(e.level)} bestätigt`, 'level'), 600 + i * 400))
 
-    // 3. Level-up (außer es wurde schon als Etappenziel gefeiert)
+    // 3. Level-up (außer es wurde schon als Meilenstein gefeiert)
     const lvlBefore = levelFromXP(before).level
     const after = levelFromXP(before + gained)
     if (after.level > lvlBefore && !fresh.some((m) => m.kind === 'level' && m.threshold === after.level)) {

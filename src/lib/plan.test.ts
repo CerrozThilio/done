@@ -7,7 +7,7 @@ const task = (p: Partial<Task>): Task => ({
   id: Math.random().toString(36), created_by: 'me', group_id: null, category_id: null, assignee_id: null,
   title: 't', note: null, difficulty: 'medium', recurrence: 'none', weekdays: [], due_date: null,
   archived_at: null, created_at: '2026-12-01', routine_id: null, interval_count: null, interval_unit: null,
-  interval_from_done: true, snoozed_until: null, goal_id: null, goal_amount: 1, ...p,
+  interval_from_done: true, snoozed_until: null, goal_id: null, goal_amount: 1, step_order: null, ...p,
 })
 
 describe('upcoming', () => {

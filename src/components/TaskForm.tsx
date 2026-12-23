@@ -86,7 +86,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
   }
 
   // Nur Ziele, die Beiträge sammeln und zum Ort der Aufgabe passen
-  const fittingGoals = (goals.data ?? []).filter((g) => g.kind === 'sum' && (g.group_id ?? '') === groupId && (!g.achieved_at || g.id === task?.goal_id))
+  const fittingGoals = (goals.data ?? []).filter((g) => g.kind === 'sum' && (g.group_id ?? '') === groupId && (!g.achieved_at || g.id === task?.goal_id) && (!g.by_steps || recurrence === 'none'))
   const goal = fittingGoals.find((g) => g.id === goalId)
 
   const today = new Date()
@@ -109,7 +109,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
       toast('Wähle mindestens einen Wochentag.', 'error')
       return
     }
-    const amount = goal ? parseAmount(goalAmount) : 1
+    const amount = goal && !goal.by_steps ? parseAmount(goalAmount) : 1
     if (!amount || amount <= 0) {
       toast('Trag ein, wie viel ein Haken zum Ziel beiträgt.', 'error')
       return
@@ -249,7 +249,8 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
             <option value="">Kein Ziel</option>
             {fittingGoals.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
           </select>
-          {goal && (
+          {goal?.by_steps && !task?.step_order && <p className="mt-2 px-1 text-[13px] text-muted">Wird der letzte Schritt dieses Ziels.</p>}
+          {goal && !goal.by_steps && (
             <label className="mt-2 flex items-center gap-2 px-1 text-[15px]">
               <span className="text-muted">Jeder Haken zählt</span>
               <input className="w-20 rounded-lg bg-fill px-3 py-1.5 text-right text-[16px] outline-none ring-accent focus:ring-2" inputMode="decimal" value={goalAmount} onChange={(e) => setGoalAmount(e.target.value)} aria-label="Beitrag pro Haken" />

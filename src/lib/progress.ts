@@ -107,7 +107,7 @@ export function useStats(period: Period) {
   })
 }
 
-// ---------- Texte & Optik der Etappenziele ----------
+// ---------- Texte & Optik der Meilensteine ----------
 
 export const KIND_STYLE: Record<MilestoneKind, { icon: LucideIcon; color: string; label: string }> = {
   tasks: { icon: CircleCheckBig, color: '#34c759', label: 'Aufgaben' },
@@ -160,7 +160,7 @@ export function nextLabel(n: NextMilestone): string {
   }
 }
 
-/** Das Etappenziel, das am nächsten dran ist (Serie nur, wenn sie läuft) */
+/** Der Meilenstein, der am nächsten dran ist (Serie nur, wenn sie läuft) */
 export function closestNext(next: NextMilestone[] | null | undefined): NextMilestone | null {
   const list = (next ?? []).filter((n) => n.kind !== 'streak' || n.current > 0)
   if (!list.length) return null

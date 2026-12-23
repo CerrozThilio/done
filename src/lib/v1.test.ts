@@ -8,7 +8,7 @@ import type { Completion, Goal, Task } from './types'
 const task = (p: Partial<Task>): Task => ({
   id: 't', created_by: 'me', group_id: null, category_id: null, assignee_id: null, title: 'x', note: null, difficulty: 'easy',
   recurrence: 'none', weekdays: [], due_date: null, archived_at: null, created_at: '2026-11-01T10:00:00Z', routine_id: null,
-  interval_count: null, interval_unit: null, interval_from_done: true, snoozed_until: null, goal_id: null, goal_amount: 1, ...p,
+  interval_count: null, interval_unit: null, interval_from_done: true, snoozed_until: null, goal_id: null, goal_amount: 1, step_order: null, ...p,
 })
 const done = (task_id: string, completed_on: string): Completion => ({ id: task_id + completed_on, task_id, user_id: 'me', group_id: null, category_id: null, completed_on, xp: 10, created_at: '' })
 const SUN = new Date(2026, 11, 20) // Sonntag
@@ -77,7 +77,7 @@ describe('Schnell-Erfassen', () => {
 })
 
 describe('Ziele', () => {
-  const goal = (g: Partial<Goal>): Goal => ({ id: 'g', created_by: 'me', group_id: null, category_id: null, title: '', kind: 'sum', unit: 'km', start_value: 0, target_value: 100, due_date: null, achieved_at: null, created_at: '2026-12-01T00:00:00Z', current: 0, best: null, by_user: [], entries: [], ...g })
+  const goal = (g: Partial<Goal>): Goal => ({ id: 'g', created_by: 'me', group_id: null, category_id: null, title: '', kind: 'sum', by_steps: false, unit: 'km', start_value: 0, target_value: 100, due_date: null, achieved_at: null, created_at: '2026-12-01T00:00:00Z', current: 0, best: null, by_user: [], entries: [], ...g })
   it('rechnet Fortschritt auch nach unten', () => {
     expect(goalProgress(goal({ current: 25 }))).toBe(0.25)
     expect(goalProgress(goal({ kind: 'level', start_value: 30, target_value: 25, current: 27 }))).toBeCloseTo(0.6)
