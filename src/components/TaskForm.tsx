@@ -20,6 +20,7 @@ interface Props {
   groups: Group[]
   members?: GroupMember[]
   defaultGroupId?: string | null
+  defaultCategoryId?: string
   /** Heute offen, obwohl der Wochentag schon vorbei ist */
   missed?: boolean
   onDone: () => void
@@ -27,7 +28,7 @@ interface Props {
 
 const DIFFS: Difficulty[] = ['easy', 'medium', 'hard']
 
-export function TaskForm({ task, categories, groups, members, defaultGroupId, missed, onDone }: Props) {
+export function TaskForm({ task, categories, groups, members, defaultGroupId, defaultCategoryId, missed, onDone }: Props) {
   const toast = useToast()
   const save = useSaveTask()
   const archive = useArchiveTask()
@@ -53,7 +54,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, mi
   // Neue Aufgabe: zuletzt gewählten Bereich vorschlagen statt still den ersten Bereich (sonst landet alles in "Gesundheit")
   const [categoryId, setCategoryId] = useState<string>(() => {
     if (task) return task.category_id ?? categories[0]?.id ?? ''
-    const last = readLastCategory()
+    const last = defaultCategoryId ?? readLastCategory()
     return categories.some((c) => c.id === last) ? last! : categories[0]?.id ?? ''
   })
   const [assigneeId, setAssigneeId] = useState<string>(task?.assignee_id ?? '')

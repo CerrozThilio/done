@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Check, ChevronLeft, Minus, Plus } from 'lucide-react'
 import { useAuth } from '../lib/auth'
-import { useCategories, useCompletionsSince } from '../lib/queries'
+import { useAllMembers, useCategories, useCompletionsSince, useGroups } from '../lib/queries'
 import {
   claimAreaLevels, contentFor, feelingFromScore, FEELING_WORDS, levelName, nextStep,
   useAreaContent, useAreaLevels, useAreaMutations, useFeelings,
 } from '../lib/areas'
 import { toDateKey } from '../lib/schedule'
+import { Sheet } from '../components/Sheet'
+import { TaskForm } from '../components/TaskForm'
 import { useToast } from '../components/Toast'
 import { useCelebrate } from '../components/Celebration'
 import { friendlyError } from '../lib/errors'
@@ -35,6 +37,9 @@ export default function AreaPage() {
   const monday = useMemo(() => mondayOf(new Date()), [])
   const completions = useCompletionsSince(toDateKey(monday))
   const [rerate, setRerate] = useState(false)
+  const [planning, setPlanning] = useState(false)
+  const groups = useGroups()
+  const members = useAllMembers()
 
   const cat = categories.data?.find((c) => c.id === id)
   const state = levels.data?.find((l) => l.category_id === id)
@@ -151,7 +156,7 @@ export default function AreaPage() {
               <h2 className="text-[17px] font-semibold">Höchste Stufe</h2>
               <p className="mt-1 text-[14px] leading-snug text-muted">Hier geht es ums Halten. Jede Woche mit erreichtem Ziel zählt weiter: bisher {state.full_weeks} in Folge.</p>
             </>
-          ) : next && nextContent ? (
+          ) : nextContent ? (
             <>
               <h2 className="text-[17px] font-semibold">Weg zu Stufe {state.level + 1} · {levelName(state.level + 1)}</h2>
               <p className="mt-1 text-[14px] leading-snug text-muted">{nextContent.description}</p>
@@ -160,7 +165,7 @@ export default function AreaPage() {
                   <span className="text-[14px] font-semibold">Wochenziel in Folge erreicht</span>
                   <span className="chip text-muted">misst Done</span>
                 </div>
-                {target == null
+                {target == null || !next
                   ? <p className="text-[14px] text-muted">Setz oben ein Wochenziel, dann zählt Done mit.</p>
                   : <><WeeksBar done={state.full_weeks} need={next.weeksNeeded} color={color} />
                     <p className="mt-1 text-[13px] text-muted">{Math.min(state.full_weeks, next.weeksNeeded)} von {next.weeksNeeded} Wochen</p></>}
@@ -188,6 +193,7 @@ export default function AreaPage() {
                   </div>
                 </div>
               )}
+              <button className="btn-ghost mt-4 w-full" onClick={() => setPlanning(true)}><Plus size={18} strokeWidth={2.5} />Dafür eine Aufgabe anlegen</button>
               {steps.find((c) => c.level === state.level! + 2) && (
                 <p className="mt-4 text-[13px] text-muted">Danach wartet Stufe {state.level + 2} · {levelName(state.level + 2)}.</p>
               )}
@@ -224,6 +230,10 @@ export default function AreaPage() {
         {state.area === 'Finanzen' && <p className="mt-4 text-[12px] text-muted">Faustregeln zur Orientierung, keine Finanzberatung.</p>}
         <p className="mt-4 text-[12px] leading-snug text-muted">Aufsteigen geht Schritt für Schritt: dein Wochenziel einige Wochen in Folge erreichen (4 Wochen, 3, 6, 12 Monate) und die Punkte der nächsten Stufe bestätigen.</p>
       </section>
+
+      <Sheet open={planning} onClose={() => setPlanning(false)} title={`Aufgabe für ${cat.name}`}>
+        <TaskForm categories={categories.data ?? []} groups={groups.data ?? []} members={members.data ?? []} defaultCategoryId={cat.id} onDone={() => setPlanning(false)} />
+      </Sheet>
     </div>
   )
 }
