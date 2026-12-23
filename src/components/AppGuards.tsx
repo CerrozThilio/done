@@ -70,7 +70,7 @@ export function ConnectionBanner() {
   if (online && !failed) return null
   return (
     <div role="status" className="fixed inset-x-0 top-[max(env(safe-area-inset-top),0.5rem)] z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-2 rounded-full bg-fg px-4 py-2 text-[14px] text-bg shadow-lg">
-      {!online ? (<><WifiOff size={16} /> Offline. Änderungen gehen gerade nicht.</>) : (
+      {!online ? (<><WifiOff size={16} /> Offline. Du siehst den letzten Stand.</>) : (
         <>
           Konnte nicht alles laden.
           <button className="inline-flex items-center gap-1 font-semibold underline" onClick={() => { setFailed(false); void qc.refetchQueries({ type: 'active' }) }}>

@@ -99,7 +99,7 @@ export default function GroupDetailPage() {
             <h1 className="large-title truncate">{group.name}</h1>
           </div>
         </div>
-        <p className="mt-1 text-[15px] text-muted">{GROUP_KIND_LABEL[group.kind]} · {members.data?.length ?? 0} Mitglieder</p>
+        <p className="mt-1 text-[15px] text-muted">{GROUP_KIND_LABEL[group.kind]} · {members.data?.length ?? 0} {members.data?.length === 1 ? 'Mitglied' : 'Mitglieder'}</p>
       </header>
 
       <section className="card flex items-center justify-between gap-3">

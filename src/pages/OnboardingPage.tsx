@@ -55,7 +55,7 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: React.React
 
 function WheelPreview({ categories, scores }: { categories: Category[]; scores: Record<string, number> }) {
   const colors = useThemeColors()
-  const data = categories.map((c) => ({ name: c.name, score: scores[c.id] ?? 5 }))
+  const data = categories.map((c) => ({ name: c.name, score: scores[c.id] ?? 0 }))
   return (
     <div className="-mx-4 h-60" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
@@ -103,9 +103,10 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     : idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
 
   const displayName = name ?? profile.data?.display_name ?? ''
-  const scoreOf = (id: string) => scores[id] ?? 6
+  // Nur echte Einschätzungen zählen: ohne Angabe gibt es keinen Vorschlag und nichts zu speichern
+  const rated = Object.keys(scores).length
   const suggested = useMemo(
-    () => suggestFocus(categories.map((c) => ({ id: c.id, score: scores[c.id] ?? 6 }))),
+    () => suggestFocus(categories.filter((c) => scores[c.id]).map((c) => ({ id: c.id, score: scores[c.id] }))),
     [categories, scores],
   )
   const focusIds = focus ?? suggested
@@ -134,7 +135,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
       for (const c of focusCats) if (levelPicks[c.id]) await setLevel.mutateAsync({ categoryId: c.id, level: levelPicks[c.id] })
       await complete.mutateAsync({
         displayName: displayName.trim(),
-        ratings: categories.map((c) => ({ category_id: c.id, score: scoreOf(c.id) })),
+        ratings: categories.filter((c) => scores[c.id]).map((c) => ({ category_id: c.id, score: scores[c.id] })),
         focus: focusIds,
         timezone: browserTimezone(),
       })
@@ -192,13 +193,13 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
             ))}
           </div>
         </>,
-        <button className="btn-primary w-full" onClick={next}>Weiter</button>,
+        <button className={rated ? 'btn-primary w-full' : 'btn-ghost w-full'} onClick={next}>{rated ? 'Weiter' : 'Später einschätzen'}</button>,
       )
 
     case 'focus':
       return shell(
         <>
-          <Title sub={`Wähle bis zu ${MAX_FOCUS} Bereiche. Vorgeschlagen sind die, mit denen du gerade am wenigsten zufrieden bist.`}>
+          <Title sub={`Wähle bis zu ${MAX_FOCUS} Bereiche.${rated ? ' Vorgeschlagen sind die, mit denen du gerade am wenigsten zufrieden bist.' : ''}`}>
             Wo willst du anfangen?
           </Title>
           <div className="grid grid-cols-2 gap-2.5">
@@ -217,7 +218,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
                 >
                   <span className="block h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
                   <span className="mt-2 block text-[16px] font-semibold leading-tight">{c.name}</span>
-                  <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scoreOf(c.id)) - 1]} {FEELING_WORDS[feelingFromScore(scoreOf(c.id)) - 1]}</span>
+                  {scores[c.id] && <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scores[c.id]) - 1]} {FEELING_WORDS[feelingFromScore(scores[c.id]) - 1]}</span>}
                   {on && <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Check size={13} strokeWidth={3} /></span>}
                 </button>
               )

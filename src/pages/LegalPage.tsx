@@ -68,7 +68,7 @@ export function DatenschutzPage() {
       <p>Schaltest du Erinnerungen ein, speichern wir die Push-Adresse deines Browsers, zwei Schlüssel zur Verschlüsselung, eine Browser-Kennung, deine Zeitzone und Erinnerungszeiten sowie, an welchem Tag wir erinnert haben. Die Nachricht läuft über den Push-Dienst deines Browsers bzw. Geräts (Apple, Google, Mozilla oder Microsoft), dabei kann eine Übermittlung in die USA stattfinden. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Du kannst sie jederzeit im Profil unter „Erinnerungen“ oder in deinen Geräteeinstellungen widerrufen.</p>
 
       <h2>7. Speicher auf deinem Gerät</h2>
-      <p>Damit du angemeldet bleibst und die App schnell lädt, nutzt Done den lokalen Speicher deines Browsers und einen Service Worker. Das ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Tracking- oder Werbezwecken setzen wir nicht ein.</p>
+      <p>Damit du angemeldet bleibst und die App schnell lädt, nutzt Done den lokalen Speicher deines Browsers und einen Service Worker. Dort liegt auch der letzte Stand deiner Aufgaben und Einschätzungen, damit du sie ohne Netz lesen kannst. Beim Abmelden wird er gelöscht. Das ist für den Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies zu Tracking- oder Werbezwecken setzen wir nicht ein.</p>
 
       <h2>8. Hosting und Server-Logs</h2>
       <p>Beim Aufruf verarbeiten unser Hosting-Anbieter (Vercel) und unser Datenbank-Dienstleister (Supabase) technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browser, um die App auszuliefern und abzusichern. Supabase speichert zu Anmeldungen zusätzlich IP-Adresse und Browser in einem Sicherheitsprotokoll (Art. 6 Abs. 1 lit. f DSGVO).</p>

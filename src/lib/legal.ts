@@ -10,6 +10,6 @@ export const OPERATOR = {
   email: '',
 }
 
-export const PRIVACY_UPDATED = '16. Dezember 2026'
+export const PRIVACY_UPDATED = '23. Dezember 2026'
 
 export const legalComplete = Boolean(OPERATOR.name && OPERATOR.street && OPERATOR.city && OPERATOR.email)

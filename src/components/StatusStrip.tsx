@@ -38,7 +38,7 @@ export function StatusStrip({ totalXP, xpToday, progress, radar, quiet }: {
         <MiniRadar points={radar} />
         <div className="min-w-0 leading-tight">
           <p className="text-[13px] font-semibold">{quiet ? 'Leise:' : 'Rad'}</p>
-          <p className="truncate text-[12px] text-muted">{quiet ? quiet.name : radar.length >= 3 ? 'in Balance' : 'einrichten'}</p>
+          <p className="truncate text-[12px] text-muted">{quiet ? quiet.name : radar.length < 3 ? 'einrichten' : radar.some((p) => p.xp > 0) ? 'ansehen' : 'startet leer'}</p>
         </div>
       </div>
     </Link>

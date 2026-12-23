@@ -9,6 +9,7 @@ import { Layout } from './components/Layout'
 import LoginPage from './pages/LoginPage'
 import SetupPage from './pages/SetupPage'
 import TodayPage from './pages/TodayPage'
+import { createOfflineCache } from './lib/offlineCache'
 import { useProfile } from './lib/queries'
 import { ONBOARDING_FLAG } from './lib/onboarding'
 import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
@@ -35,7 +36,7 @@ const queryClient = new QueryClient({
   },
 })
 // Nach dem Abmelden darf nichts vom vorigen Konto im Speicher bleiben
-const clearCache = () => queryClient.clear()
+const switchUser = createOfflineCache(queryClient, localStorage)
 
 function Spinner() {
   return <div className="grid min-h-[50vh] place-items-center"><div className="h-10 w-10 animate-spin rounded-full border-[3px] border-accent border-t-transparent" /></div>
@@ -60,7 +61,7 @@ function Onboarded() {
   // Einmal gestartet, bleibt das Onboarding offen, auch wenn onboarded_at unterwegs gesetzt wird
   if (needs && !active) setActive(true)
   useEffect(() => { if (active) sessionStorage.setItem(ONBOARDING_FLAG, '1') }, [active])
-  if (profile.isLoading) return <Spinner />
+  if (profile.isPending) return <Spinner />
   if (needs || active) {
     return (
       <Suspense fallback={<Spinner />}>
@@ -96,7 +97,7 @@ export default function App() {
   return (
     <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider onSignedOut={clearCache}>
+      <AuthProvider onUser={switchUser}>
         <ToastProvider>
           <CelebrationProvider>
             <BrowserRouter>

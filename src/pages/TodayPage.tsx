@@ -125,7 +125,7 @@ export default function TodayPage() {
     : near && near.current / near.threshold >= 0.8 ? 'milestone'
     : areaHint ? 'area' : null
 
-  const loading = tasks.isLoading || categories.isLoading || profile.isLoading
+  const loading = tasks.isPending || categories.isPending || profile.isPending
 
   function renderRow({ task, doneToday }: (typeof list)[number]) {
     const cat = task.category_id ? catById.get(task.category_id) : null
@@ -177,7 +177,7 @@ export default function TodayPage() {
           onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
         />
       )}
-      {!loading && !nextRoutine && bigRock && open > 1 && (
+      {!loading && !nextRoutine && bigRock && bigRock.task.difficulty !== 'easy' && open > 1 && (
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
           <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
