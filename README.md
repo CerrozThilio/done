@@ -7,6 +7,15 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.3: Kalender mit festen Zeiten
+
+- **Planen → Kalender:** ein Tag als Zeitleiste, 14 Tage zur Auswahl. Was keine Uhrzeit hat, liegt oben. Halten und ziehen setzt oder
+  verschiebt die Uhrzeit (15-Minuten-Raster), auf einen anderen Tag oder zurück nach oben. Antippen geht auch ohne Ziehen.
+- **Uhrzeiten sind freiwillig und privat**, auch bei Gruppenaufgaben (`task_slots`, geschrieben nur über `plan_task()`).
+  Wiederkehrendes: beim ersten Mal gilt die Uhrzeit jedes Mal, danach verschiebt Ziehen nur den einen Tag.
+- **Heute** sortiert nach Uhrzeit; im Titel tippen geht auch: „Zahnarzt morgen um 14 Uhr“
+- Migration `20261227000001`, danach erst die App deployen
+
 ## v1.1: Vom Wunsch zum nächsten Schritt
 
 - **Ziele in Schritten:** Umzug, neuer Job, Reise. Schritte sind normale Einmal-Aufgaben (`tasks.step_order`), auf Heute steht immer nur der nächste.

@@ -2,16 +2,17 @@ import { createElement, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTotalXP, useWeekReviews } from '../lib/queries'
+import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTaskSlots, useTotalXP, useWeekReviews } from '../lib/queries'
 import { areaColor, estimateMinutes, formatMinutes, iconFor, routineXP } from '../lib/library'
-import { addDays, fromDateKey, toDateKey } from '../lib/schedule'
+import { addDays, formatDueDate, fromDateKey, toDateKey } from '../lib/schedule'
 import { StatusStrip } from '../components/StatusStrip'
 import { TaskList, TaskRow } from '../components/TaskRow'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { useProgress } from '../lib/progress'
-import { useToday } from '../lib/useToday'
+import { useNow, useToday } from '../lib/useToday'
+import { formatTime, slotElsewhere, slotOn } from '../lib/dayplan'
 import { NextMilestoneCard } from '../components/StreakCard'
 import { ReminderNudge, reminderNudgePending } from '../components/ReminderNudge'
 import { closestNext } from '../lib/progress'
@@ -46,6 +47,8 @@ export default function TodayPage() {
   const members = useAllMembers()
   const completions = useCompletionsSince(radarFrom)
   const doneOneOff = useDoneOneOffIds()
+  const slots = useTaskSlots().data ?? []
+  const now = useNow()
   const totalXP = useTotalXP()
   const toggler = useTaskToggle()
   const progress = useProgress()
@@ -81,17 +84,23 @@ export default function TodayPage() {
   // Was ich für andere übernommen habe, zählt heute auch zu meinem Tag
   const list = dayItems(tasks.data ?? [], completions.data ?? [], doneIds, today)
     .filter((x) => isMine(x.task, uid) || x.doneToday?.user_id === uid)
+    .map((x) => ({ ...x, slot: slotOn(slots, x.task, todayKey) }))
+    // Was eine Uhrzeit hat, steht in dieser Reihenfolge oben
+    .sort((a, b) => (a.slot?.start_min ?? 1440) - (b.slot?.start_min ?? 1440))
     .sort((a, b) => Number(Boolean(a.doneToday) && !settling.has(a.task.id)) - Number(Boolean(b.doneToday) && !settling.has(b.task.id)))
 
   const open = list.filter((x) => !x.doneToday).length
   const xpToday = todayCompletions.filter((c) => c.user_id === uid).reduce((s, c) => s + c.xp, 0)
   const doneByMeToday = list.filter((x) => x.doneToday?.user_id === uid).length
 
-  // Als Nächstes: erst eine fällige Routine, sonst der größte offene Brocken
-  const openItems = list.filter((x) => !x.doneToday)
-  const nextRoutine = openItems.find((x) => x.task.routine_id && routineById.has(x.task.routine_id))
+  // Als Nächstes: was laut Uhrzeit dran ist, dann eine fällige Routine, sonst der größte offene Brocken.
+  // Was erst später am Tag geplant ist, wartet.
+  const openItems = list.filter((x) => !x.doneToday && (!x.slot || x.slot.start_min! <= now + 60))
+  const timedNow = openItems.find((x) => x.slot && x.slot.start_min! + x.slot.minutes > now)
+  const isRoutine = (x: (typeof list)[number] | undefined) => Boolean(x?.task.routine_id && routineById.has(x.task.routine_id))
+  const nextRoutine = timedNow ? (isRoutine(timedNow) ? timedNow : undefined) : openItems.find(isRoutine)
   const RANK = { hard: 0, medium: 1, easy: 2 } as const
-  const bigRock = [...openItems].filter((x) => !x.task.routine_id).sort((a, b) => RANK[a.task.difficulty] - RANK[b.task.difficulty])[0]
+  const bigRock = timedNow ?? [...openItems].filter((x) => !x.task.routine_id).sort((a, b) => RANK[a.task.difficulty] - RANK[b.task.difficulty])[0]
 
   const subline = list.length === 0 ? 'Was willst du heute schaffen?'
     : open === 0 ? 'Alles erledigt. Der Rest des Tages gehört dir.'
@@ -136,9 +145,10 @@ export default function TodayPage() {
   const weekCount = week ? (completions.data ?? []).filter((c) => c.user_id === uid && c.completed_on >= week && c.completed_on <= toDateKey(addDays(fromDateKey(week), 6))).length : 0
   const showReview = Boolean(week && weekCount && reviews.data && !reviews.data.some((r) => r.week === week) && !reviewDismissed(week))
 
-  function renderRow({ task, doneToday, missed }: (typeof list)[number]) {
+  function renderRow({ task, doneToday, missed, slot }: (typeof list)[number]) {
     const cat = task.category_id ? catById.get(task.category_id) : null
     const doneByMe = doneToday?.user_id === uid
+    const elsewhere = doneToday ? null : slotElsewhere(slots, task, todayKey, todayKey)
     const routine = task.routine_id ? routineById.get(task.routine_id) : undefined
     return (
       <TaskRow
@@ -148,6 +158,7 @@ export default function TodayPage() {
         task={task}
         done={Boolean(doneToday)}
         missed={missed}
+        time={slot ? formatTime(slot.start_min!) : elsewhere ? `${formatDueDate(elsewhere.day!)}, ${formatTime(elsewhere.start_min!)}` : null}
         doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
         context={task.step_order != null && goalById.has(task.goal_id!) ? { label: `Ziel: ${goalById.get(task.goal_id!)!.title}`, color: cat?.color ?? 'var(--accent)' } : cat ? { label: cat.name, color: cat.color } : null}
         disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
@@ -173,9 +184,12 @@ export default function TodayPage() {
           <h1 className="large-title">{greeting()}{profile.data ? `, ${profile.data.display_name}` : ''}</h1>
           {!loading && <p className="mt-1.5 text-[15px] text-muted">{subline}</p>}
         </div>
-        <Link to="/profil" aria-label="Profil und Einstellungen" className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#a1a1aa] to-[#71717a] text-[17px] font-semibold text-white">
+        <div className="mt-1 flex shrink-0 items-center gap-2">
+        <Link to="/planen" aria-label="Kalender" className="grid h-10 w-10 place-items-center rounded-full bg-fill text-accent"><CalendarDays size={20} /></Link>
+        <Link to="/profil" aria-label="Profil und Einstellungen" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#a1a1aa] to-[#71717a] text-[17px] font-semibold text-white">
           {(profile.data?.display_name ?? '?').slice(0, 1).toUpperCase()}
         </Link>
+        </div>
       </header>
 
       <StatusStrip totalXP={totalXP.data ?? 0} xpToday={xpToday} progress={progress.data} radar={radar} quiet={quiet} />
@@ -190,11 +204,11 @@ export default function TodayPage() {
           onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
         />
       )}
-      {!loading && !nextRoutine && bigRock && bigRock.task.difficulty !== 'easy' && open > 1 && (
+      {!loading && !nextRoutine && bigRock && (timedNow || bigRock.task.difficulty !== 'easy') && open > 1 && (
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
           <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted">Dein größter offener Brocken heute · +{XP_BY_DIFFICULTY[bigRock.task.difficulty]} XP</p>
+          <p className="mt-0.5 text-[13px] text-muted">{timedNow ? `Um ${formatTime(timedNow.slot!.start_min!)} geplant` : 'Dein größter offener Brocken heute'} · +{XP_BY_DIFFICULTY[bigRock.task.difficulty]} XP</p>
         </div>
       )}
 
@@ -250,7 +264,7 @@ export default function TodayPage() {
       {!loading && goals.data && <GoalsToday goals={goals.data} tasks={tasks.data ?? []} doneOneOff={doneIds} categories={catById} />}
 
       {!loading && (
-        <Link to="/planen" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
+        <Link to="/planen?ansicht=anstehend" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
           <CalendarDays size={22} className="shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <p className="text-[16px] font-semibold">Demnächst</p>

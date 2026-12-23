@@ -79,6 +79,15 @@ export interface Task {
   step_order: number | null
 }
 
+/** Uhrzeit einer Aufgabe, immer nur für mich. day null: gilt jedes Mal. start_min null: an diesem Tag ohne Uhrzeit. */
+export interface TaskSlot {
+  task_id: string
+  day: string | null
+  /** Minuten seit Mitternacht */
+  start_min: number | null
+  minutes: number
+}
+
 export interface Completion {
   id: string
   task_id: string

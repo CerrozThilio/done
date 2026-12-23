@@ -160,7 +160,7 @@ function MyWeek({ week, lastDay, completions }: { week: string; lastDay: string;
         </Block>
       )}
 
-      <Link to="/planen" className="btn-ghost w-full"><CalendarDays size={18} />Nächste Woche ansehen</Link>
+      <Link to="/planen?ansicht=anstehend" className="btn-ghost w-full"><CalendarDays size={18} />Nächste Woche ansehen</Link>
     </>
   )
 }

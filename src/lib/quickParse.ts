@@ -4,11 +4,14 @@ export interface QuickPlan {
   /** Titel ohne die Zeitangabe */
   title: string
   label: string
-  recurrence: Recurrence
+  /** Fehlt, wenn nur eine Uhrzeit erkannt wurde */
+  recurrence?: Recurrence
   weekdays?: number[]
   due_date?: string
   interval_count?: number
   interval_unit?: IntervalUnit
+  /** Minuten seit Mitternacht */
+  time?: number
 }
 
 const DAYS = ['montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag']
@@ -60,15 +63,39 @@ const RULES: Rule[] = [
   }],
 ]
 
-/** Erkennt eine Zeitangabe im Titel, z. B. „Müll rausbringen jeden Dienstag“. Sonst null. */
+// „um 14 Uhr“, „14:30“, „14.30 Uhr“, „um 7“. Eine nackte Zahl ist keine Uhrzeit.
+const TIME = /(?<![\p{L}\d.:])(?:um\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*uhr)?|(?:ab\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*uhr|(\d{1,2}):(\d{2}))(?![\p{L}\d:]|[.,]\d|\s*(?:€|%|euro|prozent|kilo|kg))/iu
+
+const clean = (s: string) => s.replace(/\s+/g, ' ').replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+function parseClock(input: string): { rest: string; time: number } | null {
+  const m = input.match(TIME)
+  if (!m) return null
+  const h = Number(m[1] ?? m[3] ?? m[5]), min = Number(m[2] ?? m[4] ?? m[6] ?? 0)
+  if (h > 23 || min > 59) return null
+  return { rest: clean(input.slice(0, m.index) + ' ' + input.slice(m.index! + m[0].length)), time: h * 60 + min }
+}
+
+/** Erkennt Rhythmus, Datum und Uhrzeit im Titel, z. B. „Zahnarzt morgen um 14 Uhr“. Sonst null. */
 export function quickParse(input: string, now = new Date()): QuickPlan | null {
+  const clock = parseClock(input)
+  if (!clock) return parseDay(input, now)
+  const label = `${String(Math.floor(clock.time / 60)).padStart(2, '0')}:${String(clock.time % 60).padStart(2, '0')}`
+  const day = parseDay(clock.rest, now)
+  if (day) return { ...day, label: `${day.label}, ${label}`, time: clock.time }
+  return clock.rest ? { title: upper(clock.rest), label: `${label} Uhr`, time: clock.time } : null
+}
+
+/** Erkennt eine Zeitangabe im Titel, z. B. „Müll rausbringen jeden Dienstag“. Sonst null. */
+function parseDay(input: string, now: Date): QuickPlan | null {
   for (const [pattern, build] of RULES) {
     const m = input.match(pattern)
     if (!m) continue
     const plan = build(m, now)
-    const title = (input.slice(0, m.index) + ' ' + input.slice(m.index! + m[0].length)).replace(/\s+/g, ' ').replace(/^[\s,:-]+|[\s,:-]+$/g, '')
+    const title = clean(input.slice(0, m.index) + ' ' + input.slice(m.index! + m[0].length))
     if (!plan || !title) continue
-    return { ...plan, title: title[0].toUpperCase() + title.slice(1) }
+    return { ...plan, title: upper(title) }
   }
   return null
 }
