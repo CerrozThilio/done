@@ -153,6 +153,17 @@ export interface RoutineTemplate {
   weekdays: number[]
   difficulty: Difficulty
   duration_min: number | null
+  /** Für wen oder wann die Vorlage passt */
+  fit?: string | null
+  /** Warum sie so aufgebaut ist */
+  why?: string | null
+  /** Was reicht, wenn wenig Zeit ist (nur Routinen) */
+  short_version?: string | null
+  sources?: { label: string; url: string }[]
+  /** Worauf sie beruht, wenn es keine Quelle gibt */
+  basis?: string | null
+  /** Wann der Inhalt zuletzt geprüft wurde */
+  checked_on?: string | null
   routine_template_items: TemplateItem[]
 }
 

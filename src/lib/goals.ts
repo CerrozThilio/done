@@ -31,9 +31,10 @@ export function useGoalMutations() {
     onSuccess,
   })
   const createSteps = useMutation({
-    mutationFn: (i: { title: string; steps: string[]; dueDate?: string | null; categoryId?: string | null; groupId?: string | null }) =>
+    mutationFn: (i: { title: string; steps: string[]; notes?: (string | null)[]; dueDate?: string | null; categoryId?: string | null; groupId?: string | null }) =>
       unwrap<string>(supabase.rpc('create_step_goal', {
         p_title: i.title, p_steps: i.steps, p_due_date: i.dueDate ?? null, p_category_id: i.categoryId ?? null, p_group_id: i.groupId ?? null,
+        ...(i.notes && { p_notes: i.notes }),
       })),
     onSuccess,
   })

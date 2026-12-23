@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ChevronRight, Clock, ListPlus, Play, Repeat, Search, Target, Users, X } from 'lucide-react'
+import { Check, ChevronRight, ExternalLink, Clock, ListPlus, Play, Repeat, Search, Target, Users, X } from 'lucide-react'
 import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
-import { AREAS, areaColor, formatMinutes, iconFor, isPlan, searchTemplates } from '../lib/library'
+import { AREAS, areaColor, byConcern, formatMinutes, iconFor, isPlan, searchTemplates } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { routineXP } from '../lib/library'
@@ -13,7 +13,7 @@ import { friendlyError } from '../lib/errors'
 import type { RoutineTemplate } from '../lib/types'
 import { useAuth } from '../lib/auth'
 import { radarPoints } from '../lib/plan'
-import { toDateKey } from '../lib/schedule'
+import { fromDateKey, toDateKey } from '../lib/schedule'
 
 type Kind = 'routine' | 'plan' | 'pack'
 const KINDS: { key: Kind; label: string; hint: string | null }[] = [
@@ -60,9 +60,10 @@ export default function DiscoverPage() {
   const closeDetail = () => { setSelected(null); if (linked) setParams({}, { replace: true }) }
   const searching = query.trim().length > 1
   const ofKind = all.filter((t) => kindOf(t) === kind)
-  // Die Suche geht über alles, auch über Zielpläne und Pakete
-  const list = (searching ? searchTemplates(all, query) : ofKind)
-    .filter((t) => searching || ((!area || t.suggested_category === area) && (!maxMin || (t.duration_min ?? 5) <= maxMin)))
+  // Suche und Bereich zeigen alles zusammen: Routinen, Zielpläne und Pakete
+  const list = searching ? searchTemplates(all, query)
+    : area ? all.filter((t) => t.suggested_category === area)
+    : ofKind.filter((t) => !maxMin || (t.duration_min ?? 5) <= maxMin)
   const overview = !searching && !area && !maxMin
   const featured = kind === 'routine' && overview && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
   const card = (t: RoutineTemplate) => <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
@@ -100,18 +101,20 @@ export default function DiscoverPage() {
 
       {!searching && (
         <>
-          <div className="segmented grid-cols-3" role="tablist">
-            {KINDS.map((k) => (
-              <button key={k.key} role="tab" aria-selected={kind === k.key} onClick={() => { setKind(k.key); setMaxMin(null) }} className={`segment py-2 ${kind === k.key ? 'segment-on' : ''}`}>{k.label}</button>
-            ))}
-          </div>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             <AreaChip label="Alle" active={!area} onClick={() => setArea(null)} />
-            {AREAS.filter((a) => ofKind.some((t) => t.suggested_category === a.name)).map((a) => (
+            {AREAS.filter((a) => all.some((t) => t.suggested_category === a.name)).map((a) => (
               <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
             ))}
           </div>
-          {kind === 'routine' && (
+          {!area && (
+            <div className="segmented grid-cols-3" role="tablist">
+              {KINDS.map((k) => (
+                <button key={k.key} role="tab" aria-selected={kind === k.key} onClick={() => { setKind(k.key); setMaxMin(null) }} className={`segment py-2 ${kind === k.key ? 'segment-on' : ''}`}>{k.label}</button>
+              ))}
+            </div>
+          )}
+          {kind === 'routine' && !area && (
             <div className="flex items-center gap-2 px-1 text-[13px] text-muted" role="group" aria-label="Dauer">
               <Clock size={14} />
               {TIMES.map((m) => (
@@ -127,19 +130,24 @@ export default function DiscoverPage() {
         <div className="glass h-60 animate-pulse rounded-[24px]" />
       ) : (
         <>
-          {!searching && KINDS.find((k) => k.key === kind)!.hint && <p className="px-1 text-[14px] leading-snug text-muted">{KINDS.find((k) => k.key === kind)!.hint}</p>}
+          {!searching && !area && KINDS.find((k) => k.key === kind)!.hint && <p className="px-1 text-[14px] leading-snug text-muted">{KINDS.find((k) => k.key === kind)!.hint}</p>}
           {featured && (
             <FeaturedCard t={featured} owned={ownedByTemplate.get(featured.id)} onOpen={() => setSelected(featured)}
               onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
           )}
-          {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'In dieser Länge gibt es hier noch nichts.'}</p>}
-          {kind === 'routine' && overview ? AREAS.map((a) => {
+          {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'Hier gibt es noch nichts.'}</p>}
+          {area && !searching ? byConcern(list).map(([concern, items]) => (
+            <section key={concern}>
+              <h2 className="section-title mb-2 px-1">{concern}</h2>
+              <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">{items.map((t) => <TemplateRow key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />)}</div>
+            </section>
+          )) : kind !== 'pack' && overview ? AREAS.map((a) => {
             const items = list.filter((t) => t.suggested_category === a.name && t !== featured)
             return items.length > 0 && (
               <section key={a.name}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <h2 className="section-title">{a.name}</h2>
-                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alle Routinen für ${a.name}`} onClick={() => { setArea(a.name); window.scrollTo({ top: 0 }) }}>Alle</button>
+                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alles für ${a.name}`} onClick={() => { setArea(a.name); window.scrollTo({ top: 0 }) }}>Alle</button>
                 </div>
                 <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&>*]:w-[168px] [&>*]:shrink-0 [&>*]:snap-start">{items.map(card)}</div>
               </section>
@@ -172,7 +180,7 @@ function AreaChip({ label, color, active, onClick }: { label: string; color?: st
 }
 
 function meta(t: RoutineTemplate) {
-  if (t.kind === 'pack') return isPlan(t) ? `Zielplan · ${t.routine_template_items.length} Schritte` : `${t.routine_template_items.length} Aufgaben`
+  if (t.kind === 'pack') return isPlan(t) ? `Zielplan · ${t.routine_template_items.length} Schritte` : `Paket · ${t.routine_template_items.length} Aufgaben`
   return `${t.routine_template_items.length} Schritte · ${formatMinutes(t.duration_min ?? 5)}`
 }
 
@@ -195,6 +203,24 @@ function FeaturedCard({ t, owned, onOpen, onPlay }: { t: RoutineTemplate; owned?
         </div>
       </div>
     </div>
+  )
+}
+
+/** Volle Breite mit Beschreibung: in einem Bereich zählt, worum es genau geht */
+function TemplateRow({ t, owned, onOpen }: { t: RoutineTemplate; owned: boolean; onOpen: () => void }) {
+  const color = areaColor(t.suggested_category)
+  const Icon = iconFor(t.icon)
+  return (
+    <button onClick={onOpen} className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition active:bg-fill">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px]" style={{ background: `${color}1c`, color }}><Icon size={22} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-semibold leading-tight">{t.title}</span>
+        <span className="mt-1 block text-[14px] leading-snug text-muted">{t.description}</span>
+        <span className="mt-1.5 block text-[13px] font-medium text-muted">{t.kind === 'routine' ? `Routine · ${meta(t)}` : meta(t)}</span>
+      </span>
+      {owned ? <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-positive text-white" aria-label="Übernommen"><Check size={14} strokeWidth={3} /></span>
+        : <ChevronRight size={18} className="mt-0.5 shrink-0 text-muted" />}
+    </button>
   )
 }
 
@@ -239,7 +265,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   async function onAdoptPlan() {
     const groupId = target !== 'me' ? target : null
     try {
-      const id = await createSteps.mutateAsync({ title: t.title, steps: items.map((i) => i.title), categoryId: groupId ? null : categoryId, groupId })
+      const id = await createSteps.mutateAsync({ title: t.title, steps: items.map((i) => i.title), notes: items.map((i) => i.instruction), categoryId: groupId ? null : categoryId, groupId })
       toast('Ziel angelegt. Pass die Schritte an, wie es für dich passt.')
       navigate(`/ziele/${id}`)
     } catch (err) { toast(friendlyError(err), 'error') }
@@ -278,13 +304,21 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         </div>
       </div>
 
+      {t.fit && (
+        <div className="rounded-[18px] px-4 py-3" style={{ background: `${color}14` }}>
+          <p className="text-[13px] font-semibold" style={{ color }}>Für wen</p>
+          <p className="mt-0.5 text-[15px] leading-snug">{t.fit}</p>
+        </div>
+      )}
+
       <ol className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-fill">
         {items.map((i, n) => (
           <li key={i.id} className="flex items-start gap-3 px-4 py-3">
             {(isRoutine || plan) && <span className="font-display mt-0.5 w-5 shrink-0 text-[15px] font-semibold" style={{ color }}>{n + 1}</span>}
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-medium">{i.title}</p>
-              <p className="text-[13px] text-muted">{isRoutine ? i.instruction : plan ? null : describeRecurrence(i)}</p>
+              {t.kind === 'pack' && !plan && <p className="text-[13px] font-medium text-muted">{describeRecurrence(i)}</p>}
+              {i.instruction && <p className="mt-0.5 text-[14px] leading-snug text-muted">{i.instruction}</p>}
             </div>
             {isRoutine
               ? i.duration_sec ? <span className="shrink-0 text-[13px] tabular-nums text-muted">{Math.floor(i.duration_sec / 60)}:{String(i.duration_sec % 60).padStart(2, '0')}</span> : null
@@ -292,6 +326,8 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
           </li>
         ))}
       </ol>
+
+      <Background t={t} />
 
       {ownedRoutineId ? (
         <button className="btn w-full py-3.5 text-white" style={{ background: color }} onClick={() => navigate(`/spielen/${ownedRoutineId}`)}>
@@ -327,6 +363,34 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
             </button>}
           </div>
         </>
+      )}
+    </div>
+  )
+}
+
+/** Kurzfassung, Begründung und Quellen: woher die Vorlage kommt und wann sie geprüft wurde */
+function Background({ t }: { t: RoutineTemplate }) {
+  const sources = t.sources ?? []
+  if (!t.why && !t.short_version) return null
+  return (
+    <div className="space-y-4 px-1 text-[14px] leading-snug">
+      {t.short_version && (
+        <div><h4 className="text-[15px] font-semibold">Wenn es knapp ist</h4><p className="mt-0.5 text-muted">{t.short_version}</p></div>
+      )}
+      {t.why && (
+        <div>
+          <h4 className="text-[15px] font-semibold">Warum so</h4>
+          <p className="mt-0.5 text-muted">{t.why}</p>
+          {t.basis && <p className="mt-1.5 text-muted">Grundlage: {t.basis}</p>}
+          {sources.length > 0 && (
+            <ul className="mt-1.5">
+              {sources.map((s) => (
+                <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1.5 py-1 font-medium text-accent"><ExternalLink size={14} className="mt-0.5 shrink-0" />{s.label}</a></li>
+              ))}
+            </ul>
+          )}
+          {t.checked_on && <p className="mt-1 text-[13px] text-muted">Geprüft im {fromDateKey(t.checked_on).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</p>}
+        </div>
       )}
     </div>
   )

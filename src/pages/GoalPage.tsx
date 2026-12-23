@@ -186,6 +186,7 @@ function GoalSteps({ goal, tasks, color, categories, groups, members }: { goal: 
               <button className="min-w-0 flex-1 py-3 text-left" onClick={() => setEditing(t)}>
                 <span className={`block text-[16px] leading-snug [overflow-wrap:anywhere] ${done ? 'text-muted line-through' : t === next ? 'font-semibold' : ''}`}>{t.title}</span>
                 {(t === next || (!done && t.due_date)) && <span className="text-[13px] text-muted">{[t === next && 'Als Nächstes', t.due_date && formatDueDate(t.due_date)].filter(Boolean).join(' · ')}</span>}
+                {t === next && t.note && <span className="mt-1 block text-[14px] leading-snug text-muted [overflow-wrap:anywhere]">{t.note}</span>}
               </button>
             </div>
           )
