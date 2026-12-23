@@ -3,7 +3,7 @@ import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-reac
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTotalXP, useWeekReviews } from '../lib/queries'
-import { areaColor, estimateMinutes, iconFor, routineXP } from '../lib/library'
+import { areaColor, estimateMinutes, formatMinutes, iconFor, routineXP } from '../lib/library'
 import { addDays, fromDateKey, toDateKey } from '../lib/schedule'
 import { StatusStrip } from '../components/StatusStrip'
 import { TaskList, TaskRow } from '../components/TaskRow'
@@ -22,6 +22,8 @@ import { contentFor, feelingHintDismissed, isNearLevelUp, quietArea, quietHintDi
 import { BackfillSheet } from '../components/BackfillSheet'
 import { ReviewCard, ThanksCard } from '../components/TodayCards'
 import { reviewDismissed, reviewWeek } from '../lib/week'
+import { GoalsToday } from '../components/GoalsToday'
+import { useGoals } from '../lib/goals'
 import { AreaHint, type AreaHintKind } from '../components/AreaHint'
 
 function greeting() {
@@ -48,6 +50,8 @@ export default function TodayPage() {
   const toggler = useTaskToggle()
   const progress = useProgress()
   const routines = useRoutines()
+  const goals = useGoals()
+  const goalById = new Map((goals.data ?? []).map((g) => [g.id, g]))
   const areaLevels = useAreaLevels()
   const areaContent = useAreaContent()
   const feelings = useFeelings()
@@ -108,7 +112,7 @@ export default function TodayPage() {
   const soon = upcoming(tasks.data ?? [], uid, doneIds, today)
   const soonWeek = soon.tomorrow.length + soon.week.length
 
-  // Ein Hinweis-Platz: erst Erinnerungen, sonst ein fast erreichtes Etappenziel
+  // Ein Hinweis-Platz: erst Erinnerungen, sonst ein fast erreichter Meilenstein
   const near = closestNext(progress.data?.next)
   const nearArea = (areaLevels.data ?? []).find((s) => isNearLevelUp(s, contentFor(areaContent.data, s.area)))
   const nearCat = nearArea ? catById.get(nearArea.category_id) : undefined
@@ -119,7 +123,7 @@ export default function TodayPage() {
   const areaHint: AreaHintKind | null = nearCat && nearArea?.level ? { kind: 'near', cat: nearCat, level: nearArea.level + 1, left: Math.max(0, (nearArea.weekly_target ?? 0) - nearArea.week_count) }
     : feelingDue ? { kind: 'feeling' }
     : quietCat ? { kind: 'quiet', cat: quietCat } : null
-  // Ein Hinweis-Platz: Erinnerungen, naher Stufen-Aufstieg, fast erreichtes Etappenziel, dann Gefühls-Check oder Einladung
+  // Ein Hinweis-Platz: Erinnerungen, naher Stufen-Aufstieg, fast erreichter Meilenstein, dann Gefühls-Check oder Einladung
   const hint = reminderNudgePending(profile.data?.reminder_enabled) ? 'reminder'
     : areaHint?.kind === 'near' ? 'area'
     : near && near.current / near.threshold >= 0.8 ? 'milestone'
@@ -145,7 +149,7 @@ export default function TodayPage() {
         done={Boolean(doneToday)}
         missed={missed}
         doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
-        context={cat ? { label: cat.name, color: cat.color } : null}
+        context={task.step_order != null && goalById.has(task.goal_id!) ? { label: `Ziel: ${goalById.get(task.goal_id!)!.title}`, color: cat?.color ?? 'var(--accent)' } : cat ? { label: cat.name, color: cat.color } : null}
         disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
         onToggle={async () => {
           if (!doneByMe) settle(task.id)
@@ -243,6 +247,8 @@ export default function TodayPage() {
         )}
       </section>
 
+      {!loading && goals.data && <GoalsToday goals={goals.data} tasks={tasks.data ?? []} doneOneOff={doneIds} categories={catById} />}
+
       {!loading && (
         <Link to="/planen" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
           <CalendarDays size={22} className="shrink-0 text-accent" />
@@ -309,7 +315,7 @@ function NextRoutineCard({ routine, category, onStart }: { routine: Routine; cat
       <p className="relative text-[12px] font-bold uppercase tracking-[0.12em]" style={{ color }}>Als Nächstes</p>
       <h2 className="font-display relative mt-1 min-w-0 pr-10 text-[28px] [overflow-wrap:anywhere] font-semibold leading-[1.1] tracking-[-0.01em]">{routine.title}</h2>
       <p className="relative mt-1 text-[14px] text-muted">
-        {steps.length} Schritte · ca. {estimateMinutes(steps)} Min · bis zu <span className="font-semibold text-xp">{routineXP(steps.length, steps.length)} XP</span>
+        {steps.length} Schritte · ca. {formatMinutes(estimateMinutes(steps))} · bis zu <span className="font-semibold text-xp">{routineXP(steps.length, steps.length)} XP</span>
       </p>
       <button onClick={onStart} className="btn relative mt-4 w-full py-3.5 text-[17px] text-white shadow-[0_10px_22px_-10px_var(--c)]" style={{ background: color, ['--c' as string]: color }}>
         <Play size={17} fill="currentColor" />Starten

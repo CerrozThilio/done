@@ -3,13 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Check, ChevronLeft, Flame, Pause, Play, RotateCcw, SkipForward, X } from 'lucide-react'
 import { useAdoptTemplate, useCategories, useCompleteRoutine, useRoutines, useRoutineTemplates, useTasks, useTotalXP } from '../lib/queries'
 import { useCelebrateAfter } from '../lib/useTaskToggle'
-import { areaColor, estimateMinutes, formatClock, iconFor, routineXP } from '../lib/library'
+import { areaColor, estimateMinutes, formatClock, formatMinutes, iconFor, routineXP } from '../lib/library'
 import { todayKey } from '../lib/progress'
 import { confetti, haptic } from '../lib/feedback'
 import { friendlyError } from '../lib/errors'
 import { useToast } from '../components/Toast'
 
-interface PlayStep { title: string; instruction: string | null; duration_sec: number | null }
+interface PlayStep { title: string; instruction: string | null; duration_sec: number | null; estimate_sec?: number | null }
 interface PlayRoutine {
   title: string
   description: string | null
@@ -229,7 +229,7 @@ function Intro({ routine, icon: Icon, onStart }: { routine: PlayRoutine; icon: R
         <h1 className="font-display animate-rise mt-5 text-[38px] font-semibold leading-[1.05] tracking-[-0.02em]">{routine.title}</h1>
         {routine.description && <p className="animate-rise mx-auto mt-2 max-w-80 text-[16px] leading-snug text-muted" style={{ animationDelay: '.06s' }}>{routine.description}</p>}
         <p className="animate-rise mt-3 text-[14px] font-medium text-muted" style={{ animationDelay: '.1s' }}>
-          {routine.steps.length} Schritte · ca. {minutes} Min · bis zu <span className="font-semibold text-xp">{maxXP} XP</span>
+          {routine.steps.length} Schritte · ca. {formatMinutes(minutes)} · bis zu <span className="font-semibold text-xp">{maxXP} XP</span>
         </p>
       </div>
       <ol className="animate-rise mt-7 space-y-1 rounded-[22px] bg-[var(--paper)] p-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-12px_rgb(0_0_0/0.12)]" style={{ animationDelay: '.14s' }}>

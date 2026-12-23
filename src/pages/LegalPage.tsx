@@ -56,7 +56,7 @@ export function DatenschutzPage() {
       <p>Für dein Konto speichern wir E-Mail-Adresse, Passwort (nur als Hash, nie im Klartext), Anzeigename und den Zeitpunkt der Registrierung. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben gespeichert, bis du dein Konto löschst. Für E-Mails rund ums Konto (Bestätigung, Passwort zurücksetzen) nutzen wir den Mailversand unseres Dienstleisters Supabase.</p>
 
       <h2>3. Deine Inhalte</h2>
-      <p>Wir speichern deine Lebensbereiche, Aufgaben (Titel, Notiz, Fälligkeit, Wiederholung, Zuweisung), Erledigungen mit Datum und Punkten, Etappenziele, deine Ziele mit ihren Einträgen, Wochenrückblicke mit Notiz, Routinen und deren Durchläufe sowie deine Einstellungen wie Zeitzone und Erinnerungszeiten. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).</p>
+      <p>Wir speichern deine Lebensbereiche, Aufgaben (Titel, Notiz, Fälligkeit, Wiederholung, Zuweisung), Erledigungen mit Datum und Punkten, Meilensteine, deine Ziele mit ihren Einträgen, Wochenrückblicke mit Notiz, Routinen und deren Durchläufe sowie deine Einstellungen wie Zeitzone und Erinnerungszeiten. Zweck ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).</p>
 
       <h2>4. Lebensrad und Stufen</h2>
       <p>Deine Einschätzungen zur Zufriedenheit je Lebensbereich und deine Stufen siehst nur du. Einige Bereiche, etwa „Gesundheit“, können Rückschlüsse auf deine Gesundheit zulassen. Diese Angaben sind freiwillig: Du entscheidest selbst, ob und was du einträgst, und kannst sie jederzeit ändern oder mit deinem Konto löschen. Bitte trag keine Gesundheitsdetails wie Diagnosen oder Medikamente in Aufgaben ein, die du mit einer Gruppe teilst.</p>

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ChevronLeft, Check } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { ChevronLeft, Check, Play } from 'lucide-react'
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from 'recharts'
 import { Ambient } from '../components/Layout'
 import { ReminderSetup } from '../components/ReminderSetup'
@@ -7,17 +7,19 @@ import { TaskList, TaskRow } from '../components/TaskRow'
 import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
 import { browserTimezone, pushState } from '../lib/push'
-import { useCategories, useCompleteOnboarding, useProfile, useSaveTask, useTasks } from '../lib/queries'
+import { useAdoptTemplate, useCategories, useCompleteOnboarding, useProfile, useRoutineTemplates, useSaveTask, useTasks } from '../lib/queries'
 import { describeRecurrence, toDateKey } from '../lib/schedule'
 import { startersFor, suggestFocus, type Starter } from '../lib/starters'
+import { useGoalMutations } from '../lib/goals'
+import { formatMinutes } from '../lib/library'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { useThemeColors } from '../lib/useThemeColors'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import type { Category } from '../lib/types'
-import { contentFor, FEELING_FACES, FEELING_WORDS, feelingFromScore, scoreFromFeeling, useAreaContent, useAreaMutations } from '../lib/areas'
-import { FaceScale, LevelPicker } from '../components/AreaBits'
+import { FEELING_FACES, FEELING_WORDS, feelingFromScore, scoreFromFeeling } from '../lib/areas'
+import { FaceScale } from '../components/AreaBits'
 
-type Step = 'welcome' | 'wheel' | 'focus' | 'level' | 'starters' | 'first' | 'reminders'
+type Step = 'welcome' | 'wheel' | 'focus' | 'goal' | 'starters' | 'first' | 'reminders'
 const MAX_FOCUS = 3
 const MAX_STARTERS = 5
 
@@ -79,13 +81,14 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
   const saveTask = useSaveTask()
   const complete = useCompleteOnboarding()
   const toggler = useTaskToggle()
-  const areaContent = useAreaContent()
-  const { setLevel } = useAreaMutations()
+  const templates = useRoutineTemplates()
+  const adopt = useAdoptTemplate()
+  const { createSteps } = useGoalMutations()
 
   const categories = (categoriesQ.data ?? []).filter((c) => c.show_in_radar)
   // Erinnerungen-Schritt nur, wenn der Server dafür eingerichtet ist
   const withReminders = pushState() !== 'unconfigured'
-  const order: Step[] = ['welcome', 'wheel', 'focus', 'level', 'starters', 'first', ...(withReminders ? ['reminders' as const] : [])]
+  const order: Step[] = ['welcome', 'wheel', 'focus', 'goal', 'starters', 'first', ...(withReminders ? ['reminders' as const] : [])]
 
   const [step, setStep] = useState<Step>('welcome')
   const [name, setName] = useState<string | null>(null)
@@ -95,13 +98,16 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [createdIds, setCreatedIds] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
-  const [levelPicks, setLevelPicks] = useState<Record<string, number>>({})
-  const [levelAt, setLevelAt] = useState(0)
+  const [goalTitle, setGoalTitle] = useState('')
+  const [goalStep, setGoalStep] = useState('')
+  const [goalCatPick, setGoalCatPick] = useState<string | null>(null)
+  const [routinePicks, setRoutinePicks] = useState<Set<string>>(new Set())
+  // Schon Gespeichertes nicht doppelt anlegen, wenn das Speichern mittendrin scheitert
+  const saved = useRef(new Map<string, string>())
 
   const idx = order.indexOf(step)
   const next = () => setStep(order[Math.min(idx + 1, order.length - 1)])
-  const back = step === 'level' && levelAt > 0 ? () => setLevelAt(levelAt - 1)
-    : idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
+  const back = idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
 
   const displayName = name ?? profile.data?.display_name ?? ''
   // Nur echte Einschätzungen zählen: ohne Angabe gibt es keinen Vorschlag und nichts zu speichern
@@ -116,6 +122,18 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
   const starterKey = (catId: string, s: Starter) => `${catId}::${s.title}`
   const defaultPicked = useMemo(() => new Set(focusCats.map((c) => starterKey(c.id, startersFor(c.name)[0]))), [focusCats])
   const pickedSet = picked ?? defaultPicked
+  const goalCat = focusIds.includes(goalCatPick ?? '') ? goalCatPick! : focusIds[0]
+  const hasGoal = Boolean(goalTitle.trim() && goalStep.trim())
+  /** Eine leichte Routine je Fokus-Bereich: die kürzeste, die oft genug vorkommt */
+  const routineFor = (c: Category) => (templates.data ?? [])
+    .filter((t) => t.kind === 'routine' && t.suggested_category === c.name && t.recurrence !== 'none' && t.difficulty === 'easy')
+    .sort((a, b) => (a.duration_min ?? 5) - (b.duration_min ?? 5))[0]
+  const pickCount = pickedSet.size + focusCats.filter((c) => routinePicks.has(routineFor(c)?.id ?? '')).length
+  async function once(key: string, create: () => Promise<string>) {
+    const id = saved.current.get(key) ?? await create()
+    saved.current.set(key, id)
+    return id
+  }
 
   async function saveStarters() {
     setSaving(true)
@@ -124,23 +142,25 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
       for (const c of focusCats) {
         for (const s of startersFor(c.name)) {
           if (!pickedSet.has(starterKey(c.id, s))) continue
-          const row = await saveTask.mutateAsync({ input: {
+          ids.push(await once(starterKey(c.id, s), async () => (await saveTask.mutateAsync({ input: {
             title: s.title, difficulty: s.difficulty, recurrence: s.recurrence, weekdays: s.weekdays ?? [],
             due_date: null, category_id: c.id, group_id: null, assignee_id: null,
-          } }) as unknown as { id: string }
-          ids.push(row.id)
+          } })).id))
         }
+        const routine = routineFor(c)
+        if (routine && routinePicks.has(routine.id)) await adopt.mutateAsync({ templateId: routine.id, categoryId: c.id })
       }
+      if (hasGoal) await once('goal', () => createSteps.mutateAsync({ title: goalTitle.trim(), steps: [goalStep.trim()], categoryId: goalCat }))
       setCreatedIds(ids)
-      // Selbsteinstufung, nur für die gewählten Fokus-Bereiche (vorläufig)
-      for (const c of focusCats) if (levelPicks[c.id]) await setLevel.mutateAsync({ categoryId: c.id, level: levelPicks[c.id] })
       await complete.mutateAsync({
         displayName: displayName.trim(),
         ratings: categories.filter((c) => scores[c.id]).map((c) => ({ category_id: c.id, score: scores[c.id] })),
         focus: focusIds,
         timezone: browserTimezone(),
       })
-      next()
+      // Nur eine Routine gewählt: nichts zum sofortigen Abhaken, also weiter
+      setStep(ids.length ? 'first' : withReminders ? 'reminders' : 'first')
+      if (!ids.length && !withReminders) onFinish()
     } catch (err) {
       toast(friendlyError(err), 'error')
     } finally {
@@ -237,31 +257,34 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
             })}
           </div>
         </>,
-        <button className="btn-primary w-full" disabled={focusIds.length === 0} onClick={() => { setLevelAt(0); next() }}>
+        <button className="btn-primary w-full" disabled={focusIds.length === 0} onClick={next}>
           {focusIds.length === 0 ? 'Wähle mindestens einen Bereich' : 'Weiter'}
         </button>,
       )
 
-    case 'level': {
-      const c = focusCats[Math.min(levelAt, focusCats.length - 1)]
-      if (!c) return null
-      const last = levelAt >= focusCats.length - 1
-      const go = () => (last ? next() : setLevelAt(levelAt + 1))
+    case 'goal':
       return shell(
         <>
-          <Title sub={focusCats.length > 1 ? `Fokus-Bereich ${levelAt + 1} von ${focusCats.length}. Die anderen kannst du später einstufen.` : 'Die anderen Bereiche kannst du später einstufen.'}>
-            Wo stehst du bei {c.name}?
-          </Title>
-          <LevelPicker content={contentFor(areaContent.data, c.name)} value={levelPicks[c.id] ?? null} color={c.color}
-            onPick={(l) => setLevelPicks((p) => ({ ...p, [c.id]: l }))} />
-          <p className="mt-3 px-1 text-[13px] leading-snug text-muted">Vorläufig, bis du dein Wochenziel ein paar Wochen erreicht hast. Kein Vergleich mit anderen, nur dein Startpunkt.</p>
+          <Title sub="Etwas Größeres, das dir wichtig ist. Du kannst es auch später festlegen.">Was willst du erreichen?</Title>
+          <label className="label" htmlFor="ob-goal">Dein Ziel</label>
+          <input id="ob-goal" className="input" value={goalTitle} onChange={(e) => setGoalTitle(e.target.value)} maxLength={80} placeholder="z. B. Einen neuen Job finden" autoComplete="off" />
+          <label className="label mt-5 block" htmlFor="ob-step">Der kleinste erste Schritt</label>
+          <input id="ob-step" className="input" value={goalStep} onChange={(e) => setGoalStep(e.target.value)} maxLength={120} placeholder="z. B. Lebenslauf öffnen" autoComplete="off" />
+          <p className="mt-2 px-1 text-[13px] leading-snug text-muted">Er steht dann auf deiner Liste. Weitere Schritte ergänzt du, wenn du so weit bist.</p>
+          {focusCats.length > 1 && (
+            <div className="mt-5">
+              <span className="label">Gehört zu</span>
+              <div className="flex flex-wrap gap-2">
+                {focusCats.map((c) => <button key={c.id} aria-pressed={goalCat === c.id} onClick={() => setGoalCatPick(c.id)} className={`date-chip ${goalCat === c.id ? 'date-chip-on' : 'date-chip-off'}`}>{c.name}</button>)}
+              </div>
+            </div>
+          )}
         </>,
         <div className="space-y-2">
-          <button className="btn-primary w-full" disabled={!levelPicks[c.id]} onClick={go}>Weiter</button>
-          <button className="w-full py-2 text-[15px] font-semibold text-accent" onClick={() => { setLevelPicks((p) => { const n = { ...p }; delete n[c.id]; return n }); go() }}>Später einstufen</button>
+          <button className="btn-primary w-full" disabled={!hasGoal} onClick={next}>Weiter</button>
+          <button className="w-full py-2 text-[15px] font-semibold text-accent" onClick={() => { setGoalTitle(''); setGoalStep(''); next() }}>Später festlegen</button>
         </div>,
       )
-    }
 
     case 'starters':
       return shell(
@@ -275,7 +298,7 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
                   {startersFor(c.name).map((s) => {
                     const key = starterKey(c.id, s)
                     const on = pickedSet.has(key)
-                    const full = !on && pickedSet.size >= MAX_STARTERS
+                    const full = !on && pickCount >= MAX_STARTERS
                     return (
                       <button
                         key={key}
@@ -295,14 +318,29 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
                       </button>
                     )
                   })}
+                  {(() => {
+                    const r = routineFor(c)
+                    if (!r) return null
+                    const on = routinePicks.has(r.id)
+                    return (
+                      <button aria-pressed={on} disabled={!on && pickCount >= MAX_STARTERS} className="flex w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-40"
+                        onClick={() => { const n = new Set(routinePicks); if (on) n.delete(r.id); else n.add(r.id); setRoutinePicks(n) }}>
+                        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${on ? 'border-transparent text-white' : 'border-fill-strong'}`} style={on ? { background: c.color } : undefined}>{on && <Check size={14} strokeWidth={3} />}</span>
+                        <span className="flex-1">
+                          <span className="block text-[16px] leading-snug">{r.title}</span>
+                          <span className="inline-flex items-center gap-1 text-[13px] text-muted"><Play size={10} fill="currentColor" />Geführte Routine · {formatMinutes(r.duration_min ?? 5)} · {describeRecurrence(r)}</span>
+                        </span>
+                      </button>
+                    )
+                  })()}
                 </div>
               </section>
             ))}
           </div>
           <p className="mt-3 px-1 text-[13px] text-muted">Höchstens {MAX_STARTERS} zum Start. Weniger ist hier mehr.</p>
         </>,
-        <button className="btn-primary w-full" disabled={pickedSet.size === 0 || saving} onClick={saveStarters}>
-          {saving ? 'Einen Moment …' : `${pickedSet.size} ${pickedSet.size === 1 ? 'Aufgabe' : 'Aufgaben'} übernehmen`}
+        <button className="btn-primary w-full" disabled={pickCount === 0 || saving} onClick={saveStarters}>
+          {saving ? 'Einen Moment …' : `${pickCount} übernehmen`}
         </button>,
       )
 

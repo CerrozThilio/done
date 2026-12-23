@@ -75,6 +75,8 @@ export interface Task {
   snoozed_until: string | null
   goal_id: string | null
   goal_amount: number
+  /** Reihenfolge in einem Ziel in Schritten */
+  step_order: number | null
 }
 
 export interface Completion {
@@ -107,6 +109,8 @@ export interface Goal {
   title: string
   /** sum: sammelt Beiträge. level: ein Stand, der steigen oder fallen darf. */
   kind: 'sum' | 'level'
+  /** Ziel in Schritten: der Zielwert ist die Zahl der Schritte */
+  by_steps: boolean
   unit: string
   start_value: number
   target_value: number
@@ -127,6 +131,8 @@ export interface TemplateItem {
   title: string
   instruction: string | null
   duration_sec: number | null
+  /** Geschätzte Dauer, wenn es keinen Timer gibt */
+  estimate_sec?: number | null
   difficulty: Difficulty
   recurrence: Recurrence
   weekdays: number[]
@@ -155,6 +161,8 @@ export interface RoutineStep {
   title: string
   instruction: string | null
   duration_sec: number | null
+  /** Geschätzte Dauer, wenn es keinen Timer gibt */
+  estimate_sec?: number | null
   sort_order: number
 }
 

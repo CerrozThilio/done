@@ -180,7 +180,8 @@ export function useSaveTask() {
       if (id) return unwrap<Task>(supabase.from('tasks').update(row).eq('id', id).select().single())
       return unwrap<Task>(supabase.from('tasks').insert({ ...row, created_by: uid }).select().single())
     },
-    onSuccess: () => invalidate('tasks'),
+    // Ziele in Schritten zählen ihre Aufgaben mit
+    onSuccess: () => invalidate('tasks', 'completions'),
   })
 }
 
@@ -190,7 +191,8 @@ export function useSnoozeTask() {
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: SnoozeOption['patch'] | { snoozed_until: null } }) =>
       unwrap(supabase.from('tasks').update(patch).eq('id', id)),
-    onSuccess: () => invalidate('tasks'),
+    // Ziele in Schritten zählen ihre Aufgaben mit
+    onSuccess: () => invalidate('tasks', 'completions'),
   })
 }
 
@@ -200,7 +202,8 @@ export function useAssignTask() {
   return useMutation({
     mutationFn: ({ id, assigneeId }: { id: string; assigneeId: string | null }) =>
       unwrap(supabase.from('tasks').update({ assignee_id: assigneeId }).eq('id', id)),
-    onSuccess: () => invalidate('tasks'),
+    // Ziele in Schritten zählen ihre Aufgaben mit
+    onSuccess: () => invalidate('tasks', 'completions'),
   })
 }
 
@@ -209,7 +212,8 @@ export function useArchiveTask() {
   return useMutation({
     mutationFn: (id: string) =>
       unwrap(supabase.from('tasks').update({ archived_at: new Date().toISOString() }).eq('id', id)),
-    onSuccess: () => invalidate('tasks'),
+    // Ziele in Schritten zählen ihre Aufgaben mit
+    onSuccess: () => invalidate('tasks', 'completions'),
   })
 }
 

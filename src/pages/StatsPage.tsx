@@ -390,7 +390,7 @@ export function Milestones() {
   const earned = p.milestones
   const shown = all ? earned : earned.slice(0, 6)
   return (
-    <Card id="etappenziele" title="Etappenziele" aside={<span className="text-[13px] font-semibold text-muted">{earned.length} erreicht</span>}>
+    <Card id="meilensteine" title="Meilensteine" aside={<span className="text-[13px] font-semibold text-muted">{earned.length} erreicht</span>}>
       {(p.next ?? []).length > 0 && (
         <ul className="space-y-3">
           {(p.next ?? []).map((n) => {
@@ -435,7 +435,7 @@ export function Milestones() {
           )}
         </>
       )}
-      {earned.length === 0 && <p className="mt-4 text-[14px] text-muted">Dein erstes Etappenziel wartet: eine Aufgabe abhaken.</p>}
+      {earned.length === 0 && <p className="mt-4 text-[14px] text-muted">Dein erster Meilenstein wartet: eine Aufgabe abhaken.</p>}
     </Card>
   )
 }

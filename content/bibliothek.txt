@@ -1,16 +1,17 @@
 # Done – Bibliothek: Routinen (R) und Pakete (P)
 # R slug | Titel | Bereich | Ziel | Wiederholung | Aufwand | Icon | Beschreibung
-#   - Schritt | Anleitung | Sekunden (0 = kein Timer)
+#   - Schritt | Anleitung | Sekunden (0 = kein Timer, ~300 = kein Timer, dauert aber etwa 300 Sekunden)
 # P slug | Titel | Bereich | Ziel | - | - | Icon | Beschreibung
 #   - Aufgabe | Aufwand | Wiederholung | Wochentage (z. B. 1,4)
+# Pakete nur aus Einmal-Aufgaben erscheinen in der App als Zielplan (Ziel in Schritten).
 # Wiederholung: daily, weekly:1,3,5, none. Aufwand: easy, medium, hard.
 
 ## Gesundheit
 R abend-runterfahren | Abends runterfahren | Gesundheit | Besser schlafen | daily | medium | moon | Ein ruhiger Abschluss, damit der Kopf leiser wird, bevor du das Licht ausmachst.
 - Handy weglegen | Lade es außerhalb des Schlafzimmers oder schalte den Flugmodus ein. | 0
 - Licht dimmen | Große Lampen aus, warmes Licht an. Dein Körper versteht das Signal. | 0
-- Morgen vorbereiten | Kleidung und Tasche für morgen bereitlegen. Eine Entscheidung weniger am Morgen. | 0
-- Drei gute Dinge | Schreib drei Dinge auf, die heute gut waren. Klein zählt auch. | 0
+- Morgen vorbereiten | Kleidung und Tasche für morgen bereitlegen. Eine Entscheidung weniger am Morgen. | ~180
+- Drei gute Dinge | Schreib drei Dinge auf, die heute gut waren. Klein zählt auch. | ~120
 - 4-7-8-Atmung | 4 Sekunden einatmen, 7 halten, 8 ausatmen. Wiederhole das ruhig. | 120
 - Ab ins Bett | Gut gemacht. Der Rest des Abends gehört dir. | 0
 
@@ -34,6 +35,32 @@ R mittagstief | Mittagstief-Reset | Gesundheit | Mehr Energie | weekly:1,2,3,4,5
 - Wasser trinken | Ein großes Glas Wasser. | 0
 - Augen schließen | Eine Minute einfach nur sitzen und atmen. | 60
 
+R sanft-aufwachen | Sanft aufwachen | Gesundheit | Besser aufwachen | daily | easy | sunrise | Vom Wecker zum wachen Kopf, ohne Handy als erste Amtshandlung.
+- Einmal aufsetzen | Füße auf den Boden, sobald der Wecker klingelt. | 0
+- Strecken | Arme lang nach oben, dann zu beiden Seiten. | 30
+- Licht rein | Vorhang auf oder Lampe an. | 0
+- Wasser trinken | Ein Glas, das du dir abends schon hingestellt hast. | 0
+- Handy später | Erst anziehen, dann Nachrichten. | ~240
+
+R ruecken-pause | Rücken-Pause | Gesundheit | Rücken entlasten | daily | easy | stretch | Fünf ruhige Bewegungen am Boden. Nur so weit, wie es sich gut anfühlt.
+- Knie zur Brust | Auf dem Rücken liegen, beide Knie sanft heranziehen. | 40
+- Becken kippen | Unteren Rücken in den Boden drücken, wieder lösen. Langsam. | 45
+- Beine zur Seite | Knie zusammen nach rechts sinken lassen, Schultern bleiben liegen. Dann links. | 60
+- Stellung des Kindes | Auf die Fersen setzen, Arme nach vorn, Stirn ablegen. | 60
+- Langsam aufrollen | Über die Seite aufstehen, ohne Schwung. | 20
+
+R spaziergang | Spaziergang ohne Ziel | Gesundheit | Mehr Energie | weekly:2,4,7 | easy | footprints | Zwanzig Minuten draußen. Kein Training, kein Podcast, einfach gehen.
+- Schuhe an | Jacke, Schlüssel, los. | ~120
+- Gehen | Bieg ab, wo du sonst nie abbiegst. | 1200
+- Drei Dinge bemerken | Was hast du gesehen, gehört, gerochen? | 0
+
+R gesund-vorkochen | Vorkochen für drei Tage | Gesundheit | Besser essen | weekly:7 | medium | salad | Einmal kochen, dreimal gut essen.
+- Gericht wählen | Etwas, das sich aufwärmen lässt: Curry, Suppe, Ofengemüse. | ~180
+- Zutaten bereitstellen | Alles auf die Arbeitsfläche, bevor der Herd angeht. | ~300
+- Kochen | Gleich die dreifache Menge. | ~2400
+- Portionieren | In Dosen füllen und abkühlen lassen. | ~300
+- Beschriften | Datum drauf, ab in den Kühlschrank. | ~60
+
 P gesund-check | Gesundheits-Check im Jahr | Gesundheit | Vorsorge | - | - | stethoscope | Die Termine, die man gern vor sich herschiebt, einmal sauber erledigt.
 - Hausarzt-Check-up vereinbaren | medium | none |
 - Zahnarzt-Kontrolle vereinbaren | easy | none |
@@ -52,20 +79,20 @@ R mobility-morgen | Mobility am Morgen | Sport | Beweglich bleiben | daily | eas
 
 R bodyweight-basics | Bodyweight-Basics | Sport | Kraft aufbauen | weekly:1,3,5 | hard | dumbbell | Ein Ganzkörper-Workout ohne Geräte, das in jedes Wohnzimmer passt.
 - Aufwärmen | Hampelmänner oder auf der Stelle laufen. | 60
-- Kniebeugen | 15 Wiederholungen. Gewicht auf den Fersen, Brust aufrecht. | 0
-- Liegestütze | 10 Wiederholungen. Auf den Knien ist genauso gut. | 0
-- Ausfallschritte | 10 pro Seite, langsam und kontrolliert. | 0
+- Kniebeugen | 15 Wiederholungen. Gewicht auf den Fersen, Brust aufrecht. | ~90
+- Liegestütze | 10 Wiederholungen. Auf den Knien ist genauso gut. | ~90
+- Ausfallschritte | 10 pro Seite, langsam und kontrolliert. | ~120
 - Unterarmstütz | Körper gerade wie ein Brett, ruhig weiteratmen. | 40
-- Glute Bridge | 15 Wiederholungen, oben kurz halten. | 0
+- Glute Bridge | 15 Wiederholungen, oben kurz halten. | ~90
 - Ausschütteln | Arme und Beine locker ausschütteln. Stark. | 20
 
 R lauf-ritual | Lauf-Ritual | Sport | Ausdauer | weekly:2,4,6 | medium | footprints | Vom Sofa zur Haustür, ohne lange zu verhandeln.
-- Umziehen | Laufsachen an, Schuhe zu. Der schwerste Schritt ist geschafft. | 0
+- Umziehen | Laufsachen an, Schuhe zu. Der schwerste Schritt ist geschafft. | ~300
 - Mobilisieren | Fußgelenke kreisen, Knie heben, Arme schwingen. | 60
-- Laufen | Starte deine Uhr oder App. Locker genug, dass du noch reden könntest. | 0
+- Laufen | Starte deine Uhr oder App. Locker genug, dass du noch reden könntest. | ~1500
 - Auslaufen | Die letzten Minuten ganz langsam gehen. | 120
 - Waden dehnen | An einer Wand abstützen, jede Seite. | 60
-- Trinken | Wasser auffüllen und kurz notieren, wie es sich angefühlt hat. | 0
+- Trinken | Wasser auffüllen und kurz notieren, wie es sich angefühlt hat. | ~60
 
 R schreibtisch-stretch | Schreibtisch-Stretch | Sport | Beweglich bleiben | weekly:1,2,3,4,5 | easy | armchair | Für alle, die zu lange sitzen: fünf Dehnungen direkt am Platz.
 - Seitliche Dehnung | Arm über den Kopf, sanft zur Seite neigen. Dann wechseln. | 30
@@ -73,6 +100,44 @@ R schreibtisch-stretch | Schreibtisch-Stretch | Sport | Beweglich bleiben | week
 - Brust öffnen | Hände hinter dem Rücken verschränken, Brust nach vorn. | 20
 - Drehsitz | Aufrecht sitzen, Oberkörper zur Stuhllehne drehen. Beide Seiten. | 30
 - Handgelenke | Finger sanft nach hinten ziehen, dann nach unten. | 20
+
+R kraft-einstieg | Kraft für den Einstieg | Sport | Kraft aufbauen | weekly:1,4 | easy | dumbbell | Zehn Minuten für alle, die gerade erst oder wieder anfangen.
+- Auf der Stelle gehen | Arme mitnehmen, warm werden. | 60
+- Aufstehen und hinsetzen | Zehnmal vom Stuhl hoch und langsam zurück. | ~90
+- Liegestütze an der Wand | Zehn Stück. Je weiter die Füße weg, desto schwerer. | ~60
+- Pause | Durchatmen, etwas trinken. | 45
+- Hüfte heben | Auf dem Rücken liegen, Hüfte zehnmal anheben. | ~60
+- Arm und Bein | Im Vierfüßlerstand rechten Arm und linkes Bein strecken, dann wechseln. | 60
+- Noch eine Runde? | Wenn es sich gut anfühlt, die drei Übungen noch einmal. | ~180
+
+R kraft-zirkel | Kraft-Zirkel | Sport | Kraft aufbauen | weekly:1,3,5 | hard | flame | Drei Runden für alle, denen die Basics zu leicht geworden sind.
+- Aufwärmen | Hampelmänner, Armkreisen, tiefe Hocke. | 120
+- Runde 1 | 15 Ausfallschritte pro Seite, 15 Liegestütze, 40 Sekunden Unterarmstütz. | ~240
+- Pause | Locker gehen, trinken. | 90
+- Runde 2 | Gleiche Übungen, sauber vor schnell. | ~240
+- Pause | Locker gehen, trinken. | 90
+- Runde 3 | Letzte Runde. Weniger Wiederholungen sind völlig in Ordnung. | ~240
+- Ausdehnen | Oberschenkel, Brust, Hüfte. | 180
+
+R yoga-abend | Yoga am Abend | Sport | Beweglich bleiben | weekly:2,5 | easy | flower | Eine ruhige Viertelstunde, um aus dem Kopf in den Körper zu kommen.
+- Ankommen | Im Schneidersitz sitzen, ruhig atmen. | 90
+- Katze-Kuh | Mit dem Atem den Rücken runden und strecken. | 90
+- Herabschauender Hund | Hüfte hoch, Knie dürfen gebeugt bleiben. | 60
+- Tiefer Ausfallschritt | Hinteres Knie am Boden. Beide Seiten. | 120
+- Sitzende Vorbeuge | Lang werden, dann nach vorn sinken. | 90
+- Drehung im Liegen | Knie zur Seite, Blick zur anderen. Beide Seiten. | 120
+- Endentspannung | Flach liegen, nichts tun. | 240
+
+R intervall-lauf | Laufen und Gehen | Sport | Ausdauer | weekly:2,4,6 | medium | footprints | Für den Einstieg ins Laufen: kurze Laufstücke, dazwischen gehen.
+- Einlaufen | Zügig gehen. | 300
+- Erstes Laufstück | Langsam genug, dass du noch reden kannst. | 60
+- Gehen | Puls runterkommen lassen. | 120
+- Zweites Laufstück | Gleiches Tempo. | 60
+- Gehen | Weiteratmen. | 120
+- Drittes Laufstück | Noch einmal. | 60
+- Gehen | Schultern locker. | 120
+- Viertes Laufstück | Das letzte. | 60
+- Auslaufen | Ruhig nach Hause gehen. | 300
 
 P fit-im-alltag | Fit im Alltag | Sport | Bewegung | - | - | dumbbell | Bewegung ohne Fitnessstudio-Pflicht: Schritte jeden Tag, Training dreimal pro Woche.
 - 8.000 Schritte | medium | daily |
@@ -85,6 +150,16 @@ P team-saison | Team-Saison | Sport | Gemeinsam | - | - | trophy | Für Vereine 
 - Getränke und Bälle mitbringen | easy | weekly | 6
 - Trainingszeiten im Gruppenchat bestätigen | easy | weekly | 1
 
+P fuenf-km | Von null auf 5 Kilometer | Sport | Ausdauer | - | - | footprints | In acht Etappen vom Spaziergang zum ersten 5-km-Lauf. Du bestimmst, wie lange eine Etappe dauert.
+- Laufschuhe raussuchen und Strecke festlegen | easy | none |
+- Dreimal: 1 Minute laufen, 2 Minuten gehen, 6 Runden | medium | none |
+- Dreimal: 2 Minuten laufen, 2 Minuten gehen, 6 Runden | medium | none |
+- Dreimal: 4 Minuten laufen, 2 Minuten gehen, 5 Runden | medium | none |
+- Dreimal: 8 Minuten laufen, 2 Minuten gehen, 3 Runden | hard | none |
+- Zweimal: 15 Minuten am Stück laufen | hard | none |
+- Zweimal: 25 Minuten am Stück laufen | hard | none |
+- 5 Kilometer laufen | hard | none |
+
 ## Arbeit
 R deep-work | Deep-Work-Block | Arbeit | Fokus | weekly:1,2,3,4,5 | hard | target | 25 Minuten echte Konzentration auf eine Sache. Danach fühlt sich der Tag anders an.
 - Ziel in einem Satz | Schreib auf, was nach diesem Block fertig sein soll. | 0
@@ -94,51 +169,107 @@ R deep-work | Deep-Work-Block | Arbeit | Fokus | weekly:1,2,3,4,5 | hard | targe
 - Pause | Aufstehen, Wasser holen, aus dem Fenster schauen. | 300
 - Stand festhalten | Notier in einem Satz, wo du stehst und was als Nächstes kommt. | 0
 
-R tagesstart-job | Tagesstart im Job | Arbeit | Klarer Kopf | weekly:1,2,3,4,5 | easy | sunrise | Zehn Minuten Planung, die dir den restlichen Tag Hektik sparen.
-- Kalender ansehen | Welche Termine stehen an, wo ist freie Zeit? | 0
-- Top 3 festlegen | Drei Dinge, die heute zählen. Nicht mehr. | 0
+R tagesstart-job | Tagesstart im Job | Arbeit | Klarer Kopf | weekly:1,2,3,4,5 | easy | sunrise | Eine gute Viertelstunde, die dir den restlichen Tag Hektik sparen.
+- Kalender ansehen | Welche Termine stehen an, wo ist freie Zeit? | ~60
+- Top 3 festlegen | Drei Dinge, die heute zählen. Nicht mehr. | ~120
 - Postfach in Ruhe | Nur sichten und sortieren, nicht alles beantworten. | 600
 - Mit Nummer 1 anfangen | Starte die wichtigste Aufgabe, bevor der Tag dich übernimmt. | 0
 
 R feierabend | Feierabend-Ritual | Arbeit | Abschalten | weekly:1,2,3,4,5 | easy | log-out | Ein sauberer Schnitt zwischen Arbeit und Freizeit.
-- Offene Punkte notieren | Alles, was noch im Kopf hängt, kommt auf eine Liste. | 0
-- Morgen vorbereiten | Leg die erste Aufgabe für morgen fest. | 0
+- Offene Punkte notieren | Alles, was noch im Kopf hängt, kommt auf eine Liste. | ~120
+- Morgen vorbereiten | Leg die erste Aufgabe für morgen fest. | ~120
 - Platz aufräumen | Schreibtisch frei, Tassen weg. | 120
 - Laut abschließen | Laptop zu und einmal „Feierabend“ sagen. Ernsthaft, es hilft. | 0
 
 R wochenplanung | Wochenplanung | Arbeit | Überblick | weekly:5 | medium | calendar | Freitags die Woche abschließen, montags entspannt starten.
-- Erfolge der Woche | Schreib drei Dinge auf, die geklappt haben. | 0
-- Offenes einsammeln | Was ist liegen geblieben? Alles auf eine Liste. | 0
-- Nächste Woche ansehen | Termine prüfen, Engpässe erkennen. | 0
-- Drei Wochenziele | Was soll nächsten Freitag erledigt sein? | 0
-- Zeit blocken | Trag dir Zeitfenster für die Wochenziele in den Kalender. | 0
+- Erfolge der Woche | Schreib drei Dinge auf, die geklappt haben. | ~180
+- Offenes einsammeln | Was ist liegen geblieben? Alles auf eine Liste. | ~420
+- Nächste Woche ansehen | Termine prüfen, Engpässe erkennen. | ~300
+- Drei Wochenziele | Was soll nächsten Freitag erledigt sein? | ~300
+- Zeit blocken | Trag dir Zeitfenster für die Wochenziele in den Kalender. | ~300
 
 R postfach-reset | Postfach-Reset | Arbeit | Ordnung | weekly:3 | medium | inbox | Einmal pro Woche das Postfach entrümpeln, statt jeden Tag darin zu ertrinken.
-- Newsletter abbestellen | Drei Newsletter, die du nie liest, abbestellen. | 0
+- Newsletter abbestellen | Drei Newsletter, die du nie liest, abbestellen. | ~180
 - Schnell-Antworten | Alles, was unter zwei Minuten dauert, sofort erledigen. | 600
-- Rest einplanen | Größere Mails als Aufgabe eintragen und archivieren. | 0
+- Rest einplanen | Größere Mails als Aufgabe eintragen und archivieren. | ~420
 - Postfach leer | Genieß den Anblick. | 0
+
+R lernblock | Lernblock | Arbeit | Weiterkommen | weekly:2,4 | medium | graduation-cap | Vierzig Minuten für eine Fähigkeit, die dich weiterbringt.
+- Frage aufschreiben | Was willst du nach diesem Block können oder verstehen? | ~60
+- Ablenkung weg | Handy außer Reichweite. | 0
+- Lernen | Lesen, schauen oder üben. Nur ein Thema. | 1500
+- Ohne Vorlage erklären | Schreib in eigenen Worten auf, was hängen geblieben ist. | ~420
+- Lücke notieren | Was ist noch unklar? Damit startest du beim nächsten Mal. | ~120
+
+R gespraech-vorbereiten | Wichtiges Gespräch vorbereiten | Arbeit | Weiterkommen | none | medium | message-square | Für Gehalt, Feedback oder Konflikt: mit einem klaren Kopf hineingehen.
+- Ziel in einem Satz | Was soll nach dem Gespräch anders sein? | ~120
+- Drei Belege | Konkrete Beispiele, Zahlen oder Situationen. | ~480
+- Andere Seite | Was ist der anderen Person wichtig? | ~240
+- Ersten Satz üben | Laut, zwei- oder dreimal. | ~180
+- Plan B | Was wäre ein gutes Zwischenergebnis? | ~120
+
+R erfolge-sammeln | Erfolge sammeln | Arbeit | Weiterkommen | weekly:5 | easy | trophy | Fünf Minuten, für die du dir beim nächsten Jahresgespräch danken wirst.
+- Woche durchgehen | Kalender und Mails kurz überfliegen. | ~120
+- Drei Ergebnisse | Was ist durch dich besser geworden? | ~120
+- Lob festhalten | Gab es ein gutes Feedback? Wörtlich notieren. | ~60
+
+P jobwechsel | Neuer Job | Arbeit | Weiterkommen | - | - | briefcase | Vom ersten Gedanken bis zur Zusage, ohne alles auf einmal zu machen.
+- Aufschreiben, was der neue Job haben muss und was nicht | medium | none |
+- Lebenslauf auf den neuesten Stand bringen | hard | none |
+- Online-Profil aktualisieren | medium | none |
+- Fünf spannende Stellen oder Firmen sammeln | medium | none |
+- Mit zwei Menschen aus der Branche sprechen | medium | none |
+- Erste Bewerbung abschicken | hard | none |
+- Vorstellungsgespräch üben | medium | none |
+
+P pruefung | Prüfung bestehen | Arbeit | Lernen | - | - | graduation-cap | Großer Stoff, kleine Portionen.
+- Termin und Themenliste besorgen | easy | none |
+- Themen auf die Wochen bis zur Prüfung verteilen | medium | none |
+- Erste Hälfte durcharbeiten | hard | none |
+- Zweite Hälfte durcharbeiten | hard | none |
+- Eine alte Prüfung unter echten Bedingungen lösen | hard | none |
+- Lücken gezielt wiederholen | medium | none |
+- Tasche packen und früh schlafen | easy | none |
 
 ## Finanzen
 R geld-im-griff | Wochen-Geldcheck | Finanzen | Überblick | weekly:7 | medium | wallet | Ein kurzer Blick pro Woche statt Schuhkarton-Panik am Jahresende.
-- Kontostand ansehen | Einmal ehrlich hinschauen. Das ist schon die halbe Miete. | 0
-- Ausgaben durchgehen | Scroll durch die Buchungen der Woche. | 0
-- Eine Ausgabe hinterfragen | Gibt es etwas, das du nächste Woche lassen würdest? | 0
-- Sparbetrag zur Seite legen | Auch 10 Euro zählen. | 0
+- Kontostand ansehen | Einmal ehrlich hinschauen. Das ist schon die halbe Miete. | ~60
+- Ausgaben durchgehen | Scroll durch die Buchungen der Woche. | ~300
+- Eine Ausgabe hinterfragen | Gibt es etwas, das du nächste Woche lassen würdest? | ~120
+- Sparbetrag zur Seite legen | Auch 10 Euro zählen. | ~120
 - Kurz notieren | Wie fühlt sich dein Geld gerade an? Ein Wort reicht. | 0
 
 R abo-detox | Abo-Detox | Finanzen | Geld sparen | none | medium | scissors | Einmal alle Abos durchgehen und behalten, was dir wirklich etwas bringt.
-- Auszüge durchsuchen | Die letzten drei Monate nach wiederkehrenden Abbuchungen durchsuchen. | 0
-- Liste machen | Alle Abos mit Preis pro Monat aufschreiben. | 0
-- Jedes bewerten | Hast du es im letzten Monat genutzt? Ja oder nein. | 0
-- Kündigen | Was du nicht nutzt, jetzt kündigen. | 0
-- Gesparte Summe | Rechne aus, was du pro Jahr sparst. Feier das. | 0
+- Auszüge durchsuchen | Die letzten drei Monate nach wiederkehrenden Abbuchungen durchsuchen. | ~900
+- Liste machen | Alle Abos mit Preis pro Monat aufschreiben. | ~600
+- Jedes bewerten | Hast du es im letzten Monat genutzt? Ja oder nein. | ~300
+- Kündigen | Was du nicht nutzt, jetzt kündigen. | ~900
+- Gesparte Summe | Rechne aus, was du pro Jahr sparst. Feier das. | ~120
 
 R einkauf-mit-plan | Einkauf mit Plan | Finanzen | Geld sparen | weekly:5 | easy | shopping-cart | Weniger Spontankäufe, weniger Weggeworfenes.
-- Vorräte checken | Kühlschrank und Schränke kurz durchsehen. | 0
-- Drei Gerichte planen | Was kochst du diese Woche? | 0
-- Liste schreiben | Nur was auf der Liste steht, kommt in den Wagen. | 0
-- Budget festlegen | Ein Betrag für diesen Einkauf. | 0
+- Vorräte checken | Kühlschrank und Schränke kurz durchsehen. | ~180
+- Drei Gerichte planen | Was kochst du diese Woche? | ~300
+- Liste schreiben | Nur was auf der Liste steht, kommt in den Wagen. | ~240
+- Budget festlegen | Ein Betrag für diesen Einkauf. | ~30
+
+R zahltag | Zahltag-Routine | Finanzen | Geld sparen | none | easy | piggy-bank | Am Tag, an dem Geld kommt: erst sortieren, dann ausgeben.
+- Eingang prüfen | Stimmt der Betrag? | ~60
+- Zuerst zur Seite legen | Der Betrag, den du dir vorgenommen hast. | ~120
+- Fixkosten abziehen | Was bleibt nach Miete, Strom und Verträgen? | ~180
+- Wochenbudget | Den Rest durch die Wochen des Monats teilen. | ~120
+
+R vertrags-check | Vertrags-Check | Finanzen | Geld sparen | none | medium | file-text | Einen Vertrag vornehmen statt alle auf einmal.
+- Einen auswählen | Strom, Internet, Handy oder Versicherung. | ~60
+- Preis und Laufzeit | Was zahlst du, und bis wann läuft er? | ~300
+- Vergleichen | Zwei, drei aktuelle Angebote ansehen. | ~900
+- Handeln oder wechseln | Beim Anbieter nachfragen oder kündigen. | ~600
+- Frist eintragen | Nächsten Kündigungstermin in den Kalender. | ~60
+
+R wunschliste | Wunschliste statt Warenkorb | Finanzen | Bewusst ausgeben | weekly:6 | easy | list-checks | Was du nach einer Woche noch willst, willst du wirklich.
+- Wünsche aufschreiben | Alles, was du diese Woche fast gekauft hättest. | ~120
+- Alte Wünsche ansehen | Was reizt dich immer noch? | ~60
+- Streichen | Den Rest durchstreichen. | ~30
+- Einen Wunsch behalten | Rechne aus, wann er drin ist. | ~90
 
 P notgroschen | Notgroschen aufbauen | Finanzen | Sicherheit | - | - | piggy-bank | Ein Polster für Unvorhergesehenes, Schritt für Schritt.
 - Zielbetrag festlegen (z. B. drei Monatsausgaben) | medium | none |
@@ -156,30 +287,43 @@ P steuer-unterlagen | Steuer ohne Drama | Finanzen | Ordnung | - | - | file-text
 ## Partner
 R wochen-checkin | Wochen-Check-in zu zweit | Partner | Näher sein | weekly:7 | medium | heart | Zwanzig Minuten, in denen ihr euch wirklich zuhört.
 - Handys weg | Beide Handys in einen anderen Raum. | 0
-- Was lief gut | Jede*r erzählt eine Sache, die diese Woche schön war. | 0
-- Was war schwer | Zuhören, nicht lösen. Einfach da sein. | 0
-- Was brauchst du | Was würde dir nächste Woche helfen? | 0
-- Termine abgleichen | Wer hat wann was vor? | 0
-- Etwas Schönes planen | Eine gemeinsame Sache für die nächste Woche festlegen. | 0
+- Was lief gut | Jede*r erzählt eine Sache, die diese Woche schön war. | ~300
+- Was war schwer | Zuhören, nicht lösen. Einfach da sein. | ~420
+- Was brauchst du | Was würde dir nächste Woche helfen? | ~240
+- Termine abgleichen | Wer hat wann was vor? | ~180
+- Etwas Schönes planen | Eine gemeinsame Sache für die nächste Woche festlegen. | ~180
 
 R kleine-gesten | Kleine Gesten | Partner | Näher sein | daily | easy | sparkles | Drei winzige Dinge, die eine Beziehung jeden Tag ein bisschen wärmer machen.
 - Wertschätzung schicken | Schreib eine Sache, die du heute an deinem Menschen schätzt. | 0
 - Lange Umarmung | Mindestens sechs Sekunden. Länger ist erlaubt. | 6
-- Eine echte Frage | Frag nach dem Tag und hör bis zum Ende zu. | 0
+- Eine echte Frage | Frag nach dem Tag und hör bis zum Ende zu. | ~300
 
 R date-abend | Date-Abend | Partner | Zeit zu zweit | weekly:6 | medium | wine | Einmal pro Woche bewusst Zeit nur zu zweit, auch zu Hause.
-- Idee aussuchen | Kochen, Spaziergang, Kino oder etwas Neues. | 0
-- Planen | Reservieren, einkaufen oder Route raussuchen. | 0
-- Schön machen | Umziehen, Kerze an, Musik. | 0
-- Handys lautlos | Ab jetzt nur ihr zwei. | 0
+- Idee aussuchen | Kochen, Spaziergang, Kino oder etwas Neues. | ~300
+- Planen | Reservieren, einkaufen oder Route raussuchen. | ~900
+- Schön machen | Umziehen, Kerze an, Musik. | ~900
+- Handys lautlos | Ab jetzt nur ihr zwei. | ~7200
 - Danke sagen | Am Ende sagen, was dir heute gefallen hat. | 0
 
 R fair-streiten | Fair klären | Partner | Gut streiten | none | hard | handshake | Wenn es gekracht hat: ein Weg zurück zueinander.
 - Pause machen | Erst runterkommen. Vereinbart, wann ihr weiterredet. | 600
-- Ich-Botschaft | „Ich habe mich … gefühlt, weil …“ statt Vorwürfen. | 0
-- Zuhören | Fass zusammen, was du gehört hast, bevor du antwortest. | 0
-- Gemeinsame Lösung | Was macht jede*r beim nächsten Mal anders? | 0
-- Versöhnen | Eine Umarmung, ein Danke, ein Lachen. | 0
+- Ich-Botschaft | „Ich habe mich … gefühlt, weil …“ statt Vorwürfen. | ~300
+- Zuhören | Fass zusammen, was du gehört hast, bevor du antwortest. | ~600
+- Gemeinsame Lösung | Was macht jede*r beim nächsten Mal anders? | ~600
+- Versöhnen | Eine Umarmung, ein Danke, ein Lachen. | ~60
+
+R abend-zu-zweit | Zehn Minuten nur wir | Partner | Näher sein | daily | easy | heart | Ein kleiner Moment am Abend, bevor der Fernseher gewinnt.
+- Hinsetzen | Nebeneinander, Handys außer Sicht. | 0
+- Dein Tag | Eine*r erzählt, eine*r hört zu. | 240
+- Tauschen | Jetzt andersherum. | 240
+- Eine Sache für morgen | Womit könnt ihr euch den Tag leichter machen? | ~60
+
+R zukunft-zu-zweit | Wohin wollen wir? | Partner | Gemeinsam planen | none | medium | map | Ein Gespräch über das, was ihr zusammen erreichen möchtet.
+- Jede*r für sich | Drei Wünsche für das nächste Jahr aufschreiben. | 300
+- Vorlesen | Erst alles hören, dann reden. | ~300
+- Gemeinsames finden | Wo überschneidet es sich? | ~600
+- Eine Sache wählen | Ein gemeinsames Ziel reicht. | ~300
+- Erster Schritt | Was passiert schon diese Woche? | ~180
 
 P fairer-haushalt | Fairer Haushalt zu zweit | Partner | Gemeinsam | - | - | scale | Auch die unsichtbare Arbeit sichtbar machen: Planen zählt genauso wie Putzen.
 - Wocheneinkauf planen | medium | weekly | 5
@@ -188,29 +332,55 @@ P fairer-haushalt | Fairer Haushalt zu zweit | Partner | Gemeinsam | - | - | sca
 - Termine und Geschenke im Blick behalten | medium | weekly | 1
 - Bad putzen | medium | weekly | 6
 
+P zusammenziehen | Zusammenziehen | Partner | Neuer Abschnitt | - | - | key | Die Gespräche und Handgriffe, bevor aus zwei Wohnungen eine wird.
+- Über Erwartungen, Ordnung und Rückzug sprechen | medium | none |
+- Gemeinsames Budget festlegen | medium | none |
+- Entscheiden, welche Möbel mitkommen | medium | none |
+- Haushaltsaufgaben aufteilen | medium | none |
+- Mietvertrag und Versicherungen klären | hard | none |
+- Ersten Abend in der gemeinsamen Wohnung feiern | easy | none |
+
 ## Freunde & Familie
 R sonntags-anruf | Sonntags-Anruf | Freunde & Familie | In Kontakt bleiben | weekly:7 | easy | phone | Ein Anruf pro Woche bei jemandem, der dir wichtig ist.
 - Wen anrufen | Wähl eine Person, von der du länger nichts gehört hast. | 0
 - Eine Frage überlegen | Was möchtest du wirklich wissen? | 0
-- Anrufen | Einfach durchklingeln, ohne Vorwarnung ist es oft am schönsten. | 0
-- Nächstes Treffen | Halte fest, wann ihr euch seht oder wieder sprecht. | 0
+- Anrufen | Einfach durchklingeln, ohne Vorwarnung ist es oft am schönsten. | ~1200
+- Nächstes Treffen | Halte fest, wann ihr euch seht oder wieder sprecht. | ~60
 
 R freundes-check | Freund*innen-Check | Freunde & Familie | In Kontakt bleiben | weekly:3 | easy | users | Fünf Minuten, damit Freundschaften nicht einschlafen.
 - Chats durchscrollen | Wer ist lange nach unten gerutscht? | 0
-- Drei Menschen schreiben | Eine kurze Nachricht, ein Foto, ein Insider. | 0
-- Treffen vorschlagen | Mach einen konkreten Vorschlag mit Tag und Ort. | 0
+- Drei Menschen schreiben | Eine kurze Nachricht, ein Foto, ein Insider. | ~240
+- Treffen vorschlagen | Mach einen konkreten Vorschlag mit Tag und Ort. | ~120
 - Geburtstage checken | Wer hat in den nächsten zwei Wochen Geburtstag? | 0
 
 R familienabend | Familienabend | Freunde & Familie | Zeit zusammen | weekly:6 | medium | home | Ein Abend in der Woche, an dem alle wirklich da sind.
 - Handys in den Korb | Alle, auch die Großen. | 0
-- Aktivität wählen | Spiel, Film, Kochen oder Puzzle. Reihum darf jemand anders wählen. | 0
-- Snacks | Etwas Leckeres auf den Tisch. | 0
-- Highlight der Woche | Jede*r erzählt, was diese Woche am schönsten war. | 0
+- Aktivität wählen | Spiel, Film, Kochen oder Puzzle. Reihum darf jemand anders wählen. | ~5400
+- Snacks | Etwas Leckeres auf den Tisch. | ~600
+- Highlight der Woche | Jede*r erzählt, was diese Woche am schönsten war. | ~600
 
 R danke-nachricht | Danke-Nachricht | Freunde & Familie | Wertschätzung | weekly:4 | easy | message-circle-heart | Einmal pro Woche jemandem sagen, wofür du dankbar bist.
 - Person wählen | Wer hat dir in letzter Zeit gutgetan? | 0
 - Moment erinnern | An welchen konkreten Moment denkst du? | 0
-- Schicken | Als Text oder Sprachnachricht. Kurz und ehrlich. | 0
+- Schicken | Als Text oder Sprachnachricht. Kurz und ehrlich. | ~180
+
+R kind-zeit | Zeit nur mit dir | Freunde & Familie | Zeit zusammen | weekly:3,6 | easy | baby | Zwanzig Minuten, in denen ein Kind bestimmt, was gespielt wird.
+- Handy weg | In einen anderen Raum. | 0
+- Kind wählt | Spiel, Buch oder Quatsch. Du machst mit. | 1200
+- Lieblingsmoment | Erzählt euch, was am schönsten war. | ~60
+
+R freunde-einladen | Freund*innen einladen | Freunde & Familie | Zeit zusammen | none | medium | utensils | Ein Abend mit Menschen, die du magst. Perfekt muss er nicht sein.
+- Termin vorschlagen | Zwei Tage zur Auswahl, dann festlegen. | ~180
+- Einfaches Essen | Ein Gericht, das du sicher kannst. | ~300
+- Einkaufen | Liste, Getränke, etwas zum Knabbern. | ~2400
+- Kurz aufräumen | Bad und Tisch reichen. | ~900
+- Musik an | Und dann bist du auch Gast. | 0
+
+R neue-leute | Neue Leute kennenlernen | Freunde & Familie | Kontakte knüpfen | weekly:1 | medium | users | Ein kleiner Schritt pro Woche aus dem gewohnten Kreis.
+- Ort suchen | Kurs, Verein, Lauftreff oder Spieleabend in deiner Nähe. | ~420
+- Anmelden | Zusagen, bevor du es zerdenkst. | ~120
+- Eine offene Frage | Überleg dir etwas, das du wirklich wissen willst. | ~60
+- Dranbleiben | Schreib jemandem, den du zuletzt nett fandest. | ~120
 
 P geburtstag | Geburtstag vorbereiten | Freunde & Familie | Freude machen | - | - | gift | Nie wieder Last-Minute-Geschenke an der Tankstelle.
 - Geschenkidee notieren | easy | none |
@@ -218,14 +388,23 @@ P geburtstag | Geburtstag vorbereiten | Freunde & Familie | Freude machen | - | 
 - Karte schreiben | easy | none |
 - Am Tag anrufen oder vorbeigehen | easy | none |
 
+P fest-feiern | Ein Fest feiern | Freunde & Familie | Freude machen | - | - | party-popper | Geburtstag, Einweihung oder einfach so.
+- Datum, Ort und Gästezahl festlegen | easy | none |
+- Einladungen verschicken | easy | none |
+- Budget und Essen planen | medium | none |
+- Aufgaben an Helfende verteilen | easy | none |
+- Einkaufen und Getränke besorgen | medium | none |
+- Playlist machen und aufbauen | medium | none |
+- Danke sagen und Fotos teilen | easy | none |
+
 ## Hobbys
 R kreativ-session | Kreativ-Session | Hobbys | Kreativ sein | weekly:2,4 | medium | palette | Zeichnen, Schreiben, Basteln: eine feste Zeit nur für deine Ideen.
-- Platz vorbereiten | Material raus, Tisch frei. | 0
+- Platz vorbereiten | Material raus, Tisch frei. | ~180
 - Musik an | Etwas, das dich in Stimmung bringt. | 0
 - Aufwärmen | Fünf Minuten ohne Ziel kritzeln oder schreiben. | 300
 - Hauptsession | Jetzt an deinem Projekt. Fertig muss es nicht werden. | 1500
 - Foto vom Ergebnis | Halte fest, was entstanden ist. | 0
-- Aufräumen | Damit es beim nächsten Mal sofort losgehen kann. | 0
+- Aufräumen | Damit es beim nächsten Mal sofort losgehen kann. | ~180
 
 R lesestunde | Lesestunde | Hobbys | Mehr lesen | daily | easy | book-open | Zwanzig Minuten mit einem Buch statt mit dem Feed.
 - Handy weglegen | Am besten in einen anderen Raum. | 0
@@ -234,7 +413,7 @@ R lesestunde | Lesestunde | Hobbys | Mehr lesen | daily | easy | book-open | Zwa
 - Ein Satz | Merk dir einen Satz, der hängen geblieben ist. | 0
 
 R instrument-ueben | Instrument üben | Hobbys | Dranbleiben | weekly:1,3,5 | medium | music | Kurz und regelmäßig schlägt lang und selten.
-- Stimmen | Instrument stimmen, Noten bereitlegen. | 0
+- Stimmen | Instrument stimmen, Noten bereitlegen. | ~120
 - Aufwärmen | Tonleitern oder einfache Übungen. | 300
 - Schwierige Stelle | Die eine Stelle, die noch hakt. Langsam. | 900
 - Lieblingsstück | Zum Schluss etwas, das einfach Spaß macht. | 300
@@ -242,13 +421,47 @@ R instrument-ueben | Instrument üben | Hobbys | Dranbleiben | weekly:1,3,5 | me
 R sprache-lernen | Sprache lernen | Hobbys | Neues lernen | daily | easy | languages | Jeden Tag ein kleines Stück, damit es hängen bleibt.
 - Vokabeln | Wiederholen, was fällig ist. | 300
 - Hören | Ein Podcast, ein Lied oder ein kurzes Video in der Sprache. | 300
-- Laut sprechen | Sag drei Sätze über deinen Tag. Laut. | 0
+- Laut sprechen | Sag drei Sätze über deinen Tag. Laut. | ~90
 
 R ausflug-planen | Ausflug planen | Hobbys | Rauskommen | weekly:4 | easy | map | Damit das Wochenende nicht einfach so verschwindet.
-- Idee aussuchen | Wandern, Museum, See, Stadt. Irgendwo, wo du noch nicht warst. | 0
+- Idee aussuchen | Wandern, Museum, See, Stadt. Irgendwo, wo du noch nicht warst. | ~600
 - Wetter checken | Plan B für Regen überlegen. | 0
-- Leute fragen | Wer kommt mit? | 0
-- Vorbereiten | Tickets, Proviant, Abfahrtszeit. | 0
+- Leute fragen | Wer kommt mit? | ~180
+- Vorbereiten | Tickets, Proviant, Abfahrtszeit. | ~600
+
+R foto-runde | Foto-Runde | Hobbys | Kreativ sein | weekly:7 | easy | camera | Mit offenen Augen durch die eigene Gegend.
+- Thema wählen | Eine Farbe, Schatten, Türen oder Menschen von hinten. | ~30
+- Losgehen | Zehn Bilder, mehr nicht. | 1500
+- Aussuchen | Such das eine Bild, das bleiben darf. | ~240
+- Teilen | Schick es jemandem, dem es gefallen könnte. | ~60
+
+R schreibzeit | Schreibzeit | Hobbys | Kreativ sein | weekly:2,6 | medium | pen-line | Zwanzig Minuten schreiben, ohne zu löschen.
+- Letzten Satz lesen | Steig dort ein, wo du aufgehört hast. | ~60
+- Schreiben | Nicht korrigieren, nur weiter. | 1200
+- Nächsten Einstieg notieren | Ein Stichwort, damit es leicht weitergeht. | ~60
+
+R etwas-neues | Etwas zum ersten Mal | Hobbys | Neues lernen | weekly:6 | easy | compass | Jede Woche eine Kleinigkeit, die du noch nie gemacht hast.
+- Idee ziehen | Ein Gericht, ein Weg, ein Sport, ein Museum. | ~120
+- Machen | Neugier reicht, Können ist nicht nötig. | ~2700
+- Behalten? | Einmal reicht, oder willst du mehr davon? | ~30
+
+P reise-planen | Die nächste Reise | Hobbys | Rauskommen | - | - | plane | Von „man müsste mal“ zum gepackten Koffer.
+- Ziel und Zeitraum festlegen | medium | none |
+- Budget festlegen | easy | none |
+- Urlaub eintragen lassen | easy | none |
+- Anreise buchen | medium | none |
+- Unterkunft buchen | medium | none |
+- Ausweis, Versicherung und Impfungen prüfen | medium | none |
+- Drei Dinge aussuchen, auf die du dich freust | easy | none |
+- Packen | medium | none |
+
+P hobby-starten | Neues Hobby starten | Hobbys | Neues lernen | - | - | compass | Ausprobieren, bevor du die Profi-Ausrüstung kaufst.
+- Drei Ideen aufschreiben und eine wählen | easy | none |
+- Schnupperstunde oder Anleitung suchen | easy | none |
+- Ausrüstung leihen statt kaufen | medium | none |
+- Das erste Mal machen | medium | none |
+- Viermal dranbleiben | hard | none |
+- Entscheiden, ob es bleibt | easy | none |
 
 ## Self-Care
 R morgen-glow | Morgen-Glow | Self-Care | Glow-Haut | daily | medium | sparkle | Koreanisch inspirierte Pflege in sieben Schritten. Ruhig, gründlich, wach.
@@ -271,29 +484,49 @@ R abend-glow | Abend-Glow | Self-Care | Glow-Haut | daily | medium | moon-star |
 R morgen-starter | Morgen-Starter | Self-Care | Guter Start | daily | easy | sunrise | Fünf kleine Dinge, die den Tag in die richtige Richtung schubsen.
 - Ein großes Glas Wasser | Noch vor dem Kaffee. | 0
 - Tageslicht | Fenster auf oder kurz raus. Licht macht wach. | 300
-- Bett machen | Die erste erledigte Sache des Tages. | 0
+- Bett machen | Die erste erledigte Sache des Tages. | ~90
 - Die eine wichtige Sache | Was soll heute auf jeden Fall passieren? | 0
 - Frühstück ohne Handy | Zehn Minuten nur für dich. | 600
 
-R me-time | Me-Time am Sonntag | Self-Care | Auftanken | weekly:7 | easy | bath | Eine Stunde, die nur dir gehört. Ohne schlechtes Gewissen.
+R me-time | Me-Time am Sonntag | Self-Care | Auftanken | weekly:7 | easy | bath | Eine gute Stunde, die nur dir gehört. Ohne schlechtes Gewissen.
 - Musik an | Deine Lieblingsplaylist. | 0
-- Warm duschen oder baden | Lass dir Zeit. | 0
+- Warm duschen oder baden | Lass dir Zeit. | ~1200
 - Gesichtsmaske | Hinlegen, Augen zu, einwirken lassen. | 600
 - Journaling | Wie war deine Woche? Was nimmst du mit? | 600
-- Etwas Schönes | Ein Kapitel lesen, eine Folge schauen, ein Tee. Du entscheidest. | 0
+- Etwas Schönes | Ein Kapitel lesen, eine Folge schauen, ein Tee. Du entscheidest. | ~1200
 
 R abend-journal | Abend-Journal | Self-Care | Klarer Kopf | daily | easy | notebook-pen | Fünf Fragen, die den Tag sortieren und den Kopf leiser machen.
-- Drei gute Dinge | Was war heute schön? | 0
-- Was hat gestresst | Schreib es auf, dann darf es da liegen bleiben. | 0
-- Worauf bist du stolz | Auch Kleinigkeiten zählen. | 0
-- Was lässt du los | Was nimmst du nicht mit in den nächsten Tag? | 0
+- Drei gute Dinge | Was war heute schön? | ~120
+- Was hat gestresst | Schreib es auf, dann darf es da liegen bleiben. | ~120
+- Worauf bist du stolz | Auch Kleinigkeiten zählen. | ~90
+- Was lässt du los | Was nimmst du nicht mit in den nächsten Tag? | ~60
 - Morgen freue ich mich auf | Eine Sache reicht. | 0
 
 R digital-detox | Digitale Stunde Pause | Self-Care | Abschalten | weekly:6 | medium | bell-off | Eine Stunde offline, die sich länger anfühlt als jeder Feed.
 - Ankündigen | Sag Bescheid, dass du eine Stunde offline bist. | 0
 - Handy aus | Wirklich aus, nicht nur lautlos. In eine Schublade. | 0
-- Etwas Analoges | Spazieren, lesen, kochen, Musik hören. | 0
+- Etwas Analoges | Spazieren, lesen, kochen, Musik hören. | ~3600
 - Zurück | Wie fühlt es sich an? Ein Satz ins Journal. | 0
+
+R mini-meditation | Fünf Minuten Stille | Self-Care | Weniger Stress | daily | easy | brain | Meditieren ohne Vorkenntnisse und ohne Räucherstäbchen.
+- Bequem sitzen | Rücken gerade, Hände ablegen. | 0
+- Atem zählen | Bis zehn, dann von vorn. | 120
+- Einfach sitzen | Gedanken kommen. Zurück zum Atem, so oft es nötig ist. | 180
+- Augen auf | Einen Moment warten, bevor du aufstehst. | 0
+
+R sorgen-parken | Sorgen parken | Self-Care | Klarer Kopf | none | easy | notebook-pen | Wenn etwas im Kopf kreist: aufschreiben und bewusst beiseitelegen.
+- Aufschreiben | Was genau beschäftigt dich? | 180
+- Sortieren | Kannst du daran etwas ändern? Ja oder nein. | ~60
+- Bei Ja | Der kleinste nächste Schritt, mit Tag. | ~120
+- Bei Nein | Zettel falten und weglegen. | ~30
+- Etwas mit den Händen | Tee kochen, Blumen gießen, abwaschen. | ~300
+
+P auszeit | Eine echte Auszeit | Self-Care | Auftanken | - | - | leaf | Ein freier Tag oder ein Wochenende, das wirklich dir gehört.
+- Termin im Kalender blocken | easy | none |
+- Vertretung oder Betreuung organisieren | medium | none |
+- Entscheiden, was du nicht tun wirst | easy | none |
+- Eine Sache aussuchen, auf die du dich freust | easy | none |
+- Abwesenheit einrichten und offline gehen | medium | none |
 
 ## Zuhause
 R zehn-minuten-reset | 10-Minuten-Reset | Zuhause | Ordnung | daily | easy | sparkles | Zehn Minuten, und die Wohnung fühlt sich wieder nach dir an.
@@ -305,23 +538,41 @@ R zehn-minuten-reset | 10-Minuten-Reset | Zuhause | Ordnung | daily | easy | spa
 - Genießen | Einmal umschauen. Sieht gut aus. | 0
 
 R waesche-runde | Wäsche-Runde | Zuhause | Ordnung | weekly:3 | medium | shirt | Von Wäscheberg zu Schrank, ohne dass es eine Woche dauert.
-- Sortieren | Hell, dunkel, Handtücher. | 0
+- Sortieren | Hell, dunkel, Handtücher. | ~180
 - Waschen | Maschine starten. | 0
-- Aufhängen | Gleich nach dem Ende, dann knittert nichts. | 0
-- Zusammenlegen | Musik oder Podcast an und los. | 0
-- Wegräumen | Direkt in den Schrank, nicht auf den Stuhl. | 0
+- Aufhängen | Gleich nach dem Ende, dann knittert nichts. | ~600
+- Zusammenlegen | Musik oder Podcast an und los. | ~900
+- Wegräumen | Direkt in den Schrank, nicht auf den Stuhl. | ~300
 
 R sonntags-vorbereitung | Sonntags-Vorbereitung | Zuhause | Entspannte Woche | weekly:7 | medium | calendar-check | Eine halbe Stunde am Sonntag spart dir die Hektik unter der Woche.
-- Essensplan | Was gibt es Montag bis Freitag? | 0
-- Einkaufsliste | Alles, was dafür fehlt. | 0
-- Kleidung | Outfits für die ersten Tage vorbereiten. | 0
-- Kalender | Termine der Woche ansehen und mit den Mitbewohnenden teilen. | 0
+- Essensplan | Was gibt es Montag bis Freitag? | ~600
+- Einkaufsliste | Alles, was dafür fehlt. | ~420
+- Kleidung | Outfits für die ersten Tage vorbereiten. | ~420
+- Kalender | Termine der Woche ansehen und mit den Mitbewohnenden teilen. | ~300
 
-R kueche-nach-dem-kochen | Küche nach dem Kochen | Zuhause | Ordnung | daily | easy | chef-hat | Fünf Minuten direkt nach dem Essen statt einer Stunde am nächsten Tag.
+R kueche-nach-dem-kochen | Küche nach dem Kochen | Zuhause | Ordnung | daily | easy | chef-hat | Ein paar Minuten direkt nach dem Essen statt einer Stunde am nächsten Tag.
 - Herd abwischen | Solange er noch warm ist, geht es am leichtesten. | 0
-- Geschirr | Spülmaschine einräumen oder abwaschen. | 0
-- Arbeitsfläche | Einmal komplett abwischen. | 0
+- Geschirr | Spülmaschine einräumen oder abwaschen. | ~240
+- Arbeitsfläche | Einmal komplett abwischen. | ~90
 - Lappen auswaschen | Und zum Trocknen aufhängen. | 0
+
+R eine-ecke | Eine Ecke pro Woche | Zuhause | Ausmisten | weekly:6 | easy | package | Eine Schublade, ein Regal, ein Fach. Nie die ganze Wohnung.
+- Ecke wählen | Klein genug für eine Viertelstunde. | ~30
+- Alles raus | Wirklich alles. | ~120
+- Drei Stapel | Bleibt, geht weg, gehört woanders hin. | 480
+- Einräumen | Nur, was bleibt. | ~180
+- Weg damit | Tüte direkt an die Tür stellen. | ~60
+
+R papierkram | Papierkram-Viertelstunde | Zuhause | Ordnung | weekly:4 | medium | file-text | Briefe öffnen, bevor sie einen Stapel bilden.
+- Alles öffnen | Umschläge gleich ins Altpapier. | ~120
+- Sofort erledigen | Was unter zwei Minuten dauert. | ~300
+- Fristen eintragen | Rechnungen und Termine in Done oder den Kalender. | ~180
+- Ablegen | Fotografieren oder abheften. | ~240
+
+R pflanzen-runde | Pflanzen-Runde | Zuhause | Schöner wohnen | weekly:3,7 | easy | sprout | Einmal durch die Wohnung zu allem, was grün ist.
+- Finger in die Erde | Trocken? Dann gießen. | ~180
+- Drehen | Eine Vierteldrehung zum Licht. | ~30
+- Trockenes ab | Gelbe Blätter entfernen. | ~90
 
 P wg-wochenplan | WG-Wochenplan | Zuhause | Gemeinsam | - | - | house | Die Klassiker im Haushalt, fair über die Woche verteilt. Ideal für WG oder Familie.
 - Bad putzen | medium | weekly | 6
@@ -343,3 +594,12 @@ P umzug | Umzug ohne Chaos | Zuhause | Neuer Abschnitt | - | - | package | Die w
 - Nachsendeauftrag einrichten | easy | none |
 - Strom, Internet und Versicherungen ummelden | medium | none |
 - Wohnsitz beim Bürgeramt ummelden | medium | none |
+
+P wohnung-finden | Wohnung finden | Zuhause | Neuer Abschnitt | - | - | key | Vorbereitet sein, wenn die richtige Anzeige kommt.
+- Muss, Kann und Höchstmiete festlegen | medium | none |
+- Unterlagen zusammenstellen (Gehalt, Schufa, Ausweis) | hard | none |
+- Kurzen Vorstellungstext schreiben | medium | none |
+- Suchaufträge auf den Portalen einrichten | easy | none |
+- Freund*innen und Kolleg*innen Bescheid geben | easy | none |
+- Fünf Besichtigungen machen | hard | none |
+- Mietvertrag in Ruhe prüfen | medium | none |

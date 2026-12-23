@@ -54,7 +54,7 @@ export function StreakCard({ progress }: { progress: Progress | undefined }) {
   )
 }
 
-/** Das nächste Etappenziel als ruhiger Fortschrittsbalken */
+/** Der nächste Meilenstein als ruhiger Fortschrittsbalken */
 export function NextMilestoneCard({ progress }: { progress: Progress | undefined }) {
   const next = closestNext(progress?.next)
   if (!next) return null
@@ -64,12 +64,12 @@ export function NextMilestoneCard({ progress }: { progress: Progress | undefined
   const left = next.threshold - next.current
   const unit = next.kind === 'tasks' ? (left === 1 ? 'Aufgabe' : 'Aufgaben') : next.kind === 'level' ? 'Level' : left === 1 ? 'Tag' : 'Tage'
   return (
-    <Link to="/fortschritt#etappenziele" className="card flex items-center gap-3 transition active:scale-[0.99]">
+    <Link to="/fortschritt#meilensteine" className="card flex items-center gap-3 transition active:scale-[0.99]">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white" style={{ background: style.color }}>
         <Icon size={22} strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-muted">Nächstes Etappenziel</p>
+        <p className="text-[13px] font-medium text-muted">Nächster Meilenstein</p>
         <p className="truncate text-[15px] font-semibold">{nextLabel(next)}</p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fill">
           <div className="animate-grow-x h-full rounded-full" style={{ width: `${Math.max(4, ratio * 100)}%`, background: style.color }} />

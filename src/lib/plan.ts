@@ -14,6 +14,13 @@ export interface DayItem {
   missed: string | null
 }
 
+/** Schritte eines Ziels, die noch auf einen früheren Schritt warten. Ein eigenes Datum geht vor. */
+export function waitingSteps(tasks: Task[], cleared: (taskId: string) => boolean): Set<string> {
+  const first = new Map<string, number>()
+  for (const t of tasks) if (t.goal_id && t.step_order != null && !cleared(t.id)) first.set(t.goal_id, Math.min(first.get(t.goal_id) ?? Infinity, t.step_order))
+  return new Set(tasks.filter((t) => t.goal_id && t.step_order != null && !t.due_date && t.step_order > (first.get(t.goal_id) ?? Infinity)).map((t) => t.id))
+}
+
 /** Alles, was an einem Tag auf die Liste gehört: fällig, liegen geblieben oder an dem Tag erledigt */
 export function dayItems(tasks: Task[], completions: Completion[], doneOneOff: Set<string>, day: Date): DayItem[] {
   const key = toDateKey(day)
@@ -23,11 +30,13 @@ export function dayItems(tasks: Task[], completions: Completion[], doneOneOff: S
     if (c.completed_on === key) doneToday.set(c.task_id, c)
     if (c.completed_on <= key && c.completed_on > (lastDone.get(c.task_id) ?? '')) lastDone.set(c.task_id, c.completed_on)
   }
+  // Der nächste Schritt kommt erst am Tag nach dem letzten: Heute soll fertig werden können
+  const waiting = waitingSteps(tasks, (id) => doneOneOff.has(id) && !doneToday.has(id))
   const out: DayItem[] = []
   for (const task of tasks) {
     const done = doneToday.get(task.id)
     if (done) { out.push({ task, doneToday: done, missed: null }); continue }
-    if (task.recurrence === 'none' && doneOneOff.has(task.id)) continue
+    if ((task.recurrence === 'none' && doneOneOff.has(task.id)) || waiting.has(task.id)) continue
     const missed = missedFrom(task, day, lastDone.get(task.id))
     if (missed || isDueOn(task, day)) out.push({ task, doneToday: undefined, missed })
   }
@@ -61,8 +70,9 @@ export function upcoming(tasks: Task[], uid: string, doneOneOff: Set<string>, no
   const tomorrow = toDateKey(tomorrowDate)
   const weekEnd = toDateKey(addDays(now, 7))
   const out: Upcoming = { tomorrow: [], week: [], later: [], undated: [] }
+  const waiting = waitingSteps(tasks, (id) => doneOneOff.has(id))
   for (const t of tasks) {
-    if (!isMine(t, uid)) continue
+    if (!isMine(t, uid) || waiting.has(t.id)) continue
     if (t.recurrence === 'none' && doneOneOff.has(t.id)) continue
     if (t.recurrence === 'none' && !t.due_date) { out.undated.push(t); continue }
     const date = plannedDate(t, today)

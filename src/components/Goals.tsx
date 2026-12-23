@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Check, Plus, Target } from 'lucide-react'
+import { ChevronRight, Check, Plus, Target, X } from 'lucide-react'
 import { formatAmount, goalPace, goalProgress, parseAmount, useGoalMutations } from '../lib/goals'
 import { formatDueDate } from '../lib/schedule'
 import { friendlyError } from '../lib/errors'
@@ -17,11 +17,13 @@ export function GoalBar({ goal, color }: { goal: Goal; color: string }) {
   )
 }
 
-export const goalStatus = (g: Goal) => g.kind === 'sum'
+export const goalStatus = (g: Goal) => g.by_steps
+  ? `${formatAmount(g.current)} von ${formatAmount(g.target_value)} ${g.target_value === 1 ? 'Schritt' : 'Schritten'}`
+  : g.kind === 'sum'
   ? `${formatAmount(g.current)} von ${formatAmount(g.target_value, g.unit)}`
   : `${formatAmount(g.current, g.unit)} · Ziel ${formatAmount(g.target_value, g.unit)}`
 
-export function GoalCard({ goal, color, context }: { goal: Goal; color: string; context?: string }) {
+export function GoalCard({ goal, color, context, next }: { goal: Goal; color: string; context?: string; /** Titel des nächsten Schritts */ next?: string }) {
   const pace = goalPace(goal)
   return (
     <Link to={`/ziele/${goal.id}`} className="card block transition active:scale-[0.99]">
@@ -40,17 +42,27 @@ export function GoalCard({ goal, color, context }: { goal: Goal; color: string; 
         <span className="font-semibold tabular-nums">{goalStatus(goal)}</span>
         {pace != null && <span className="text-muted">noch rund {formatAmount(Number(pace.toFixed(pace < 10 ? 1 : 0)), goal.unit)} pro Woche</span>}
       </div>
+      {next && !goal.achieved_at && <p className="mt-1.5 truncate text-[14px]"><span className="text-muted">Als Nächstes:</span> {next}</p>}
     </Link>
   )
 }
 
+type Way = 'steps' | Goal['kind']
+const WAYS: { key: Way; label: string; hint: string }[] = [
+  { key: 'steps', label: 'In Schritten', hint: 'Für alles, was man nach und nach schafft: Umzug, neuer Job, eine Reise. Auf Heute steht immer nur der nächste Schritt.' },
+  { key: 'sum', label: 'Sammeln', hint: 'Jeder Beitrag zählt dazu: Kilometer, Bücher, gesparte Euro. Aufgaben können von selbst einzahlen.' },
+  { key: 'level', label: 'Messwert', hint: 'Du trägst ab und zu deinen aktuellen Wert ein. Er darf steigen oder fallen, dein Bestwert bleibt.' },
+]
+
 /** Ziel anlegen oder bearbeiten. Was das Ziel ist, entscheidet immer die Person. */
 export function GoalForm({ goal, groupId, categories, onDone }: { goal?: Goal; groupId?: string | null; categories: Category[]; onDone: (id?: string) => void }) {
   const toast = useToast()
-  const { create, update } = useGoalMutations()
+  const { create, createSteps, update } = useGoalMutations()
   const de = (n: number) => String(n).replace('.', ',')
   const [title, setTitle] = useState(goal?.title ?? '')
-  const [kind, setKind] = useState<Goal['kind']>(goal?.kind ?? 'sum')
+  const [way, setWay] = useState<Way>(goal ? (goal.by_steps ? 'steps' : goal.kind) : 'steps')
+  const kind: Goal['kind'] = way === 'level' ? 'level' : 'sum'
+  const [steps, setSteps] = useState<string[]>(['', '', ''])
   const [unit, setUnit] = useState(goal?.unit ?? '')
   const [start, setStart] = useState(goal ? de(goal.start_value) : '')
   const [target, setTarget] = useState(goal ? de(goal.target_value) : '')
@@ -60,11 +72,21 @@ export function GoalForm({ goal, groupId, categories, onDone }: { goal?: Goal; g
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    const common = { title: title.trim(), due_date: dueDate || null, category_id: shared ? null : categoryId || null }
+    if (way === 'steps') {
+      const list = steps.map((s) => s.trim()).filter(Boolean)
+      if (!goal && !list.length) { toast('Schreib wenigstens den ersten Schritt auf.', 'error'); return }
+      try {
+        if (goal) { await update.mutateAsync({ id: goal.id, patch: common }); onDone() }
+        else onDone(await createSteps.mutateAsync({ title: common.title, steps: list, dueDate: common.due_date, categoryId: common.category_id, groupId }))
+      } catch (err) { toast(friendlyError(err), 'error') }
+      return
+    }
     const to = parseAmount(target)
     const from = start.trim() ? parseAmount(start) : 0
     if (to == null || from == null) { toast('Trag bitte Zahlen ein, zum Beispiel 500 oder 7,5.', 'error'); return }
     if (kind === 'sum' ? to <= from : to === from) { toast(kind === 'sum' ? 'Das Ziel muss größer sein als der Start.' : 'Start und Ziel sind gleich.', 'error'); return }
-    const input = { title: title.trim(), unit: unit.trim(), start_value: from, target_value: to, due_date: dueDate || null, category_id: shared ? null : categoryId || null }
+    const input = { ...common, unit: unit.trim(), start_value: from, target_value: to }
     try {
       if (goal) { await update.mutateAsync({ id: goal.id, patch: input }); onDone() }
       else onDone((await create.mutateAsync({ ...input, kind, group_id: groupId ?? null })).id)
@@ -75,21 +97,36 @@ export function GoalForm({ goal, groupId, categories, onDone }: { goal?: Goal; g
     <form onSubmit={submit} className="space-y-5">
       <div>
         <label className="label" htmlFor="goal-title">{shared ? 'Was wollt ihr erreichen?' : 'Was willst du erreichen?'}</label>
-        <input id="goal-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required autoFocus={!goal} placeholder={kind === 'sum' ? 'z. B. 500 km laufen' : 'z. B. 5 km unter 25 Minuten'} />
+        <input id="goal-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required autoFocus={!goal} placeholder={way === 'steps' ? 'z. B. Einen neuen Job finden' : way === 'sum' ? 'z. B. 500 km laufen' : 'z. B. 5 km unter 25 Minuten'} />
       </div>
       {!goal && (
         <div>
-          <span className="label">Wie misst du es?</span>
-          <div className="segmented grid-cols-2">
-            <button type="button" aria-pressed={kind === 'sum'} onClick={() => setKind('sum')} className={`segment py-2 ${kind === 'sum' ? 'segment-on' : ''}`}>Sammeln</button>
-            <button type="button" aria-pressed={kind === 'level'} onClick={() => setKind('level')} className={`segment py-2 ${kind === 'level' ? 'segment-on' : ''}`}>Stand verbessern</button>
+          <span className="label">Wie kommst du hin?</span>
+          <div className="segmented grid-cols-3">
+            {WAYS.map((w) => (
+              <button key={w.key} type="button" aria-pressed={way === w.key} onClick={() => setWay(w.key)} className={`segment py-2 ${way === w.key ? 'segment-on' : ''}`}>{w.label}</button>
+            ))}
           </div>
-          <p className="mt-2 px-1 text-[13px] leading-snug text-muted">
-            {kind === 'sum' ? 'Jeder Beitrag zählt dazu: Kilometer, Bücher, gesparte Euro. Aufgaben können von selbst einzahlen.' : 'Du trägst ab und zu deinen aktuellen Wert ein. Er darf steigen oder fallen, dein Bestwert bleibt.'}
-          </p>
+          <p className="mt-2 px-1 text-[13px] leading-snug text-muted">{WAYS.find((w) => w.key === way)!.hint}</p>
         </div>
       )}
-      <div className="grid grid-cols-3 gap-2">
+      {!goal && way === 'steps' && (
+        <div>
+          <span className="label">Schritte</span>
+          <div className="space-y-2">
+            {steps.map((s, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input className="input min-w-0 flex-1" value={s} maxLength={120} aria-label={`Schritt ${i + 1}`} placeholder={i === 0 ? 'Der kleinste erste Schritt' : 'Und dann?'}
+                  onChange={(e) => setSteps(steps.map((x, j) => (j === i ? e.target.value : x)))} />
+                {steps.length > 1 && <button type="button" className="btn-icon shrink-0 text-muted" aria-label={`Schritt ${i + 1} entfernen`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}><X size={16} /></button>}
+              </div>
+            ))}
+          </div>
+          {steps.length < 40 && <button type="button" className="mt-2 inline-flex items-center gap-1 px-1 text-[15px] font-semibold text-accent" onClick={() => setSteps([...steps, ''])}><Plus size={16} />Schritt</button>}
+          <p className="mt-1 px-1 text-[13px] text-muted">Du musst noch nicht alle kennen. Weitere kommen später dazu.</p>
+        </div>
+      )}
+      {way !== 'steps' && <div className="grid grid-cols-3 gap-2">
         <div>
           <label className="label" htmlFor="goal-start">Start</label>
           <input id="goal-start" className="input" inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} placeholder="0" />
@@ -102,7 +139,7 @@ export function GoalForm({ goal, groupId, categories, onDone }: { goal?: Goal; g
           <label className="label" htmlFor="goal-unit">Einheit</label>
           <input id="goal-unit" className="input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={kind === 'sum' ? 'km' : 'Min'} maxLength={16} />
         </div>
-      </div>
+      </div>}
       <div>
         <span className="label">Bis wann?</span>
         <DateField value={dueDate} onChange={setDueDate} />
@@ -116,7 +153,7 @@ export function GoalForm({ goal, groupId, categories, onDone }: { goal?: Goal; g
           </select>
         </div>
       )}
-      <button className="btn-primary w-full" disabled={!title.trim() || !target.trim() || create.isPending || update.isPending}>
+      <button className="btn-primary w-full" disabled={!title.trim() || (way !== 'steps' && !target.trim()) || create.isPending || createSteps.isPending || update.isPending}>
         {goal ? 'Speichern' : <><Plus size={18} strokeWidth={2.5} />Ziel anlegen</>}
       </button>
     </form>
