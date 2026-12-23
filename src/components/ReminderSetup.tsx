@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { BellRing, Download, Moon, Plus, Share, SquarePlus, Sun } from 'lucide-react'
+import { BellRing, Download, Moon, Plus, Share, Sofa, SquarePlus, Sun, UsersRound } from 'lucide-react'
 import { browserTimezone, canPromptInstall, disablePushOnThisDevice, enablePush, hasSubscriptionOnThisDevice, onInstallPromptChange, promptInstall, pushState, type PushState } from '../lib/push'
 import { useProfile, useUpdateReminders } from '../lib/queries'
 import { timeSlots } from '../lib/starters'
@@ -133,6 +133,16 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
           <Switch checked={p?.evening_enabled ?? true} label="Abend-Erinnerung" onChange={(v) => update.mutate({ evening_enabled: v })} />
         </div>
         {timeRow(Moon, 'Um', evening, EVENING, 'evening_time', !(p?.evening_enabled ?? true))}
+        <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+          <UsersRound size={20} className="shrink-0 text-accent" />
+          <span className="flex-1 text-[16px] leading-tight">Neues aus deinen Gruppen</span>
+          <Switch checked={p?.group_push ?? true} label="Neues aus deinen Gruppen" onChange={(v) => update.mutate({ group_push: v })} />
+        </div>
+        <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+          <Sofa size={20} className="shrink-0 text-accent" />
+          <span className="flex-1 text-[16px] leading-tight">Sonntags zurückschauen</span>
+          <Switch checked={p?.week_enabled ?? true} label="Sonntags zurückschauen" onChange={(v) => update.mutate({ week_enabled: v })} />
+        </div>
       </div>
 
       {active ? (
@@ -152,7 +162,7 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
           </button>
         </>
       )}
-      <p className="px-1 text-[13px] leading-snug text-muted">Höchstens zwei kurze Nachrichten am Tag, nie mit Druck. Ausschalten geht jederzeit hier.</p>
+      <p className="px-1 text-[13px] leading-snug text-muted">Kurz und ohne Druck: höchstens zwei Erinnerungen am Tag, dazu Neues aus deinen Gruppen, wenn du magst.</p>
     </div>
   )
 }

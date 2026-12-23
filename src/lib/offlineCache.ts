@@ -5,9 +5,9 @@ import { dehydrate, hydrate, type QueryClient } from '@tanstack/react-query'
  * Gehört immer genau einem Konto und verschwindet beim Abmelden.
  */
 const STORE_KEY = 'done:cache'
-const VERSION = 1
+const VERSION = 2
 const MAX_AGE = 14 * 864e5
-const KEYS = new Set(['profile', 'categories', 'tasks', 'completions', 'groups', 'group-members', 'routines', 'area-levels', 'area-content', 'feelings'])
+const KEYS = new Set(['profile', 'categories', 'tasks', 'completions', 'groups', 'group-members', 'routines', 'area-levels', 'area-content', 'feelings', 'thanks', 'week-reviews'])
 
 // Set und Map kennt JSON nicht
 export const encode = (value: unknown) => JSON.stringify(value, (_, v) =>

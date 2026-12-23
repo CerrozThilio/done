@@ -7,6 +7,16 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## Stand v1.0
+
+- **Alltag:** freie Intervalle (alle 2 Wochen, jeden Monat …), verpasstes Wöchentliches bleibt stehen, bis es wieder dran ist, verschieben, bis zu
+  sechs Tage nachtragen, Rhythmus und Datum direkt im Titel tippen, eigene Routinen bauen
+- **Gemeinsam:** Einladung per Link (`/einladung/<code>`), füreinander abhaken, Danke, gemeinsame Ziele, Wochenrückblick mit
+  Aufgabenverteilung, freiwilliger Vergleich nur nach aktiven Tagen, Mitglieder entfernen und Link erneuern
+- **Ziele:** selbst gesetzt, zum Sammeln oder als Stand; Aufgaben können von selbst einzahlen
+- **Nachrichten:** Neues aus Gruppen und sonntags die Einladung zum Rückblick, jeweils abschaltbar (`push_outbox`)
+- **Nutzung ansehen:** `select * from usage_report();` im SQL-Editor, nur zusammengefasste Zahlen
+
 ## Stand v0.1 (MVP)
 
 - Login/Registrierung (E-Mail + Passwort)
@@ -34,7 +44,7 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
   erster Haken mit Feier, dann Erinnerungen. Wer schon Aufgaben hatte, überspringt es.
 - **Erinnerungen per Push:** morgens zur gewählten Zeit, abends nur, wenn heute noch nichts erledigt ist. Höchstens zwei am Tag.
   Auf dem iPhone mit Anleitung zum Home-Bildschirm (Web-Push geht dort nur installiert, ab iOS 16.4).
-- **Versand serverseitig:** Edge Function `send-reminders` alle 15 Minuten; `claim_due_reminders()` trägt jede Erinnerung
+- **Versand serverseitig:** Edge Function `send-reminders` alle 5 Minuten; `claim_due_reminders()` trägt jede Erinnerung
   vorher ins Log ein (keine Doppelten). Web Push ohne Abhängigkeiten (RFC 8291/8292, nur Web Crypto).
 - **Datum auf Deutsch:** Schnellwahl Heute / Morgen / Wochenende / Datum statt „mm/dd/yyyy“.
 

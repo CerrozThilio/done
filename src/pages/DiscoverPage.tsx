@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ChevronRight, Clock, Play, Repeat, Users } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Check, ChevronRight, Clock, ListPlus, Play, Repeat, Users } from 'lucide-react'
 import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
 import { AREAS, areaColor, iconFor } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
@@ -95,6 +95,13 @@ export default function DiscoverPage() {
           {featured && (
             <FeaturedCard t={featured} owned={ownedByTemplate.get(featured.id)} onOpen={() => setSelected(featured)}
               onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
+          )}
+          {kind === 'routine' && (
+            <Link to="/routine/neu" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
+              <ListPlus size={22} className="shrink-0 text-accent" />
+              <div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">Eigene Routine bauen</p><p className="text-[13px] text-muted">Deine Schritte, deine Reihenfolge</p></div>
+              <ChevronRight size={18} className="shrink-0 text-muted" />
+            </Link>
           )}
           <div className="grid grid-cols-2 gap-3">
             {list.filter((t) => t !== featured).map((t) => (

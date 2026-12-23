@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useCategories, useDoneOneOffIds, useGroups, useRoutines, useTasks } from '../lib/queries'
-import { recurring, upcoming } from '../lib/plan'
-import { describeRecurrence, formatDueDate } from '../lib/schedule'
+import { plannedDate, recurring, upcoming } from '../lib/plan'
+import { describeRecurrence, formatDueDate, toDateKey } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
@@ -40,6 +40,9 @@ export default function PlanPage() {
     else if (t.category_id && catById.get(t.category_id)) parts.push(catById.get(t.category_id)!.name)
     return parts.join(' · ')
   }
+
+  const today = toDateKey(new Date())
+  const when = (t: Task) => [formatDueDate(plannedDate(t, today)!), t.recurrence === 'none' ? null : describeRecurrence(t)].filter(Boolean).join(' · ')
 
   function rows(items: Task[], when?: (t: Task) => string | undefined) {
     return (
@@ -95,14 +98,14 @@ export default function PlanPage() {
         ) : (
           <>
             {block('Morgen', soon.tomorrow, (t) => (t.recurrence === 'none' ? undefined : describeRecurrence(t)))}
-            {block('Nächste 7 Tage', soon.week, (t) => formatDueDate(t.due_date!))}
-            {block('Später', soon.later, (t) => formatDueDate(t.due_date!))}
+            {block('Nächste 7 Tage', soon.week, when)}
+            {block('Später', soon.later, when)}
             {block('Ohne Datum', soon.undated)}
             {soon.undated.length > 0 && <p className="-mt-3 px-4 text-[13px] text-muted">Aufgaben ohne Datum stehen auch auf Heute, bis sie erledigt sind.</p>}
           </>
         )
       ) : rep.routines.length + rep.habits.length === 0 ? (
-        <Empty text="Noch nichts Wiederkehrendes. Hol dir eine Routine aus Entdecken oder stell bei einer Aufgabe „Täglich“ ein." link />
+        <Empty text="Noch nichts Wiederkehrendes. Hol dir eine Routine aus Entdecken oder gib einer Aufgabe einen Rhythmus." link />
       ) : (
         <>
           {block('Routinen', rep.routines, describeRecurrence)}

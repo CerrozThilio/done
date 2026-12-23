@@ -1,6 +1,7 @@
 const MESSAGES: Record<string, string> = {
   'already completed': 'Schon erledigt. Doppelt zählt nicht 😉',
-  'task is assigned to someone else': 'Die Aufgabe ist jemand anderem zugewiesen.',
+  'task not found': 'Diese Aufgabe gibt es nicht mehr.',
+  'goal not allowed': 'Diese Aufgabe kann nicht auf das Ziel einzahlen.',
   'invalid invite code': 'Diesen Einladungscode gibt es nicht.',
   'Invalid login credentials': 'E-Mail oder Passwort stimmen nicht.',
   'User already registered': 'Mit dieser E-Mail gibt es schon ein Konto.',

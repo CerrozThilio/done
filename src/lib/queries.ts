@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useUserId } from './auth'
-import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task } from './types'
+import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task, Thanks } from './types'
 import type { Difficulty } from './xp'
-import type { Recurrence } from './schedule'
+import type { IntervalUnit, Recurrence, SnoozeOption } from './schedule'
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p
@@ -24,7 +24,7 @@ async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ dat
 
 // ---------- Lesen ----------
 
-const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time'
+const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time, group_push, week_enabled'
 
 export function useProfile() {
   const uid = useUserId()
@@ -140,7 +140,8 @@ export function useCompleteTask() {
       }
       return unwrap<Completion>(supabase.rpc('complete_task', { p_task_id: taskId, p_date: date }))
     },
-    onSuccess: () => invalidate('completions'),
+    // Intervall-Aufgaben rücken beim Abhaken auf ihren nächsten Termin: auch die Aufgaben neu laden
+    onSuccess: () => invalidate('completions', 'tasks'),
     // Z. B. „wer zuerst kommt“ verloren: echten Stand holen, damit der Haken nicht falsch stehen bleibt
     onError: () => invalidate('completions', 'tasks'),
   })
@@ -156,6 +157,12 @@ export interface TaskInput {
   category_id: string | null
   group_id: string | null
   assignee_id: string | null
+  interval_count?: number | null
+  interval_unit?: IntervalUnit | null
+  interval_from_done?: boolean
+  goal_id?: string | null
+  goal_amount?: number
+  snoozed_until?: null
 }
 
 export function useSaveTask() {
@@ -168,10 +175,31 @@ export function useSaveTask() {
         weekdays: input.recurrence === 'weekly' ? input.weekdays : [],
         category_id: input.group_id ? null : input.category_id,
         assignee_id: input.group_id ? input.assignee_id : null,
+        ...(input.recurrence === 'interval' ? {} : { interval_count: null, interval_unit: null }),
       }
-      if (id) return unwrap(supabase.from('tasks').update(row).eq('id', id).select().single())
-      return unwrap(supabase.from('tasks').insert({ ...row, created_by: uid }).select().single())
+      if (id) return unwrap<Task>(supabase.from('tasks').update(row).eq('id', id).select().single())
+      return unwrap<Task>(supabase.from('tasks').insert({ ...row, created_by: uid }).select().single())
     },
+    onSuccess: () => invalidate('tasks'),
+  })
+}
+
+/** Auf später schieben. Bei Wiederkehrendem bleibt der Rhythmus, nur dieses eine Mal wandert. */
+export function useSnoozeTask() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: SnoozeOption['patch'] | { snoozed_until: null } }) =>
+      unwrap(supabase.from('tasks').update(patch).eq('id', id)),
+    onSuccess: () => invalidate('tasks'),
+  })
+}
+
+/** Nur die Zuständigkeit ändern */
+export function useAssignTask() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ id, assigneeId }: { id: string; assigneeId: string | null }) =>
+      unwrap(supabase.from('tasks').update({ assignee_id: assigneeId }).eq('id', id)),
     onSuccess: () => invalidate('tasks'),
   })
 }
@@ -273,7 +301,7 @@ export function useCompleteRoutine() {
       unwrap<RoutineRunResult>(supabase.rpc('complete_routine', {
         p_routine_id: routineId, p_steps_done: stepsDone, p_duration_sec: durationSec, p_date: date,
       })),
-    onSuccess: () => invalidate('completions'),
+    onSuccess: () => invalidate('completions', 'tasks'),
   })
 }
 
@@ -287,7 +315,7 @@ export function useUpdateProfile() {
   })
 }
 
-export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone'>
+export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled'>
 
 /** Erinnerungs-Einstellungen; optimistisch, damit Schalter sofort reagieren */
 export function useUpdateReminders() {
@@ -332,6 +360,157 @@ export function useAllMembers() {
         ? await unwrap<Profile[]>(supabase.from('profiles').select('id, display_name').in('id', ids))
         : []
       return members.map((m) => ({ ...m, profiles: profiles.find((p) => p.id === m.user_id) ?? null }))
+    },
+  })
+}
+
+export interface RoutineInput {
+  id: string | null
+  title: string
+  steps: { title: string; instruction: string | null; duration_sec: number | null }[]
+  /** Nur beim Anlegen, danach über die Aufgabe änderbar */
+  categoryId?: string
+  recurrence?: Recurrence
+  weekdays?: number[]
+}
+
+/** Eigene Routine anlegen oder die Schritte einer bestehenden ändern */
+export function useSaveRoutine() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: (r: RoutineInput) =>
+      unwrap<string>(supabase.rpc('save_routine', {
+        p_id: r.id, p_title: r.title, p_steps: r.steps, p_category_id: r.categoryId ?? null,
+        p_recurrence: r.recurrence ?? 'daily', p_weekdays: r.weekdays ?? [],
+      })),
+    onSuccess: () => invalidate('routines', 'tasks'),
+  })
+}
+
+// ---------- Gemeinsam ----------
+
+/** Danke in einer Gruppe, neueste zuerst */
+export function useThanks(groupId: string | undefined) {
+  return useQuery({
+    enabled: Boolean(groupId),
+    queryKey: ['thanks', groupId],
+    queryFn: () =>
+      unwrap<Thanks[]>(supabase.from('thanks').select('completion_id, from_user, to_user, group_id').eq('group_id', groupId!)
+        .order('created_at', { ascending: false }).limit(300)),
+  })
+}
+
+export function useToggleThanks() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: (completionId: string) => unwrap<boolean>(supabase.rpc('toggle_thanks', { p_completion: completionId })),
+    onSuccess: () => invalidate('thanks'),
+  })
+}
+
+export interface NewThanks { completion_id: string; from_name: string | null; task_title: string; group_id: string }
+
+export function useNewThanks() {
+  const uid = useUserId()
+  return useQuery({ queryKey: ['thanks', 'new', uid], queryFn: () => unwrap<NewThanks[]>(supabase.rpc('get_new_thanks')) })
+}
+
+export function useMarkThanksSeen() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: () => unwrap(supabase.rpc('mark_thanks_seen')),
+    onSuccess: () => invalidate('thanks'),
+  })
+}
+
+export interface InvitePreview { group_id: string; name: string; kind: GroupKind; member: boolean; names: string[] }
+
+export function useInvitePreview(code: string) {
+  const uid = useUserId()
+  return useQuery({
+    queryKey: ['invite', code, uid],
+    retry: false,
+    staleTime: Infinity,
+    queryFn: () => unwrap<InvitePreview | null>(supabase.rpc('peek_invite', { p_code: code })),
+  })
+}
+
+export function useGroupAdmin() {
+  const invalidate = useInvalidate()
+  const rotate = useMutation({
+    mutationFn: (groupId: string) => unwrap<string>(supabase.rpc('rotate_invite_code', { p_group: groupId })),
+    onSuccess: () => invalidate('groups'),
+  })
+  const remove = useMutation({
+    mutationFn: ({ groupId, userId }: { groupId: string; userId: string }) =>
+      unwrap(supabase.rpc('remove_member', { p_group: groupId, p_user: userId })),
+    onSuccess: () => invalidate('groups', 'group-members', 'tasks'),
+  })
+  return { rotate, remove }
+}
+
+export function useLeague(groupId: string, on: boolean, today: string) {
+  return useQuery({
+    enabled: on,
+    queryKey: ['completions', 'league', groupId, today],
+    queryFn: () => unwrap<{ user_id: string; days: number }[]>(supabase.rpc('get_league', { p_group: groupId, p_today: today })),
+  })
+}
+
+export function useSetLeague() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ groupId, on }: { groupId: string; on: boolean }) =>
+      unwrap(supabase.rpc('set_league', { p_group: groupId, p_on: on })),
+    onSuccess: () => invalidate('group-members', 'completions'),
+  })
+}
+
+// ---------- Wochenrückblick ----------
+
+export interface WeekReview { week: string; score: number; note: string | null }
+export interface GroupReview { mine: number | null; others: { user_id: string; score: number }[] }
+
+/** Meine eigenen Rückblicke, neueste zuerst */
+export function useWeekReviews() {
+  const uid = useUserId()
+  return useQuery({
+    queryKey: ['week-reviews', uid],
+    queryFn: () => unwrap<WeekReview[]>(supabase.from('week_reviews').select('week, score, note').is('group_id', null).order('week', { ascending: false }).limit(12)),
+  })
+}
+
+export function useGroupReview(groupId: string | null, week: string) {
+  return useQuery({
+    enabled: Boolean(groupId),
+    queryKey: ['week-reviews', groupId, week],
+    queryFn: () => unwrap<GroupReview>(supabase.rpc('get_group_review', { p_group: groupId, p_week: week })),
+  })
+}
+
+export function useSaveWeekReview() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ week, score, groupId, note }: { week: string; score: number; groupId?: string | null; note?: string }) =>
+      unwrap(supabase.rpc('save_week_review', { p_week: week, p_score: score, p_group: groupId ?? null, p_note: note ?? null })),
+    onSuccess: () => invalidate('week-reviews'),
+  })
+}
+
+/** Titel und Aufwand zu Aufgaben, auch wenn sie schon archiviert sind */
+export function useTaskTitles(ids: string[]) {
+  const key = [...new Set(ids)].sort()
+  return useQuery({
+    enabled: key.length > 0,
+    queryKey: ['tasks', 'titles', key],
+    queryFn: async () => {
+      const out = new Map<string, Pick<Task, 'id' | 'title' | 'difficulty'>>()
+      // In Blöcken, damit die Adresse nicht zu lang wird
+      for (let i = 0; i < key.length; i += 100) {
+        const rows = await unwrap<Pick<Task, 'id' | 'title' | 'difficulty'>[]>(supabase.from('tasks').select('id, title, difficulty').in('id', key.slice(i, i + 100)))
+        rows.forEach((r) => out.set(r.id, r))
+      }
+      return out
     },
   })
 }

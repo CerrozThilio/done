@@ -1,7 +1,8 @@
 // Done: Erinnerungen versenden (Supabase Edge Function, Deno)
 //
-// Wird alle 15 Minuten per Cron aufgerufen. claim_due_reminders() entscheidet serverseitig,
+// Wird alle 5 Minuten per Cron aufgerufen. claim_due_reminders() entscheidet serverseitig,
 // wer jetzt eine Erinnerung bekommt, und trägt sie vorher ins Log ein (keine Doppelten).
+// claim_push_outbox() liefert Nachrichten aus Gruppen (zugewiesen, Danke, …), schon gebündelt und getextet.
 //
 // Secrets (Edge Functions → Secrets):
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (beide base64url), VAPID_SUBJECT (z. B. mailto:du@example.com), CRON_SECRET
@@ -11,10 +12,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { buildPushRequest, type Vapid } from './webpush.ts'
 
-interface Due { user_id: string; kind: 'morning' | 'evening'; open_count: number; display_name: string }
+interface Due { user_id: string; kind: 'morning' | 'evening' | 'week'; open_count: number; display_name: string }
+interface GroupMessage { ids: string[]; user_id: string; title: string; body: string; url: string; tag: string }
 interface Sub { id: string; user_id: string; endpoint: string; p256dh: string; auth: string }
 
 function message(d: Due) {
+  if (d.kind === 'week') {
+    return { title: 'Deine Woche auf einen Blick', body: 'Zwei Minuten zurückschauen, was du geschafft hast?' }
+  }
   if (d.kind === 'evening') {
     return {
       title: 'Noch Zeit für eine Kleinigkeit?',
@@ -67,39 +72,66 @@ Deno.serve(async (req) => {
     }
   }
 
-  const { data: due, error } = await db.rpc('claim_due_reminders')
-  if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 })
-  if (!due?.length) return Response.json({ sent: 0 })
+  // Beides unabhängig voneinander: ein Fehler hier darf die andere Sorte nicht aufhalten
+  const [reminders, group] = await Promise.all([db.rpc('claim_due_reminders'), db.rpc('claim_push_outbox')])
+  const errors = [reminders.error, group.error].filter(Boolean).map((e) => e!.message)
+  errors.forEach((e) => console.error('claim failed', e))
+  const due = (reminders.data ?? []) as Due[]
+  const messages = (group.data ?? []) as GroupMessage[]
+  const status = errors.length ? 500 : 200
+  if (!due.length && !messages.length) return Response.json({ sent: 0, errors }, { status })
 
-  const ids = [...new Set((due as Due[]).map((d) => d.user_id))]
+  const undo = async (d: Due[], m: GroupMessage[]) => {
+    if (d.length) await release(d)
+    if (m.length) {
+      const { error } = await db.rpc('release_push_outbox', { p_ids: m.flatMap((x) => x.ids) })
+      if (error) console.error('outbox release failed', error.message)
+    }
+  }
+
+  const ids = [...new Set([...due, ...messages].map((d) => d.user_id))]
   const { data: subs, error: subErr } = await db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth').in('user_id', ids)
   if (subErr) {
-    await release(due as Due[])
-    return new Response(JSON.stringify({ error: subErr.message }), { status: 500 })
+    await undo(due, messages)
+    return Response.json({ error: subErr.message }, { status: 500 })
   }
 
   let sent = 0
-  const gone: string[] = []
-  const delivered: string[] = []
-  const deliveredTo = new Set<string>()
-  await Promise.all((due as Due[]).flatMap((d) =>
-    (subs as Sub[]).filter((s) => s.user_id === d.user_id).map(async (s) => {
-      const payload = { ...message(d), url: '/', tag: `done-${d.kind}` }
+  const gone = new Set<string>()
+  const delivered = new Set<string>()
+  /** Schickt an alle Geräte einer Person. true, wenn mindestens eins erreicht wurde. */
+  async function push(userId: string, payload: { title: string; body: string; url: string; tag: string }, ttl: number): Promise<boolean> {
+    const results = await Promise.all((subs as Sub[]).filter((s) => s.user_id === userId).map(async (s) => {
       try {
-        const { url, init } = await buildPushRequest(s, payload, vapid, { ttl: 2 * 3600, topic: `done-${d.kind}` })
+        // Topic: höchstens 32 Zeichen (RFC 8030), ersetzt nur gleiche noch nicht zugestellte Nachrichten
+        const { url, init } = await buildPushRequest(s, payload, vapid, { ttl, topic: payload.tag.replaceAll('-', '').slice(0, 32) })
         const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000) })
-        if (res.ok) { sent++; delivered.push(s.id); deliveredTo.add(`${d.user_id}:${d.kind}`) }
+        if (res.ok) { sent++; delivered.add(s.id); return true }
         // 404/410: Abo existiert nicht mehr (App gelöscht, Erlaubnis entzogen)
-        else if (res.status === 404 || res.status === 410) gone.push(s.id)
+        if (res.status === 404 || res.status === 410) gone.add(s.id)
         else console.error('push failed', res.status, await res.text())
       } catch (e) {
         console.error('push error', (e as Error).message)
       }
-    })))
+      return false
+    }))
+    return results.some(Boolean)
+  }
 
-  if (gone.length) await db.from('push_subscriptions').delete().in('id', gone)
-  const undelivered = (due as Due[]).filter((d) => !deliveredTo.has(`${d.user_id}:${d.kind}`))
-  if (undelivered.length) await release(undelivered)
-  if (delivered.length) await db.from('push_subscriptions').update({ last_sent_at: new Date().toISOString() }).in('id', delivered)
-  return Response.json({ due: due.length, sent, removed: gone.length, released: undelivered.length })
+  const missedDue: Due[] = []
+  const missedMessages: GroupMessage[] = []
+  await Promise.all([
+    ...due.map(async (d) => {
+      const url = d.kind === 'week' ? '/rueckblick' : '/'
+      if (!await push(d.user_id, { ...message(d), url, tag: `done-${d.kind}` }, 2 * 3600)) missedDue.push(d)
+    }),
+    ...messages.map(async (m) => {
+      if (!await push(m.user_id, { title: m.title, body: m.body, url: m.url, tag: m.tag }, 12 * 3600)) missedMessages.push(m)
+    }),
+  ])
+
+  if (gone.size) await db.from('push_subscriptions').delete().in('id', [...gone])
+  await undo(missedDue, missedMessages)
+  if (delivered.size) await db.from('push_subscriptions').update({ last_sent_at: new Date().toISOString() }).in('id', [...delivered])
+  return Response.json({ due: due.length, group: messages.length, sent, removed: gone.size, released: missedDue.length + missedMessages.length, errors }, { status })
 })

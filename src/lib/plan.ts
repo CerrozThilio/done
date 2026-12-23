@@ -1,15 +1,45 @@
 import type { Category, Completion, Task } from './types'
-import { isDueOn, toDateKey } from './schedule'
+import { addDays, isDueOn, missedFrom, toDateKey } from './schedule'
 
 /** Aufgaben, die mich betreffen: eigene und Gruppenaufgaben für alle oder für mich */
 export function isMine(t: Task, uid: string): boolean {
   return t.group_id ? !t.assignee_id || t.assignee_id === uid : t.created_by === uid
 }
 
-function addDays(d: Date, n: number): Date {
-  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  r.setDate(r.getDate() + n)
-  return r
+export interface DayItem {
+  task: Task
+  /** Erledigung an diesem Tag, von wem auch immer */
+  doneToday: Completion | undefined
+  /** Verpasst: Tag, von dem die Aufgabe stammt */
+  missed: string | null
+}
+
+/** Alles, was an einem Tag auf die Liste gehört: fällig, liegen geblieben oder an dem Tag erledigt */
+export function dayItems(tasks: Task[], completions: Completion[], doneOneOff: Set<string>, day: Date): DayItem[] {
+  const key = toDateKey(day)
+  const doneToday = new Map<string, Completion>()
+  const lastDone = new Map<string, string>()
+  for (const c of completions) {
+    if (c.completed_on === key) doneToday.set(c.task_id, c)
+    if (c.completed_on <= key && c.completed_on > (lastDone.get(c.task_id) ?? '')) lastDone.set(c.task_id, c.completed_on)
+  }
+  const out: DayItem[] = []
+  for (const task of tasks) {
+    const done = doneToday.get(task.id)
+    if (done) { out.push({ task, doneToday: done, missed: null }); continue }
+    if (task.recurrence === 'none' && doneOneOff.has(task.id)) continue
+    const missed = missedFrom(task, day, lastDone.get(task.id))
+    if (missed || isDueOn(task, day)) out.push({ task, doneToday: undefined, missed })
+  }
+  return out
+}
+
+/** Das eine Datum, an dem eine Aufgabe wieder auftaucht. null: heute schon da oder nach Wochentagen geplant. */
+export function plannedDate(t: Task, today: string): string | null {
+  const snoozed = t.snoozed_until && t.snoozed_until > today && t.recurrence !== 'daily' ? t.snoozed_until : null
+  const due = t.recurrence === 'none' || t.recurrence === 'interval' ? t.due_date : null
+  const date = snoozed && (!due || snoozed > due) ? snoozed : due
+  return date && date > today ? date : null
 }
 
 export interface Upcoming {
@@ -21,7 +51,8 @@ export interface Upcoming {
 
 /**
  * Was nach heute ansteht.
- * Morgen: Einmal-Aufgaben mit Datum morgen und Wöchentliches, das morgen dran ist (Tägliches nicht). Woche (bis 7 Tage) und Später: Einmal-Aufgaben mit Datum.
+ * Morgen: Aufgaben mit Datum morgen und Wöchentliches, das morgen dran ist (Tägliches nicht).
+ * Woche (bis 7 Tage) und Später: Aufgaben mit Datum, Intervalle mit ihrem nächsten Termin, Verschobenes.
  * Ohne Datum: offene Einmal-Aufgaben ohne Termin.
  */
 export function upcoming(tasks: Task[], uid: string, doneOneOff: Set<string>, now = new Date()): Upcoming {
@@ -32,19 +63,19 @@ export function upcoming(tasks: Task[], uid: string, doneOneOff: Set<string>, no
   const out: Upcoming = { tomorrow: [], week: [], later: [], undated: [] }
   for (const t of tasks) {
     if (!isMine(t, uid)) continue
-    if (t.recurrence === 'none') {
-      if (doneOneOff.has(t.id)) continue
-      if (!t.due_date) { out.undated.push(t); continue }
-      if (t.due_date <= today) continue
-      if (t.due_date === tomorrow) out.tomorrow.push(t)
-      else if (t.due_date <= weekEnd) out.week.push(t)
+    if (t.recurrence === 'none' && doneOneOff.has(t.id)) continue
+    if (t.recurrence === 'none' && !t.due_date) { out.undated.push(t); continue }
+    const date = plannedDate(t, today)
+    if (date) {
+      if (date === tomorrow) out.tomorrow.push(t)
+      else if (date <= weekEnd) out.week.push(t)
       else out.later.push(t)
     } else if (t.recurrence === 'weekly' && t.weekdays.length < 7 && isDueOn(t, tomorrowDate)) {
       // Tägliches steht jeden Tag an und wäre hier nur Rauschen
       out.tomorrow.push(t)
     }
   }
-  const byDate = (a: Task, b: Task) => (a.due_date ?? '').localeCompare(b.due_date ?? '')
+  const byDate = (a: Task, b: Task) => (plannedDate(a, today) ?? '').localeCompare(plannedDate(b, today) ?? '')
   out.week.sort(byDate)
   out.later.sort(byDate)
   return out
@@ -77,11 +108,8 @@ export function quietestArea(points: RadarPoint[]): RadarPoint | null {
 
 /** Stand einer Gruppe heute: fällige Aufgaben, davon erledigt, und wer außer mir etwas geschafft hat */
 export function groupToday(groupId: string, tasks: Task[], completions: Completion[], uid: string, doneOneOff: Set<string> = new Set(), now = new Date()) {
-  const key = toDateKey(now)
-  const todays = completions.filter((c) => c.group_id === groupId && c.completed_on === key)
-  const doneIds = new Set(todays.map((c) => c.task_id))
-  const due = tasks.filter((t) => t.group_id === groupId && isDueOn(t, now) && !(t.recurrence === 'none' && doneOneOff.has(t.id) && !doneIds.has(t.id)))
+  const items = dayItems(tasks.filter((t) => t.group_id === groupId), completions, doneOneOff, now)
   const byOthers = new Map<string, number>()
-  for (const c of todays) if (c.user_id !== uid) byOthers.set(c.user_id, (byOthers.get(c.user_id) ?? 0) + 1)
-  return { due: due.length, done: due.filter((t) => doneIds.has(t.id)).length, byOthers }
+  for (const { doneToday } of items) if (doneToday && doneToday.user_id !== uid) byOthers.set(doneToday.user_id, (byOthers.get(doneToday.user_id) ?? 0) + 1)
+  return { due: items.length, done: items.filter((i) => i.doneToday).length, byOthers }
 }

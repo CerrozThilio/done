@@ -71,7 +71,7 @@ function WheelPreview({ categories, scores }: { categories: Category[]; scores: 
 }
 
 
-export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
+export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () => void; onInvite: (code: string) => void }) {
   const toast = useToast()
   const profile = useProfile()
   const categoriesQ = useCategories()
@@ -89,6 +89,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
 
   const [step, setStep] = useState<Step>('welcome')
   const [name, setName] = useState<string | null>(null)
+  const [code, setCode] = useState<string | null>(null)
   const [scores, setScores] = useState<Record<string, number>>({})
   const [focus, setFocus] = useState<string[] | null>(null)
   const [picked, setPicked] = useState<Set<string> | null>(null)
@@ -169,6 +170,17 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
           <label className="label" htmlFor="ob-name">Wie sollen wir dich nennen?</label>
           <input id="ob-name" className="input" value={displayName} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="given-name" />
           <p className="mt-2 px-1 text-[13px] text-muted">Sehen nur Menschen, mit denen du eine Gruppe teilst.</p>
+          {code == null ? (
+            <button className="mt-6 px-1 text-[15px] font-semibold text-accent" onClick={() => setCode('')}>Ich habe einen Einladungscode</button>
+          ) : (
+            <form className="mt-6" onSubmit={(e) => { e.preventDefault(); onInvite(code) }}>
+              <label className="label" htmlFor="ob-code">Einladungscode</label>
+              <div className="flex gap-2">
+                <input id="ob-code" className="input min-w-0 flex-1 font-mono uppercase tracking-[0.2em]" value={code} onChange={(e) => setCode(e.target.value.replace(/\s/g, '').toUpperCase().slice(0, 8))} placeholder="AB12CD34" autoFocus autoComplete="off" />
+                <button className="btn-primary shrink-0" disabled={code.length < 8}>Öffnen</button>
+              </div>
+            </form>
+          )}
         </>,
         <button className="btn-primary w-full" disabled={!displayName.trim()} onClick={next}>Los geht’s</button>,
       )
