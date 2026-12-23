@@ -11,7 +11,7 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
 
 - **Ziele in Schritten:** Umzug, neuer Job, Reise. Schritte sind normale Einmal-Aufgaben (`tasks.step_order`), auf Heute steht immer nur der nächste.
 - **Ziele auf Heute** und passende Routinen direkt am Ziel (`routinesForGoal`)
-- **Entdecken:** Suche nach Wunsch, Filter nach Dauer, 66 Routinen, 14 Zielpläne, 5 Pakete, geschätzte Dauer auch ohne Timer (`~300` in `content/bibliothek.txt`)
+- **Entdecken:** Suche nach Wunsch, Filter nach Dauer, 37 Routinen, 34 Zielpläne, 5 Pakete mit Begründung, Quellen und Hinweis je Schritt (Regeln: `content/REDAKTION.md`), geschätzte Dauer auch ohne Timer (`~300` in `content/bibliothek.txt`)
 - **Start:** erstes Ziel und eine geführte Routine statt der Einstufung (die geht weiter im Lebensbereich)
 - Migrationen `20261225000001` und `20261225000002`, danach erst die App deployen
 

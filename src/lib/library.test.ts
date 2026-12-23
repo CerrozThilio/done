@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { areaColor, estimateMinutes, formatClock, iconFor, newTitleAt, routineXP, titleForLevel } from './library'
+import { areaColor, estimateMinutes, formatClock, iconFor, matchScore, newTitleAt, routineXP, titleForLevel } from './library'
 import { Sparkles } from 'lucide-react'
+import type { RoutineTemplate } from './types'
 
 describe('Routinen-XP (identisch zu public.routine_xp)', () => {
   it('5 pro Schritt plus 10 Bonus, wenn alle geschafft', () => {
@@ -32,4 +33,10 @@ describe('Bibliothek-Helfer', () => {
     expect(newTitleAt(8)).toBe('Fokus-Held*in')
     expect(newTitleAt(9)).toBeNull()
   })
+})
+
+describe('Suche', () => {
+  const t = (title: string) => ({ title, goal: null, suggested_category: '', description: '', routine_template_items: [] }) as unknown as RoutineTemplate
+  it('findet zusammengesetzte Wörter', () => expect(matchScore(t('Kindergeburtstag feiern'), 'Geburtstag')).toBeGreaterThan(0))
+  it('verwechselt Feiern nicht mit Feierabend', () => expect(matchScore(t('Feierabend mit Plan'), 'Kindergeburtstag feiern')).toBe(0))
 })

@@ -1,605 +1,979 @@
-# Done – Bibliothek: Routinen (R) und Pakete (P)
-# R slug | Titel | Bereich | Ziel | Wiederholung | Aufwand | Icon | Beschreibung
+# Done – Bibliothek. Regeln: content/REDAKTION.md. Prüfen: npm test
+# A Bereich | Anliegen ; Anliegen …   (nur diese Anliegen sind als Ziel erlaubt)
+# R slug | Titel | Bereich | Anliegen | Wiederholung | Aufwand | Icon | Beschreibung   (Routine)
 #   - Schritt | Anleitung | Sekunden (0 = kein Timer, ~300 = kein Timer, dauert aber etwa 300 Sekunden)
-# P slug | Titel | Bereich | Ziel | - | - | Icon | Beschreibung
-#   - Aufgabe | Aufwand | Wiederholung | Wochentage (z. B. 1,4)
+# P slug | Titel | Bereich | Anliegen | - | - | Icon | Beschreibung   (Zielplan oder Paket)
+#   - Aufgabe | Aufwand | Wiederholung | Wochentage (z. B. 1,4) | Hinweis
+# Zusatzzeilen direkt unter R oder P:
+#   ! passt: Für wen oder wann      ! warum: Warum so aufgebaut      ! kurz: Wenn wenig Zeit ist (nur Routinen)
+#   ! quelle: Name | https://…      ! erfahrung: Worauf es statt einer Quelle beruht      ! stand: JJJJ-MM-TT
 # Pakete nur aus Einmal-Aufgaben erscheinen in der App als Zielplan (Ziel in Schritten).
 # Wiederholung: daily, weekly:1,3,5, none. Aufwand: easy, medium, hard.
 
+A Gesundheit | Besser schlafen ; Rücken stärken ; Weniger sitzen ; Besser essen ; Vorsorge ; Rauchfrei werden
+A Sport | Kraft aufbauen ; Laufen ; Beweglich bleiben ; Im Team
+A Arbeit | Fokus ; Überblick ; Abschalten ; Lernen ; Weiterkommen
+A Finanzen | Überblick gewinnen ; Rücklage aufbauen ; Kosten senken ; Steuer ; Absichern ; Schulden abbauen
+A Partner | Im Gespräch bleiben ; Zeit zu zweit ; Haushalt fair teilen ; Große Schritte
+A Freunde & Familie | In Kontakt bleiben ; Zeit mit Kindern ; Zusammen feiern ; Familie absichern
+A Hobbys | Mehr lesen ; Instrument spielen ; Sprache lernen ; Kreativ sein ; Draußen sein
+A Self-Care | Stress abbauen ; Weniger Handy ; Gedanken sortieren ; Hautpflege
+A Zuhause | Ordnung halten ; Ausmisten ; Gemeinsam putzen ; Umziehen ; Für den Notfall
+
 ## Gesundheit
-R abend-runterfahren | Abends runterfahren | Gesundheit | Besser schlafen | daily | medium | moon | Ein ruhiger Abschluss, damit der Kopf leiser wird, bevor du das Licht ausmachst.
-- Handy weglegen | Lade es außerhalb des Schlafzimmers oder schalte den Flugmodus ein. | 0
-- Licht dimmen | Große Lampen aus, warmes Licht an. Dein Körper versteht das Signal. | 0
-- Morgen vorbereiten | Kleidung und Tasche für morgen bereitlegen. Eine Entscheidung weniger am Morgen. | ~180
-- Drei gute Dinge | Schreib drei Dinge auf, die heute gut waren. Klein zählt auch. | ~120
-- 4-7-8-Atmung | 4 Sekunden einatmen, 7 halten, 8 ausatmen. Wiederhole das ruhig. | 120
-- Ab ins Bett | Gut gemacht. Der Rest des Abends gehört dir. | 0
+R abend-runterfahren | Abends runterfahren | Gesundheit | Besser schlafen | daily | medium | moon | Eine halbe Stunde zwischen Tag und Bett. Kernstück ist die Liste für morgen.
+! passt: Du bist abends müde, aber der Kopf arbeitet weiter.
+! warum: In einem Schlaflabor-Versuch mit 57 Erwachsenen schrieben die einen fünf Minuten auf, was in den nächsten Tagen ansteht, die anderen, was sie schon erledigt hatten. Mit der Liste für morgen schliefen sie im Schnitt gut neun Minuten schneller ein.
+! kurz: Nur die Liste für morgen.
+! quelle: Scullin u. a. 2018, Schlaflabor-Studie | https://pmc.ncbi.nlm.nih.gov/articles/PMC5758411
+! quelle: Apotheken Umschau, Schlafstörungen | https://www.apotheken-umschau.de/gesund-bleiben/schlaf/kognitive-verhaltenstherapie-bei-chronischen-schlafstoerungen-wann-sinnvoll-1018963.html
+! stand: 2026-12-23
+- Handy parken | Wecker stellen, dann zum Laden in einen anderen Raum. | 0
+- Liste für morgen | Schreib auf, was ansteht. Konkret: „Vermieter wegen Heizung anrufen“ statt „Wohnung“. | 300
+- Schlafzimmer lüften | Zum Schlafen werden meist etwa 18 Grad empfohlen. | 0
+- Bettfertig machen | Bei gedimmtem Licht, ohne Eile. | ~600
+- Etwas Ruhiges | Lesen oder Musik. Ins Bett gehst du erst, wenn du wirklich müde bist. | ~900
 
-R bildschirm-pause | Bildschirm-Pause | Gesundheit | Mehr Energie | daily | easy | eye | Zwei Minuten, die Augen, Nacken und Kopf zwischendurch durchatmen lassen.
-- Aufstehen | Steh auf und streck dich einmal lang nach oben. | 0
-- In die Ferne schauen | Schau aus dem Fenster auf etwas, das weit weg ist. | 20
-- Schultern kreisen | Langsam nach hinten kreisen, dann nach vorn. | 30
-- Ein Glas Wasser | Trink ein Glas Wasser, bevor du dich wieder setzt. | 0
-- Drei tiefe Atemzüge | Tief in den Bauch atmen, lang ausatmen. | 30
+P schlafrhythmus | Schlafrhythmus neu aufbauen | Gesundheit | Besser schlafen | - | - | moon-star | Rund vier Wochen, in denen eine feste Aufstehzeit den Takt vorgibt.
+! passt: Du schläfst unregelmäßig oder liegst oft wach. Bei starker Tagesmüdigkeit trotz genug Schlaf lieber direkt in die Praxis.
+! warum: Feste Zeiten und das Bett nur zum Schlafen sind Bausteine der Verhaltenstherapie bei Schlafstörungen. Der Plan ist die Selbsthilfe-Version davon und ersetzt keine Behandlung.
+! quelle: Apotheken Umschau, Schlafstörungen | https://www.apotheken-umschau.de/gesund-bleiben/schlaf/kognitive-verhaltenstherapie-bei-chronischen-schlafstoerungen-wann-sinnvoll-1018963.html
+! stand: 2026-12-23
+- Eine Woche Schlafprotokoll führen | easy | none | | Morgens vier Angaben: wann im Bett, ungefähr eingeschlafen, wie oft wach, wann aufgestanden. Schätzen reicht, nachts nicht auf die Uhr sehen.
+- Feste Aufstehzeit festlegen | easy | none | | Eine Zeit, die an Arbeitstagen und am Wochenende geht. Sie ist wichtiger als die Zeit, zu der du ins Bett gehst.
+- Schlafzimmer umräumen | easy | none | | Arbeit, Fernseher und Handy raus. Das Bett soll nur noch mit Schlaf und Sex verbunden sein.
+- Zwei Wochen zur festen Zeit aufstehen | hard | none | | Kein Mittagsschlaf. Wenn du nachts etwa 15 Minuten wach liegst: aufstehen, anderer Raum, etwas Eintöniges tun, erst müde zurück.
+- Noch eine Woche Protokoll führen und vergleichen | easy | none | | Schläfst du schneller ein? Bist du seltener wach? Bleib bei dem, was geholfen hat.
+- Entscheiden, ob du dir Hilfe holst | easy | none | | Hausarztpraxis, wenn es nach etwa einem Monat nicht besser ist, besonders bei drei oder mehr schlechten Nächten pro Woche und Erschöpfung am Tag.
 
-R kopf-frei | Kopf frei in 5 Minuten | Gesundheit | Weniger Stress | daily | easy | wind | Wenn alles gleichzeitig zu viel ist: kurz sortieren, dann weitermachen.
-- Box-Atmung | 4 Sekunden ein, 4 halten, 4 aus, 4 halten. | 60
-- Alles rausschreiben | Schreib auf, was dir gerade im Kopf herumgeht. Ohne Ordnung, ohne Bewertung. | 120
-- Eine Sache wählen | Markiere die eine Sache, die jetzt am meisten hilft. | 0
-- Schultern lockern | Schultern hochziehen, halten, fallen lassen. Dreimal. | 20
-- Los | Fang mit der markierten Sache an, nur fünf Minuten. | 0
+R ruecken-kraeftigen | Rücken stärken am Boden | Gesundheit | Rücken stärken | weekly:1,3,5 | medium | stretch | Fünf Übungen für Bauch, Rücken und Becken. Du brauchst nur eine Matte.
+! passt: Der Rücken meldet sich öfter, zum Beispiel vom Sitzen. Nicht bei Taubheit, Lähmung, Fieber oder Problemen auf der Toilette: dann sofort ärztlich abklären.
+! warum: Bei anhaltenden Kreuzschmerzen ist Bewegung laut über 200 Studien die wirksamste Behandlung. Dazu zählen Übungen, die Bauch, Rücken und Becken stabilisieren. Welche Form du wählst, ist weniger wichtig als dranzubleiben.
+! kurz: Vierfüßler diagonal und Beckenheben.
+! quelle: gesundheitsinformation.de, Rücken- und Kreuzschmerzen | https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html
+! quelle: Techniker Krankenkasse, Ganzkörperübungen | https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/training/krafttraining-fit-ohne-geraete/kraeftigungsuebungen-2004954
+! stand: 2026-12-23
+- Katze-Kuh | Auf Händen und Knien: Rücken langsam rund machen, dann sanft durchhängen lassen. | 60
+- Vierfüßler diagonal | Rechten Arm und linkes Bein strecken, zwei Sekunden halten, wechseln. Zweimal acht pro Seite. Das Becken kippt nicht. | ~150
+- Beckenheben | Auf dem Rücken, Füße aufgestellt. Hüfte hoch, bis Knie, Hüfte und Schultern eine Linie bilden. Zweimal zwölf. | ~120
+- Unterarmstütz | Dreimal 10 Sekunden. Klappt das sauber, steigere dich nach und nach auf 30. | ~90
+- Seitstütz | Dreimal 10 Sekunden pro Seite. Leichter mit den Knien am Boden. | ~120
 
-R mittagstief | Mittagstief-Reset | Gesundheit | Mehr Energie | weekly:1,2,3,4,5 | easy | sun | Fünf Minuten gegen das Loch nach dem Mittagessen.
-- Fenster auf | Frische Luft rein, kurz tief durchatmen. | 0
-- Kurz gehen | Ein paar Minuten gehen, Treppe statt Aufzug zählt doppelt. | 300
-- Wasser trinken | Ein großes Glas Wasser. | 0
-- Augen schließen | Eine Minute einfach nur sitzen und atmen. | 60
+R bildschirm-pause | Fünf Minuten gehen | Gesundheit | Weniger sitzen | weekly:1,2,3,4,5 | easy | footprints | Eine Gehpause am Arbeitstag, am besten in der Mitte deiner längsten Sitzstrecke.
+! passt: Du sitzt mehrere Stunden am Stück.
+! warum: Kurze Pausen bis zehn Minuten machen im Schnitt etwas wacher und weniger müde, das zeigt eine Auswertung mit gut 2.300 Menschen. In einem kleinen Versuch mit 11 Personen senkten fünf Minuten Gehen pro halbe Stunde auch Blutzucker und Blutdruck.
+! kurz: Einmal Treppe runter und wieder hoch.
+! quelle: Albulescu u. a. 2022, Auswertung zu kurzen Pausen | https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/
+! quelle: Columbia University, Gehpausen beim Sitzen | https://www.cuimc.columbia.edu/node/25711
+! stand: 2026-12-23
+- Aufstehen und losgehen | Flur, Treppe, einmal um den Block. Das Handy bleibt liegen. | 300
+- Wasser auffüllen | Auf dem Rückweg. | ~30
+- Anders weitermachen | Fünf Minuten im Stehen oder mit einer anderen Aufgabe wieder einsteigen. | 0
 
-R sanft-aufwachen | Sanft aufwachen | Gesundheit | Besser aufwachen | daily | easy | sunrise | Vom Wecker zum wachen Kopf, ohne Handy als erste Amtshandlung.
-- Einmal aufsetzen | Füße auf den Boden, sobald der Wecker klingelt. | 0
-- Strecken | Arme lang nach oben, dann zu beiden Seiten. | 30
-- Licht rein | Vorhang auf oder Lampe an. | 0
-- Wasser trinken | Ein Glas, das du dir abends schon hingestellt hast. | 0
-- Handy später | Erst anziehen, dann Nachrichten. | ~240
+R gesund-vorkochen | Ofengemüse für drei Tage | Gesundheit | Besser essen | weekly:7 | medium | salad | Ein Blech, ein Topf, drei Mittagessen. Rund eine Stunde, davon die Hälfte Wartezeit.
+! passt: Mittags wird es sonst oft Bäcker oder Lieferdienst.
+! warum: Das Rezept folgt den Empfehlungen: viel Gemüse und Hülsenfrüchte, die mindestens einmal pro Woche auf den Tisch sollen. Drei Portionen, weil Vorgekochtes gekühlt in zwei bis drei Tagen gegessen sein sollte.
+! kurz: Nur das Blech. Dazu Brot statt Reis.
+! quelle: Bundesinstitut für Risikobewertung, Vorkochen | https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/
+! quelle: gesund.bund.de, Gesunde Ernährung | https://gesund.bund.de/gesunde-ernaehrung
+! stand: 2026-12-23
+- Ofen auf 200 Grad | Umluft 180. Blech mit Backpapier belegen. | ~60
+- Gemüse schneiden | Etwa ein Kilo, was da ist: Paprika, Zucchini, Möhren, Zwiebeln. Harte Sorten kleiner schneiden als weiche. | ~720
+- Aufs Blech | Zwei Dosen Kichererbsen abgießen und dazugeben. Drei Esslöffel Öl, Salz, Paprikapulver, mischen. | ~240
+- Backen und Reis kochen | 225 Gramm Reis für drei Portionen. Das Gemüse nach der Hälfte wenden. | 1800
+- Soße rühren | 200 Gramm Joghurt, Saft einer halben Zitrone, Salz. Getrennt aufbewahren. | ~180
+- Portionieren und kühlen | In flache Dosen füllen, dann kühlt es schneller. In den Kühlschrank, sobald es nicht mehr dampft. | ~300
+- Beschriften | Datum drauf. Beim Aufwärmen muss alles richtig heiß werden, mindestens 70 Grad für zwei Minuten. | ~60
 
-R ruecken-pause | Rücken-Pause | Gesundheit | Rücken entlasten | daily | easy | stretch | Fünf ruhige Bewegungen am Boden. Nur so weit, wie es sich gut anfühlt.
-- Knie zur Brust | Auf dem Rücken liegen, beide Knie sanft heranziehen. | 40
-- Becken kippen | Unteren Rücken in den Boden drücken, wieder lösen. Langsam. | 45
-- Beine zur Seite | Knie zusammen nach rechts sinken lassen, Schultern bleiben liegen. Dann links. | 60
-- Stellung des Kindes | Auf die Fersen setzen, Arme nach vorn, Stirn ablegen. | 60
-- Langsam aufrollen | Über die Seite aufstehen, ohne Schwung. | 20
+P gesund-check | Vorsorge auf Stand bringen | Gesundheit | Vorsorge | - | - | stethoscope | Einmal prüfen, was dir in deinem Alter zusteht, und die Termine vereinbaren.
+! passt: Du weißt nicht genau, wann du zuletzt bei welcher Untersuchung warst.
+! warum: Was die gesetzliche Kasse zahlt, hängt von Alter und Geschlecht ab. Die Hinweise nennen die wichtigsten Grenzen. Ob du eine Untersuchung machst, entscheidest du.
+! quelle: gesund.bund.de, Krebsfrüherkennung | https://gesund.bund.de/krebsfrueherkennung
+! quelle: Verbraucherzentrale, Früherkennung | https://www.verbraucherzentrale.de/wissen/gesundheit-pflege/krankenversicherung/frueherkennung-von-krankheiten-kostenlose-gesundheitschecks-10429
+! quelle: Verbraucherzentrale NRW, Bonusheft | https://www.verbraucherzentrale.nrw/wissen/gesundheit-pflege/aerzte-und-kliniken/bonusheft-beim-zahnarzt-pflegen-lohnt-sich-67372
+! stand: 2026-12-23
+- Aufschreiben, wann du zuletzt wo warst | easy | none | | Hausarzt, Zahnarzt, Haut, Gynäkologie oder Urologie. Unsicher? Die Praxis sagt es dir am Telefon.
+- Gesundheits-Check-up vereinbaren | easy | none | | Zwischen 18 und 34 einmal, ab 35 alle drei Jahre. Impfpass mitnehmen und Auffrischungen gleich ansprechen.
+- Zahnkontrolle vereinbaren und Bonusheft mitnehmen | easy | none | | Ein Stempel pro Jahr. Nach fünf lückenlosen Jahren zahlt die Kasse 70 statt 60 Prozent Zuschuss zum Zahnersatz, nach zehn Jahren 75.
+- Krebsfrüherkennung für dein Alter klären | medium | none | | Haut ab 35 alle zwei Jahre. Darm ab 50. Gebärmutterhals ab 20, Brust abtasten ab 30, Mammografie von 50 bis 75. Prostata ab 45.
+- Nächste Termine gleich in den Kalender | easy | none | | Trag ein, wann die nächste Runde fällig ist. Dann musst du dir nichts merken.
 
-R spaziergang | Spaziergang ohne Ziel | Gesundheit | Mehr Energie | weekly:2,4,7 | easy | footprints | Zwanzig Minuten draußen. Kein Training, kein Podcast, einfach gehen.
-- Schuhe an | Jacke, Schlüssel, los. | ~120
-- Gehen | Bieg ab, wo du sonst nie abbiegst. | 1200
-- Drei Dinge bemerken | Was hast du gesehen, gehört, gerochen? | 0
-
-R gesund-vorkochen | Vorkochen für drei Tage | Gesundheit | Besser essen | weekly:7 | medium | salad | Einmal kochen, dreimal gut essen.
-- Gericht wählen | Etwas, das sich aufwärmen lässt: Curry, Suppe, Ofengemüse. | ~180
-- Zutaten bereitstellen | Alles auf die Arbeitsfläche, bevor der Herd angeht. | ~300
-- Kochen | Gleich die dreifache Menge. | ~2400
-- Portionieren | In Dosen füllen und abkühlen lassen. | ~300
-- Beschriften | Datum drauf, ab in den Kühlschrank. | ~60
-
-P gesund-check | Gesundheits-Check im Jahr | Gesundheit | Vorsorge | - | - | stethoscope | Die Termine, die man gern vor sich herschiebt, einmal sauber erledigt.
-- Hausarzt-Check-up vereinbaren | medium | none |
-- Zahnarzt-Kontrolle vereinbaren | easy | none |
-- Impfpass prüfen | easy | none |
-- Augen oder Haut checken lassen | medium | none |
-- Medikamente und Hausapotheke durchsehen | easy | none |
+P rauchfrei | Rauchfrei in zehn Tagen starten | Gesundheit | Rauchfrei werden | - | - | wind | Eine Woche beobachten, ein fester Stopptag, dann die ersten Wochen überstehen.
+! passt: Du willst aufhören und hast in den nächsten zehn Tagen keine Ausnahmesituation.
+! warum: Der Ablauf folgt der Broschüre des Bundesinstituts für Öffentliche Gesundheit: erst verstehen, wann du rauchst, dann an einem festen Tag ganz aufhören statt langsam zu reduzieren.
+! quelle: „Ja, ich werde rauchfrei“, Broschüre des BIÖG | https://www.uni-wuerzburg.de/fileadmin/99122100/2025/ja__ich_werde_rauchfrei_bioeg.pdf
+! quelle: Deutsches Krebsforschungszentrum, Tipps zum Rauchstopp | https://www.dkfz.de/fileadmin/user_upload/Krebspraevention/Download/pdf/Infografiken_und_Faltblaetter/2026_10-hilfreiche-Tipps-damit-der-Rauchstopp-gelingt.pdf
+! stand: 2026-12-23
+- An drei Tagen jede Zigarette notieren | easy | none | | Zwei Arbeitstage, ein freier Tag. Uhrzeit, Situation und wie wichtig sie war, von 0 bis 5.
+- Stopptag festlegen | easy | none | | Innerhalb der nächsten zehn Tage. Erzähl zwei Menschen davon.
+- Für die drei wichtigsten Zigaretten einen Ersatz planen | medium | none | | Aus deinen Notizen: Was machst du stattdessen nach dem Essen, beim Kaffee, in der Pause? Ein Glas Wasser, ein paar Schritte, jemanden anrufen.
+- Unterstützung klären | easy | none | | Kostenlose Beratung: 0800 8313131. Nikotinersatz oder Medikamente besprichst du in der Hausarztpraxis oder Apotheke.
+- Am Vorabend alles wegwerfen | easy | none | | Zigaretten, Feuerzeuge, Aschenbecher. Auch die Reserve im Auto.
+- Stopptag: keine einzige | hard | none | | Die ersten zwei Tage sind meist die schwersten. Das Verlangen kommt plötzlich und geht auch wieder.
+- Zehn Tage schaffen | hard | none | | Danach sind die Entzugssymptome oft deutlich schwächer. Vorsicht mit Alkohol, da fällt das Nein schwerer.
+- Einen Monat rauchfrei | hard | none | | Doch eine geraucht? Rest wegwerfen, Auslöser notieren, sofort weitermachen. Rechne aus, was du gespart hast.
 
 ## Sport
-R mobility-morgen | Mobility am Morgen | Sport | Beweglich bleiben | daily | easy | stretch | Sieben Minuten, die den Körper aufwecken, bevor der Tag losgeht.
-- Nacken kreisen | Langsam und klein, erst rechts, dann links herum. | 30
-- Katze-Kuh | Im Vierfüßlerstand Rücken rund machen, dann sanft durchhängen lassen. | 45
-- Hüftöffner | Großer Ausfallschritt, hinteres Knie am Boden, Hüfte nach vorn schieben. Seite wechseln. | 60
-- Tiefe Hocke | Füße hüftbreit, tief in die Hocke, Ellbogen drücken die Knie sanft nach außen. | 45
-- Brustöffner | Unterarm an den Türrahmen, Oberkörper leicht wegdrehen. Seite wechseln. | 45
-- Vorbeuge | Knie leicht gebeugt, Oberkörper locker hängen lassen. | 45
+R kraft-einstieg | Kraft für den Einstieg | Sport | Kraft aufbauen | weekly:1,4 | easy | dumbbell | Fünf Übungen, zwei Sätze, eine Viertelstunde. Mit Stuhl, Tisch und Rucksack.
+! passt: Du fängst neu an oder nach langer Pause wieder.
+! warum: Für Einsteiger*innen bringt schon eine Einheit pro Woche über acht bis zwölf Wochen messbar Kraft. Empfohlen sind auf Dauer zwei Tage. Die Übungen decken Beine, Drücken, Ziehen und Rumpf ab.
+! kurz: Je ein Satz statt zwei.
+! quelle: Überblick zu Krafttraining mit kleinem Umfang, 2024 | https://pmc.ncbi.nlm.nih.gov/articles/PMC10933173
+! quelle: gesund.bund.de, Bewegungsempfehlungen | https://gesund.bund.de/en/healthy-through-exercise
+! stand: 2026-12-23
+- Aufwärmen | Auf der Stelle gehen, Arme kreisen, fünf lockere Kniebeugen. | 120
+- Vom Stuhl aufstehen | Zweimal 8 bis 12, ohne Schwung und ohne Hände. Schaffst du zweimal 15, setz dich nicht mehr ganz ab. | ~150
+- Liegestütz an der Tischkante | Zweimal 8 bis 12. Der Tisch muss fest stehen. Zu leicht? Nimm eine niedrigere Kante. | ~150
+- Rudern mit Rucksack | Pack ein paar Bücher ein. Eine Hand auf den Stuhl stützen, Rucksack zur Hüfte ziehen. Zweimal 10 pro Seite. | ~180
+- Beckenheben | Auf dem Rücken, Hüfte anheben, oben zwei Sekunden halten. Zweimal 12. | ~120
+- Unterarmstütz | Zweimal so lange, wie die Hüfte nicht durchhängt. 20 Sekunden sind ein guter Anfang. | ~90
+- Werte notieren | Wiederholungen und Gewicht. Nächstes Mal eine mehr. | ~30
 
-R bodyweight-basics | Bodyweight-Basics | Sport | Kraft aufbauen | weekly:1,3,5 | hard | dumbbell | Ein Ganzkörper-Workout ohne Geräte, das in jedes Wohnzimmer passt.
-- Aufwärmen | Hampelmänner oder auf der Stelle laufen. | 60
-- Kniebeugen | 15 Wiederholungen. Gewicht auf den Fersen, Brust aufrecht. | ~90
-- Liegestütze | 10 Wiederholungen. Auf den Knien ist genauso gut. | ~90
-- Ausfallschritte | 10 pro Seite, langsam und kontrolliert. | ~120
-- Unterarmstütz | Körper gerade wie ein Brett, ruhig weiteratmen. | 40
-- Glute Bridge | 15 Wiederholungen, oben kurz halten. | ~90
-- Ausschütteln | Arme und Beine locker ausschütteln. Stark. | 20
+R bodyweight-basics | Ganzkörper in drei Runden | Sport | Kraft aufbauen | weekly:1,3,5 | hard | flame | Fünf Übungen ohne Pause, dann durchatmen. Drei Runden, eine halbe Stunde.
+! passt: Zwölf saubere Liegestütze am Boden sind für dich machbar.
+! warum: Jede Runde trainiert Beine, Drücken, Ziehen und Rumpf, damit nichts zu kurz kommt. Mehr Kraft gibt es nur, wenn es mit der Zeit schwerer wird, darum die Steigerung am Ende.
+! kurz: Zwei Runden statt drei.
+! quelle: Überblick zu Krafttraining mit kleinem Umfang, 2024 | https://pmc.ncbi.nlm.nih.gov/articles/PMC10933173
+! stand: 2026-12-23
+- Aufwärmen | Hampelmänner, Armkreisen, tiefe Hocke halten. | 180
+- Runde 1 | 15 Kniebeugen, 10 Liegestütze, 10 Ausfallschritte rückwärts pro Seite, 10-mal Rudern mit Rucksack pro Seite, 30 Sekunden Seitstütz pro Seite. | ~360
+- Pause | Gehen, trinken. | 90
+- Runde 2 | Gleiche Übungen. Lieber zwei Wiederholungen weniger als unsauber. | ~360
+- Pause | Gehen, trinken. | 90
+- Runde 3 | Letzte Runde. Hör auf, wenn die Technik nachlässt. | ~360
+- Steigerung festlegen | Alles geschafft? Beim nächsten Mal Kniebeugen drei Sekunden absenken oder mehr Gewicht in den Rucksack. | ~60
 
-R lauf-ritual | Lauf-Ritual | Sport | Ausdauer | weekly:2,4,6 | medium | footprints | Vom Sofa zur Haustür, ohne lange zu verhandeln.
-- Umziehen | Laufsachen an, Schuhe zu. Der schwerste Schritt ist geschafft. | ~300
-- Mobilisieren | Fußgelenke kreisen, Knie heben, Arme schwingen. | 60
-- Laufen | Starte deine Uhr oder App. Locker genug, dass du noch reden könntest. | ~1500
-- Auslaufen | Die letzten Minuten ganz langsam gehen. | 120
-- Waden dehnen | An einer Wand abstützen, jede Seite. | 60
-- Trinken | Wasser auffüllen und kurz notieren, wie es sich angefühlt hat. | ~60
-
-R schreibtisch-stretch | Schreibtisch-Stretch | Sport | Beweglich bleiben | weekly:1,2,3,4,5 | easy | armchair | Für alle, die zu lange sitzen: fünf Dehnungen direkt am Platz.
-- Seitliche Dehnung | Arm über den Kopf, sanft zur Seite neigen. Dann wechseln. | 30
-- Nacken | Ohr Richtung Schulter, die andere Schulter bleibt unten. Seite wechseln. | 30
-- Brust öffnen | Hände hinter dem Rücken verschränken, Brust nach vorn. | 20
-- Drehsitz | Aufrecht sitzen, Oberkörper zur Stuhllehne drehen. Beide Seiten. | 30
-- Handgelenke | Finger sanft nach hinten ziehen, dann nach unten. | 20
-
-R kraft-einstieg | Kraft für den Einstieg | Sport | Kraft aufbauen | weekly:1,4 | easy | dumbbell | Zehn Minuten für alle, die gerade erst oder wieder anfangen.
-- Auf der Stelle gehen | Arme mitnehmen, warm werden. | 60
-- Aufstehen und hinsetzen | Zehnmal vom Stuhl hoch und langsam zurück. | ~90
-- Liegestütze an der Wand | Zehn Stück. Je weiter die Füße weg, desto schwerer. | ~60
-- Pause | Durchatmen, etwas trinken. | 45
-- Hüfte heben | Auf dem Rücken liegen, Hüfte zehnmal anheben. | ~60
-- Arm und Bein | Im Vierfüßlerstand rechten Arm und linkes Bein strecken, dann wechseln. | 60
-- Noch eine Runde? | Wenn es sich gut anfühlt, die drei Übungen noch einmal. | ~180
-
-R kraft-zirkel | Kraft-Zirkel | Sport | Kraft aufbauen | weekly:1,3,5 | hard | flame | Drei Runden für alle, denen die Basics zu leicht geworden sind.
-- Aufwärmen | Hampelmänner, Armkreisen, tiefe Hocke. | 120
-- Runde 1 | 15 Ausfallschritte pro Seite, 15 Liegestütze, 40 Sekunden Unterarmstütz. | ~240
-- Pause | Locker gehen, trinken. | 90
-- Runde 2 | Gleiche Übungen, sauber vor schnell. | ~240
-- Pause | Locker gehen, trinken. | 90
-- Runde 3 | Letzte Runde. Weniger Wiederholungen sind völlig in Ordnung. | ~240
-- Ausdehnen | Oberschenkel, Brust, Hüfte. | 180
-
-R yoga-abend | Yoga am Abend | Sport | Beweglich bleiben | weekly:2,5 | easy | flower | Eine ruhige Viertelstunde, um aus dem Kopf in den Körper zu kommen.
-- Ankommen | Im Schneidersitz sitzen, ruhig atmen. | 90
-- Katze-Kuh | Mit dem Atem den Rücken runden und strecken. | 90
-- Herabschauender Hund | Hüfte hoch, Knie dürfen gebeugt bleiben. | 60
-- Tiefer Ausfallschritt | Hinteres Knie am Boden. Beide Seiten. | 120
-- Sitzende Vorbeuge | Lang werden, dann nach vorn sinken. | 90
-- Drehung im Liegen | Knie zur Seite, Blick zur anderen. Beide Seiten. | 120
-- Endentspannung | Flach liegen, nichts tun. | 240
-
-R intervall-lauf | Laufen und Gehen | Sport | Ausdauer | weekly:2,4,6 | medium | footprints | Für den Einstieg ins Laufen: kurze Laufstücke, dazwischen gehen.
+R intervall-lauf | Laufen und Gehen | Sport | Laufen | weekly:2,4,6 | medium | footprints | Die erste Woche des bekannten Einsteigerprogramms: kurze Laufstücke, dazwischen gehen.
+! passt: Du bist lange nicht gelaufen. Danach geht es mit dem Zielplan „30 Minuten am Stück laufen“ weiter.
+! warum: Das Programm „Couch to 5K“ des britischen Gesundheitsdienstes NHS beginnt genau so. Zwischen zwei Läufen liegt immer ein Ruhetag.
+! kurz: Vier Laufstücke statt acht.
+! quelle: NHS, Couch to 5K | https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan
+! stand: 2026-12-23
 - Einlaufen | Zügig gehen. | 300
-- Erstes Laufstück | Langsam genug, dass du noch reden kannst. | 60
-- Gehen | Puls runterkommen lassen. | 120
-- Zweites Laufstück | Gleiches Tempo. | 60
-- Gehen | Weiteratmen. | 120
-- Drittes Laufstück | Noch einmal. | 60
-- Gehen | Schultern locker. | 120
-- Viertes Laufstück | Das letzte. | 60
-- Auslaufen | Ruhig nach Hause gehen. | 300
+- Acht Laufstücke | 1 Minute laufen, 1½ Minuten gehen, bis du achtmal gelaufen bist. So langsam, dass du noch in ganzen Sätzen reden kannst. | 1110
+- Auslaufen | Ruhig gehen. | 300
 
-P fit-im-alltag | Fit im Alltag | Sport | Bewegung | - | - | dumbbell | Bewegung ohne Fitnessstudio-Pflicht: Schritte jeden Tag, Training dreimal pro Woche.
-- 8.000 Schritte | medium | daily |
-- 30 Minuten Training | hard | weekly | 1,3,5
-- 10 Minuten Dehnen | easy | weekly | 2,4,6
+R lauf-ritual | Lockerer Lauf | Sport | Laufen | weekly:2,6 | medium | footprints | 35 Minuten in einem Tempo, bei dem du dich noch unterhalten könntest.
+! passt: Du kannst 20 Minuten am Stück laufen und willst dranbleiben.
+! warum: Zweimal eine gute halbe Stunde deckt rund die Hälfte der empfohlenen 150 Minuten Bewegung pro Woche. Der Rest darf Radfahren oder zügiges Gehen sein.
+! kurz: 15 Minuten laufen statt 25.
+! quelle: gesund.bund.de, Bewegungsempfehlungen | https://gesund.bund.de/en/healthy-through-exercise
+! stand: 2026-12-23
+- Losgehen | Fünf Minuten zügig gehen statt dehnen. | 300
+- Laufen | Sprich zwischendurch einen ganzen Satz laut. Geht das nicht, bist du zu schnell. | 1500
+- Ausgehen | Langsam gehen, bis der Atem ruhig ist. | 300
 
-P team-saison | Team-Saison | Sport | Gemeinsam | - | - | trophy | Für Vereine und Teams: die kleinen Aufgaben rund ums Training fair verteilt.
-- Trikots waschen | medium | weekly | 1
-- Fahrgemeinschaft fürs Wochenende klären | easy | weekly | 4
-- Getränke und Bälle mitbringen | easy | weekly | 6
-- Trainingszeiten im Gruppenchat bestätigen | easy | weekly | 1
+R mobility-morgen | Acht Minuten beweglich | Sport | Beweglich bleiben | daily | easy | stretch | Einmal durch alle großen Gelenke, von der Wirbelsäule bis zu den Fußgelenken.
+! passt: Du fühlst dich morgens oder nach langem Sitzen steif.
+! warum: Jede Übung bewegt ein Gelenk, das beim Sitzen kaum etwas zu tun hat: Hüfte, Brustwirbelsäule, Schultern, Fußgelenke. Bewegen statt halten, darum geht es auch kalt.
+! kurz: Katze-Kuh und tiefe Hocke.
+! erfahrung: Bewährte Übungen aus dem Mobilitätstraining. Eine bestimmte Reihenfolge ist nicht untersucht.
+! stand: 2026-12-23
+- Katze-Kuh | Auf Händen und Knien Rücken runden und strecken, im Tempo deines Atems. | 60
+- Brustkorb drehen | Im Vierfüßlerstand eine Hand an den Hinterkopf, Ellbogen Richtung Decke öffnen. Nach der Hälfte wechseln. | 90
+- Hüfte öffnen | Großer Ausfallschritt, hinteres Knie am Boden, Becken nach vorn schieben und wieder lösen. Nach der Hälfte wechseln. | 90
+- Tiefe Hocke | Fersen am Boden, sonst ein Buch darunterlegen. Sanft von Seite zu Seite wippen. | 60
+- Knie zur Wand | Fuß eine Handbreit vor die Wand, Knie nach vorn schieben, Ferse bleibt unten. Nach der Hälfte wechseln. | 90
+- Schultern an der Wand | Rücken an die Wand, Unterarme anlegen und langsam nach oben schieben. | 60
 
-P fuenf-km | Von null auf 5 Kilometer | Sport | Ausdauer | - | - | footprints | In acht Etappen vom Spaziergang zum ersten 5-km-Lauf. Du bestimmst, wie lange eine Etappe dauert.
-- Laufschuhe raussuchen und Strecke festlegen | easy | none |
-- Dreimal: 1 Minute laufen, 2 Minuten gehen, 6 Runden | medium | none |
-- Dreimal: 2 Minuten laufen, 2 Minuten gehen, 6 Runden | medium | none |
-- Dreimal: 4 Minuten laufen, 2 Minuten gehen, 5 Runden | medium | none |
-- Dreimal: 8 Minuten laufen, 2 Minuten gehen, 3 Runden | hard | none |
-- Zweimal: 15 Minuten am Stück laufen | hard | none |
-- Zweimal: 25 Minuten am Stück laufen | hard | none |
-- 5 Kilometer laufen | hard | none |
+P fuenf-km | 30 Minuten am Stück laufen | Sport | Laufen | - | - | trophy | Neun Wochen, drei Läufe pro Woche, dazwischen immer ein Ruhetag. Am Ende stehen etwa 5 Kilometer.
+! passt: Du fängst bei null an. Mit Herzproblemen oder Beschwerden in den Gelenken vorher ärztlich klären.
+! warum: Das ist der Ablauf von „Couch to 5K“ des britischen Gesundheitsdienstes NHS. Vor und nach jedem Lauf gehst du fünf Minuten. Eine Woche zu wiederholen ist kein Rückschritt.
+! quelle: NHS, Couch to 5K | https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan
+! stand: 2026-12-23
+- Woche 1: dreimal 8 × 1 Minute laufen | medium | none | | Dazwischen 1½ Minuten gehen. Die passende Routine heißt „Laufen und Gehen“.
+- Woche 2: dreimal 6 × 1½ Minuten laufen | medium | none | | Dazwischen 2 Minuten gehen.
+- Woche 3: dreimal 1½, 3, 1½ und 3 Minuten laufen | medium | none | | Nach jedem Laufstück genauso lange gehen, wie du gelaufen bist.
+- Woche 4: dreimal 3, 5, 3 und 5 Minuten laufen | medium | none | | Dazwischen 1½, 2½ und wieder 1½ Minuten gehen.
+- Woche 5: steigern bis 20 Minuten am Stück | hard | none | | Lauf 1: 3 × 5 Minuten mit 3 Minuten Gehen. Lauf 2: 2 × 8 Minuten mit 5 Minuten Gehen. Lauf 3: 20 Minuten ohne Pause.
+- Woche 6: steigern bis 25 Minuten am Stück | hard | none | | Lauf 1: 5, 8 und 5 Minuten, dazwischen 3 Minuten gehen. Lauf 2: 2 × 10 Minuten mit 3 Minuten Gehen. Lauf 3: 25 Minuten ohne Pause.
+- Woche 7: dreimal 25 Minuten laufen | hard | none | | Ab jetzt ohne Gehpausen.
+- Woche 8: dreimal 28 Minuten laufen | hard | none | | Das Tempo bleibt gleich, nur die Zeit wächst.
+- Woche 9: dreimal 30 Minuten laufen | hard | none | | Wie weit du kommst, hängt vom Tempo ab. 5 Kilometer in 30 Minuten sind 6 Minuten pro Kilometer.
+
+P erster-liegestuetz | Der erste saubere Liegestütz | Sport | Kraft aufbauen | - | - | dumbbell | Von der Tischkante bis zum Boden, Stufe für Stufe. Geübt wird zwei- bis dreimal pro Woche.
+! passt: Am Boden klappt noch keiner oder nur mit hängender Hüfte.
+! warum: Je höher die Hände, desto weniger Gewicht musst du drücken. So trainierst du von Anfang an die ganze Bewegung statt einer Ersatzübung.
+! erfahrung: Übliche Steigerung aus dem Training mit dem eigenen Körpergewicht. Wie lange eine Stufe dauert, ist sehr verschieden.
+! stand: 2026-12-23
+- Startstufe finden | easy | none | | Probier Wand, Tischkante, Stuhlkante. Richtig ist die niedrigste Höhe, bei der acht saubere gelingen.
+- Tischkante: 3 × 12 schaffen | medium | none | | Körper gerade, Ellbogen schräg nach hinten, Brust bis an die Kante. Zwei Minuten Pause zwischen den Sätzen.
+- Stuhl oder Sofakante: 3 × 10 schaffen | medium | none | | Stuhl an die Wand stellen, damit er nicht rutscht.
+- Langsam ablassen: 3 × 5 am Boden | hard | none | | Oben starten, in fünf Sekunden absenken, über die Knie wieder hoch.
+- Ersten Liegestütz am Boden machen | hard | none | | Lass dich filmen: Die Hüfte bleibt in einer Linie, die Brust kommt knapp über den Boden.
+
+P team-saison | Dienste für die Mannschaft | Sport | Im Team | - | - | users | Was rund um Training und Spieltag anfällt, sichtbar für alle. Zum Verteilen in eurer Gruppe.
+! passt: Bei euch hängt alles an ein oder zwei Leuten.
+! warum: Jede Aufgabe hat einen festen Tag und beschreibt, wann sie erledigt ist. Das erspart Nachfragen im Chat. Tage an euren Trainingsplan anpassen.
+! erfahrung: Typische Aufgaben im Amateursport.
+! stand: 2026-12-23
+- Zu- und Absagen fürs Wochenende einsammeln | easy | weekly | 3 | Fertig, wenn von allen eine Antwort da ist und die Trainerin oder der Trainer die Liste hat.
+- Fahrten zum Auswärtsspiel klären | easy | weekly | 4 | Fertig, wenn jede Person einen Platz hat und Treffpunkt und Uhrzeit im Chat stehen.
+- Bälle, Leibchen und Erste-Hilfe-Tasche prüfen | easy | weekly | 5 | Kühlpacks und Tape nachfüllen, Bälle aufpumpen.
+- Trikots waschen | medium | weekly | 1 | Fertig, wenn der Satz vollständig und trocken in der Tasche liegt.
 
 ## Arbeit
-R deep-work | Deep-Work-Block | Arbeit | Fokus | weekly:1,2,3,4,5 | hard | target | 25 Minuten echte Konzentration auf eine Sache. Danach fühlt sich der Tag anders an.
-- Ziel in einem Satz | Schreib auf, was nach diesem Block fertig sein soll. | 0
-- Störungen aus | Handy umdrehen, Nicht stören an, Benachrichtigungen aus. | 0
-- Nur ein Fenster | Schließ alles, was du für die Aufgabe nicht brauchst. | 0
-- Fokus | Nur diese eine Sache. Wenn dir etwas einfällt, notier es und mach weiter. | 1500
-- Pause | Aufstehen, Wasser holen, aus dem Fenster schauen. | 300
-- Stand festhalten | Notier in einem Satz, wo du stehst und was als Nächstes kommt. | 0
+R deep-work | Ein Fokusblock | Arbeit | Fokus | weekly:1,2,3,4,5 | hard | target | 45 Minuten an einer Sache, danach eine richtige Pause.
+! passt: Es gibt eine Aufgabe, die Nachdenken braucht und immer wieder verrutscht.
+! warum: Bei anspruchsvollen Aufgaben bringen Mini-Pausen für die Leistung wenig, längere eher mehr. Darum ein längerer Block und danach zehn Minuten weg vom Bildschirm.
+! kurz: 25 Minuten Fokus, 5 Minuten Pause.
+! quelle: Albulescu u. a. 2022, Auswertung zu kurzen Pausen | https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/
+! stand: 2026-12-23
+- Ergebnis festlegen | Was liegt in 45 Minuten vor? „Einleitung steht“ statt „am Bericht arbeiten“. | ~60
+- Störungen abstellen | Mail und Chat schließen, Handy außer Sicht, Status auf beschäftigt. | ~60
+- Zettel danebenlegen | Fällt dir etwas anderes ein, kommt es auf den Zettel. Nicht nachsehen. | 0
+- Arbeiten | Hängst du fest, schreib auf, was genau unklar ist. | 2700
+- Pause ohne Bildschirm | Aufstehen, rausgehen, etwas trinken. | 600
+- Einstieg fürs nächste Mal | Ein Satz: Hier geht es weiter mit … | ~60
 
-R tagesstart-job | Tagesstart im Job | Arbeit | Klarer Kopf | weekly:1,2,3,4,5 | easy | sunrise | Eine gute Viertelstunde, die dir den restlichen Tag Hektik sparen.
-- Kalender ansehen | Welche Termine stehen an, wo ist freie Zeit? | ~60
-- Top 3 festlegen | Drei Dinge, die heute zählen. Nicht mehr. | ~120
-- Postfach in Ruhe | Nur sichten und sortieren, nicht alles beantworten. | 600
-- Mit Nummer 1 anfangen | Starte die wichtigste Aufgabe, bevor der Tag dich übernimmt. | 0
+R wochenplanung | Wochenabschluss am Freitag | Arbeit | Überblick | weekly:5 | medium | calendar | 25 Minuten, damit am Montag klar ist, womit du anfängst.
+! passt: Deine Woche wird sonst von dem bestimmt, was gerade hereinkommt.
+! warum: Wer festlegt, wann und wo etwas passiert, setzt es häufiger um. Das zeigen viele Studien zu Wenn-dann-Plänen. Darum endet die Runde mit Terminen, nicht mit einer Liste.
+! kurz: Kalender ansehen und einen Termin blocken.
+! quelle: Auswertung zu Wenn-dann-Plänen, 2021 | https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892
+! stand: 2026-12-23
+- Eingänge leeren | Notizen, Mail, Chat: Was davon ist wirklich eine Aufgabe? | ~420
+- Versprechen prüfen | Worauf wartet jemand von dir? Worauf wartest du? | ~240
+- Zwei Wochen vorausschauen | Welche Termine brauchen Vorbereitung? | ~300
+- Drei Ergebnisse wählen | Was soll nächsten Freitag fertig sein? | ~240
+- Termine blocken | Für jedes der drei einen festen Tag und eine Uhrzeit. | ~300
 
-R feierabend | Feierabend-Ritual | Arbeit | Abschalten | weekly:1,2,3,4,5 | easy | log-out | Ein sauberer Schnitt zwischen Arbeit und Freizeit.
-- Offene Punkte notieren | Alles, was noch im Kopf hängt, kommt auf eine Liste. | ~120
-- Morgen vorbereiten | Leg die erste Aufgabe für morgen fest. | ~120
-- Platz aufräumen | Schreibtisch frei, Tassen weg. | 120
-- Laut abschließen | Laptop zu und einmal „Feierabend“ sagen. Ernsthaft, es hilft. | 0
+R feierabend | Feierabend mit Plan | Arbeit | Abschalten | weekly:1,2,3,4,5 | easy | log-out | Fünf Minuten, damit Unerledigtes nicht mit nach Hause kommt.
+! passt: Du denkst abends noch an Aufgaben, die liegen geblieben sind.
+! warum: In einer Studie mit 103 Berufstätigen beschäftigten offene Aufgaben vor allem die, denen die Arbeit sehr wichtig ist. Wer aufschrieb, wann, wo und wie es weitergeht, dachte abends seltener daran.
+! kurz: Nur die wichtigste offene Aufgabe planen.
+! quelle: British Psychological Society über Smit 2015 | https://bps.org.uk/research-digest/heres-simple-way-improve-your-worklife-boundaries
+! stand: 2026-12-23
+- Offenes aufschreiben | Was ist heute nicht fertig geworden? Höchstens fünf Punkte. | ~90
+- Wann, wo, wie | Pro Punkt ein Satz: „Morgen um 10 am Schreibtisch rufe ich Frau Kaya zurück.“ | ~150
+- Morgen ansehen | Erster Termin, erste Aufgabe. | ~30
+- Arbeits-Apps stumm | Mail und Chat auf dem Handy bis morgen aus. | ~30
 
-R wochenplanung | Wochenplanung | Arbeit | Überblick | weekly:5 | medium | calendar | Freitags die Woche abschließen, montags entspannt starten.
-- Erfolge der Woche | Schreib drei Dinge auf, die geklappt haben. | ~180
-- Offenes einsammeln | Was ist liegen geblieben? Alles auf eine Liste. | ~420
-- Nächste Woche ansehen | Termine prüfen, Engpässe erkennen. | ~300
-- Drei Wochenziele | Was soll nächsten Freitag erledigt sein? | ~300
-- Zeit blocken | Trag dir Zeitfenster für die Wochenziele in den Kalender. | ~300
+R lernblock | Lernen durch Abfragen | Arbeit | Lernen | weekly:2,4 | medium | graduation-cap | Eine Dreiviertelstunde, in der du dich mehr abfragst als liest.
+! passt: Du lernst für eine Prüfung oder willst dir etwas dauerhaft merken.
+! warum: Sich selbst abfragen und Pausen von Tagen zwischen den Wiederholungen wirken am besten. Markieren und mehrfaches Lesen bringen wenig, obwohl es fast alle machen.
+! kurz: Nur abfragen, nichts Neues.
+! quelle: Dunlosky u. a., Was beim Lernen wirkt | https://pepper-tmp.oise.utoronto.ca/data/note/221966/Dunlosky_SciAmMind.pdf
+! stand: 2026-12-23
+- Altes abfragen | Karten oder Fragen vom letzten und vorletzten Mal. Erst antworten, dann nachsehen. | 600
+- Neues lesen | Ein Abschnitt. Statt zu markieren, schreib Fragen an den Rand. | 1200
+- Buch zu | Schreib auf, was du noch weißt. | 420
+- Vergleichen | Was fehlte, wird eine neue Karte. | ~300
+- Nächsten Termin setzen | In zwei bis vier Tagen, nicht morgen. | ~30
 
-R postfach-reset | Postfach-Reset | Arbeit | Ordnung | weekly:3 | medium | inbox | Einmal pro Woche das Postfach entrümpeln, statt jeden Tag darin zu ertrinken.
-- Newsletter abbestellen | Drei Newsletter, die du nie liest, abbestellen. | ~180
-- Schnell-Antworten | Alles, was unter zwei Minuten dauert, sofort erledigen. | 600
-- Rest einplanen | Größere Mails als Aufgabe eintragen und archivieren. | ~420
-- Postfach leer | Genieß den Anblick. | 0
+R erfolge-sammeln | Ergebnisse festhalten | Arbeit | Weiterkommen | weekly:5 | easy | trophy | Fünf Minuten Material für das nächste Gehalts- oder Bewerbungsgespräch.
+! passt: Im Jahresgespräch fällt dir sonst nur der letzte Monat ein.
+! warum: Beim Gehalt zählen belegte Beiträge: zusätzliche Aufgaben, Verbesserungen, Weiterbildung. Die sind nach Monaten kaum noch zu rekonstruieren.
+! kurz: Ein Ergebnis, ein Satz.
+! quelle: Arbeiterkammer Wien, Gehalt verhandeln | https://wien.arbeiterkammer.at/beratung/steuerundeinkommen/lohnundgehalt/Verhandeln_ums_Gehalt.html
+! stand: 2026-12-23
+- Woche überfliegen | Kalender und gesendete Mails. | ~90
+- Ein Ergebnis notieren | Vorher, dein Beitrag, nachher. Mit Zahl, wenn es eine gibt. | ~150
+- Lob sichern | Gute Rückmeldung wörtlich kopieren, mit Name und Datum. | ~60
 
-R lernblock | Lernblock | Arbeit | Weiterkommen | weekly:2,4 | medium | graduation-cap | Vierzig Minuten für eine Fähigkeit, die dich weiterbringt.
-- Frage aufschreiben | Was willst du nach diesem Block können oder verstehen? | ~60
-- Ablenkung weg | Handy außer Reichweite. | 0
-- Lernen | Lesen, schauen oder üben. Nur ein Thema. | 1500
-- Ohne Vorlage erklären | Schreib in eigenen Worten auf, was hängen geblieben ist. | ~420
-- Lücke notieren | Was ist noch unklar? Damit startest du beim nächsten Mal. | ~120
+P gehaltsgespraech | Mehr Gehalt verhandeln | Arbeit | Weiterkommen | - | - | message-square | Von der Marktrecherche bis zur schriftlichen Bestätigung, in etwa vier Wochen.
+! passt: Dein Beitrag ist gewachsen oder das letzte Gespräch liegt mehr als ein Jahr zurück.
+! warum: Der Plan folgt den Empfehlungen der Arbeiterkammer Wien. Der Nutzen für die Firma steht vorn, persönliche Gründe bleiben draußen, und ein Plan B steht vor dem Gespräch fest.
+! quelle: Arbeiterkammer Wien, Gehalt verhandeln | https://wien.arbeiterkammer.at/beratung/steuerundeinkommen/lohnundgehalt/Verhandeln_ums_Gehalt.html
+! stand: 2026-12-23
+- Übliches Gehalt herausfinden | medium | none | | Entgeltatlas der Arbeitsagentur, Tarifvertrag, Betriebsrat, Menschen mit ähnlicher Stelle. Notier eine Spanne, keine einzelne Zahl.
+- Drei Belege aufschreiben | medium | none | | Zusätzliche Aufgabe, Verbesserung, Ergebnis. Jeweils mit Zahl oder Beispiel aus den letzten zwölf Monaten.
+- Wunsch, Ziel und Untergrenze festlegen | easy | none | | Dazu ein Plan B: kleinere Erhöhung, bezahlte Weiterbildung, mehr freie Tage oder ein festes Folgegespräch in sechs Monaten.
+- Eigenen Termin vereinbaren | easy | none | | 30 bis 45 Minuten, nicht zwischen Tür und Angel. Nenn das Thema, damit sich dein Gegenüber vorbereiten kann.
+- Einstieg laut üben | medium | none | | Mit einer Person, die kritisch nachfragt. Übe auch die Pause nach deiner Zahl.
+- Gespräch führen | hard | none | | Erst Belege, dann die Zahl. Kein Drohen mit Kündigung, und ein anderes Angebot nur erwähnen, wenn es existiert.
+- Ergebnis per Mail bestätigen | easy | none | | Noch am selben Tag: Betrag, ab wann, nächster Termin.
 
-R gespraech-vorbereiten | Wichtiges Gespräch vorbereiten | Arbeit | Weiterkommen | none | medium | message-square | Für Gehalt, Feedback oder Konflikt: mit einem klaren Kopf hineingehen.
-- Ziel in einem Satz | Was soll nach dem Gespräch anders sein? | ~120
-- Drei Belege | Konkrete Beispiele, Zahlen oder Situationen. | ~480
-- Andere Seite | Was ist der anderen Person wichtig? | ~240
-- Ersten Satz üben | Laut, zwei- oder dreimal. | ~180
-- Plan B | Was wäre ein gutes Zwischenergebnis? | ~120
+P jobwechsel | Einen neuen Job finden | Arbeit | Weiterkommen | - | - | briefcase | Erst klären, was du suchst, dann wenige gute Bewerbungen statt vieler schneller.
+! passt: Du denkst seit Monaten über einen Wechsel nach.
+! warum: Bewerbungsratgeber der Arbeitsagentur setzen bei der Anzeige an: Welche Begriffe und Fähigkeiten nennt sie, und wo belegst du genau die? Das ist bei jeder Stelle neu.
+! quelle: Arbeitsagentur, Bewerbungskompass 2026 | https://www.arbeitsagentur.de/vor-ort/datei/bewerbungskompass2026_ba286720.pdf
+! stand: 2026-12-23
+- Muss, Kann und Nein aufschreiben | medium | none | | Aufgaben, Gehalt, Weg, Arbeitszeit, Kultur. Höchstens fünf Muss.
+- Fünf Anzeigen sammeln, die dich reizen | easy | none | | Markier die Begriffe, die in mehreren stehen. Das ist die Sprache, die dein Lebenslauf braucht.
+- Lebenslauf überarbeiten | hard | none | | Kurzprofil an den Anfang, Zeiträume mit Monat und Jahr, Ergebnisse statt Aufgaben. Altes streichen.
+- Mit zwei Menschen sprechen, die so arbeiten | medium | none | | Frag, was im Alltag nervt und was die Anzeige nie erwähnt.
+- Erste Bewerbung abschicken | hard | none | | Begriffe der Anzeige aufgreifen, alles in einer PDF-Datei bis 5 MB. Ein Anschreiben nur, wenn es verlangt wird.
+- Drei Geschichten fürs Gespräch vorbereiten | medium | none | | Ausgangslage, dein Handeln, Ergebnis. Ein Erfolg, ein Konflikt, ein Fehler.
+- Nachfragen, wenn du nichts hörst | easy | none | | Nach etwa zwei Wochen eine kurze, freundliche Mail.
 
-R erfolge-sammeln | Erfolge sammeln | Arbeit | Weiterkommen | weekly:5 | easy | trophy | Fünf Minuten, für die du dir beim nächsten Jahresgespräch danken wirst.
-- Woche durchgehen | Kalender und Mails kurz überfliegen. | ~120
-- Drei Ergebnisse | Was ist durch dich besser geworden? | ~120
-- Lob festhalten | Gab es ein gutes Feedback? Wörtlich notieren. | ~60
+P erste-100-tage | Die ersten 100 Tage im neuen Job | Arbeit | Weiterkommen | - | - | compass | Erst verstehen, dann sichtbar werden. Mit festen Gesprächen statt Hoffen in der Probezeit.
+! passt: Du hast eine Zusage oder gerade angefangen.
+! warum: Zwei typische Fehler sind, zu früh alles ändern zu wollen und nach der ersten Woche unsichtbar zu werden. Darum gibt es feste Gespräche, und Vorschläge kommen erst im dritten Monat.
+! quelle: Karrierebibel, Die ersten 100 Tage | https://karrierebibel.de/die-ersten-100-tage-im-neuen-job/
+! stand: 2026-12-23
+- Woche 1: Nach Erwartungen fragen | medium | none | | „Woran merken Sie nach drei Monaten, dass es gut läuft?“ Antwort aufschreiben.
+- Woche 2: Fünf Menschen kurz treffen | medium | none | | Je 20 Minuten, auch aus anderen Teams. Frag, was sie von deiner Stelle brauchen.
+- Woche 3: Liste der ungeschriebenen Regeln führen | easy | none | | Wie wird entschieden? Wer wird vorher gefragt? Welcher Kanal für was?
+- Nach 30 Tagen: Erste Rückmeldung holen | medium | none | | Zwei Fragen: Was soll ich beibehalten? Was anders machen?
+- Monat 2: Ein sichtbares Ergebnis abliefern | hard | none | | Lieber klein und fertig als groß und halb.
+- Monat 3: Einen Verbesserungsvorschlag machen | medium | none | | Jetzt kennst du die Gründe, warum es so läuft, wie es läuft.
+- Nach 100 Tagen: Bilanzgespräch führen | medium | none | | Zurück zu den Erwartungen aus Woche 1. Sprich die Probezeit direkt an.
 
-P jobwechsel | Neuer Job | Arbeit | Weiterkommen | - | - | briefcase | Vom ersten Gedanken bis zur Zusage, ohne alles auf einmal zu machen.
-- Aufschreiben, was der neue Job haben muss und was nicht | medium | none |
-- Lebenslauf auf den neuesten Stand bringen | hard | none |
-- Online-Profil aktualisieren | medium | none |
-- Fünf spannende Stellen oder Firmen sammeln | medium | none |
-- Mit zwei Menschen aus der Branche sprechen | medium | none |
-- Erste Bewerbung abschicken | hard | none |
-- Vorstellungsgespräch üben | medium | none |
+P pruefung | Auf eine Prüfung lernen | Arbeit | Lernen | - | - | graduation-cap | Rückwärts vom Prüfungstag geplant, mit Wiederholungen statt einer langen Nacht.
+! passt: Bis zur Prüfung sind es noch mindestens vier Wochen.
+! warum: Über 254 Studien hinweg blieb bei verteiltem Lernen mehr hängen (47 Prozent) als am Stück (37 Prozent). Noch mehr hilft, sich abzufragen statt nachzulesen.
+! quelle: Dunlosky u. a., Was beim Lernen wirkt | https://pepper-tmp.oise.utoronto.ca/data/note/221966/Dunlosky_SciAmMind.pdf
+! stand: 2026-12-23
+- Themenliste und alte Prüfungen besorgen | easy | none | | Fachschaft, Kurs, Kammer oder frühere Teilnehmende. Notier auch erlaubte Hilfsmittel.
+- Eine alte Prüfung ungeübt versuchen | medium | none | | Das zeigt, wo du stehst. Das Ergebnis zählt nicht.
+- Themen auf die Wochen verteilen | medium | none | | Schwache Themen zuerst. Die letzten zehn Tage bleiben frei für Wiederholungen.
+- Erstes Drittel durcharbeiten und Karten anlegen | hard | none | | Jede Karte eine Frage. Ab jetzt beginnt jede Lerneinheit mit Abfragen.
+- Zweites Drittel durcharbeiten | hard | none | | Das erste Drittel läuft in der Abfrage mit.
+- Letztes Drittel durcharbeiten | hard | none | | Themen mischen statt nacheinander wiederholen.
+- Alte Prüfung unter echten Bedingungen schreiben | hard | none | | Gleiche Zeit, gleiche Hilfsmittel, kein Handy.
+- Fehler gezielt wiederholen | medium | none | | Nur, was falsch war. Dann ein Tag Abstand und noch einmal.
+- Am Vortag Tasche packen und aufhören | easy | none | | Ausweis, Stifte, Weg und Uhrzeit prüfen. Eine normale Nacht Schlaf ist jetzt mehr wert als noch ein Kapitel.
 
-P pruefung | Prüfung bestehen | Arbeit | Lernen | - | - | graduation-cap | Großer Stoff, kleine Portionen.
-- Termin und Themenliste besorgen | easy | none |
-- Themen auf die Wochen bis zur Prüfung verteilen | medium | none |
-- Erste Hälfte durcharbeiten | hard | none |
-- Zweite Hälfte durcharbeiten | hard | none |
-- Eine alte Prüfung unter echten Bedingungen lösen | hard | none |
-- Lücken gezielt wiederholen | medium | none |
-- Tasche packen und früh schlafen | easy | none |
+P urlaub-uebergabe | Sauber in den Urlaub | Arbeit | Abschalten | - | - | plane | Eine Woche vorher anfangen, damit am letzten Tag nichts mehr brennt.
+! passt: Du beantwortest im Urlaub sonst doch Mails.
+! warum: Vertretungen fragen nach, wenn Stand, Frist oder Ansprechperson fehlen. Genau diese drei stehen in der Übergabe.
+! erfahrung: Übliche Praxis bei Übergaben.
+! stand: 2026-12-23
+- Eine Woche vorher: Offenes auflisten | medium | none | | Drei Spalten: vorher fertig, jemand übernimmt, wartet bis danach.
+- Vertretung fragen und Übergabe schreiben | medium | none | | Pro Thema drei Angaben: Stand, nächste Frist, Ansprechperson. Höchstens eine Seite.
+- Betroffene informieren | easy | none | | Wer in deiner Abwesenheit etwas von dir erwartet, erfährt es jetzt.
+- Letzter Tag: Abwesenheitsnotiz einschalten | easy | none | | Rückkehrdatum, Vertretung mit Kontakt. Keine Zusage, dass du gelegentlich nachsiehst.
+- Ersten Tag nach der Rückkehr freihalten | easy | none | | Zwei Stunden blocken, bevor das erste Meeting beginnt.
+- Mail und Chat vom Handy nehmen | easy | none | | Abmelden reicht. Danach ist wirklich frei.
 
 ## Finanzen
-R geld-im-griff | Wochen-Geldcheck | Finanzen | Überblick | weekly:7 | medium | wallet | Ein kurzer Blick pro Woche statt Schuhkarton-Panik am Jahresende.
-- Kontostand ansehen | Einmal ehrlich hinschauen. Das ist schon die halbe Miete. | ~60
-- Ausgaben durchgehen | Scroll durch die Buchungen der Woche. | ~300
-- Eine Ausgabe hinterfragen | Gibt es etwas, das du nächste Woche lassen würdest? | ~120
-- Sparbetrag zur Seite legen | Auch 10 Euro zählen. | ~120
-- Kurz notieren | Wie fühlt sich dein Geld gerade an? Ein Wort reicht. | 0
+R geld-im-griff | Wochen-Geldcheck | Finanzen | Überblick gewinnen | weekly:7 | easy | wallet | Zehn Minuten, dann weißt du, was bis zum Monatsende noch da ist.
+! passt: Am Monatsende ist weniger übrig, als du dachtest.
+! warum: Die Verbraucherzentrale rät, einmal pro Woche einzutragen und mit einem Wochenbetrag zu rechnen: Einnahmen minus feste Ausgaben, geteilt durch vier.
+! kurz: Nur nachsehen, was vom Wochenbetrag übrig ist.
+! quelle: Verbraucherzentrale, Haushaltsbuch führen | https://www.verbraucherzentrale.de/haushaltsbuch
+! stand: 2026-12-23
+- Buchungen durchgehen | Alles seit letztem Sonntag, auch Karte und kleine Beträge. | ~240
+- Drei Töpfe | Essen und Trinken, Alltag, Vergnügen. Eine Summe pro Topf reicht. | ~180
+- Mit dem Wochenbetrag vergleichen | Drüber oder drunter? Den Rest nimmst du mit in die neue Woche. | ~60
+- Große Posten voraussehen | Was kommt in den nächsten zwei Wochen? Geburtstag, Werkstatt, Versicherung. | ~90
 
-R abo-detox | Abo-Detox | Finanzen | Geld sparen | none | medium | scissors | Einmal alle Abos durchgehen und behalten, was dir wirklich etwas bringt.
-- Auszüge durchsuchen | Die letzten drei Monate nach wiederkehrenden Abbuchungen durchsuchen. | ~900
-- Liste machen | Alle Abos mit Preis pro Monat aufschreiben. | ~600
-- Jedes bewerten | Hast du es im letzten Monat genutzt? Ja oder nein. | ~300
-- Kündigen | Was du nicht nutzt, jetzt kündigen. | ~900
-- Gesparte Summe | Rechne aus, was du pro Jahr sparst. Feier das. | ~120
+R einkauf-mit-plan | Wocheneinkauf planen | Finanzen | Kosten senken | weekly:5 | easy | shopping-cart | Eine Viertelstunde vor dem Einkauf, damit du einmal gehst statt viermal.
+! passt: Du kaufst oft spontan ein und wirfst Lebensmittel weg.
+! warum: Zuerst kommt auf den Plan, was sonst verdirbt. Vier Gerichte statt sieben lassen Platz für Reste und spontane Abende.
+! kurz: Zwei Gerichte und das, was fehlt.
+! erfahrung: Bewährte Haushaltspraxis. Wie viel du sparst, siehst du nach vier Wochen im Geldcheck.
+! stand: 2026-12-23
+- Was muss weg | Kühlschrank und Gemüsefach: Was hält nur noch zwei, drei Tage? | ~120
+- Vier Gerichte festlegen | Zwei davon mit dem, was wegmuss. Eins, das doppelt gekocht für zwei Tage reicht. | ~300
+- Liste nach Regalen | Obst und Gemüse, Kühlregal, Trockenes, Drogerie. So läufst du nicht zurück. | ~240
+- Vorräte abgleichen | Öl, Reis, Kaffee, Waschmittel: Was geht diese Woche aus? | ~90
 
-R einkauf-mit-plan | Einkauf mit Plan | Finanzen | Geld sparen | weekly:5 | easy | shopping-cart | Weniger Spontankäufe, weniger Weggeworfenes.
-- Vorräte checken | Kühlschrank und Schränke kurz durchsehen. | ~180
-- Drei Gerichte planen | Was kochst du diese Woche? | ~300
-- Liste schreiben | Nur was auf der Liste steht, kommt in den Wagen. | ~240
-- Budget festlegen | Ein Betrag für diesen Einkauf. | ~30
+P geld-ueberblick | Einen Monat Geld-Überblick | Finanzen | Überblick gewinnen | - | - | list-checks | In vier Wochen von „keine Ahnung“ zu einer Zahl pro Woche, mit der du planen kannst.
+! passt: Du weißt nicht genau, wofür dein Geld weggeht.
+! warum: Das ist die Methode der Verbraucherzentrale in fünf Schritten. Die ersten beiden machst du nur einmal, danach laufen sie weiter, bis sich etwas ändert.
+! quelle: Verbraucherzentrale, Haushaltsbuch führen | https://www.verbraucherzentrale.de/haushaltsbuch
+! stand: 2026-12-23
+- Regelmäßige Einnahmen notieren | easy | none | | Lohn, Kindergeld, Unterhalt. Weihnachtsgeld und Geschenke bleiben draußen.
+- Feste Ausgaben auf einen Monat umrechnen | medium | none | | Miete, Energie, Verträge, Beiträge. Jährliches wie Kfz-Steuer oder Versicherung durch zwölf teilen.
+- Wochenbetrag ausrechnen | easy | none | | Einnahmen minus feste Ausgaben, geteilt durch vier.
+- Vier Wochen alle übrigen Ausgaben erfassen | hard | none | | Einmal pro Woche eintragen, zum Beispiel mit dem Wochen-Geldcheck. Auch den Kaffee.
+- Bilanz ziehen | medium | none | | Etwas übrig? Dann entscheide, wohin es geht. Im Minus? Dann such den größten Posten, der sich ändern lässt.
 
-R zahltag | Zahltag-Routine | Finanzen | Geld sparen | none | easy | piggy-bank | Am Tag, an dem Geld kommt: erst sortieren, dann ausgeben.
-- Eingang prüfen | Stimmt der Betrag? | ~60
-- Zuerst zur Seite legen | Der Betrag, den du dir vorgenommen hast. | ~120
-- Fixkosten abziehen | Was bleibt nach Miete, Strom und Verträgen? | ~180
-- Wochenbudget | Den Rest durch die Wochen des Monats teilen. | ~120
+P notgroschen | Notgroschen aufbauen | Finanzen | Rücklage aufbauen | - | - | piggy-bank | Ein Polster auf einem eigenen Konto, das automatisch wächst.
+! passt: Eine kaputte Waschmaschine würde dich ins Minus bringen.
+! warum: Die Verbraucherzentrale nennt zwei bis drei Monatsgehälter als Faustregel und rechnet mit rund fünf Prozent vom Netto pro Monat. Bei teurem Dispo geht der Ausgleich vor.
+! quelle: Verbraucherzentrale, Sparen für Notfälle | https://www.verbraucherzentrale.de/laura-zieht-aus/sparen
+! stand: 2026-12-23
+- Dispo ausgleichen | medium | none | | Überspringen, wenn dein Konto im Plus ist. Dispozinsen kosten mehr, als Tagesgeld bringt.
+- Zielbetrag festlegen | easy | none | | Faustregel: zwei bis drei Monatsgehälter. Ein erstes Etappenziel von 500 Euro fängt schon vieles ab.
+- Tagesgeldkonto eröffnen | medium | none | | Getrennt vom Girokonto und jederzeit verfügbar. Achte auf den Zins nach dem Aktionszeitraum.
+- Dauerauftrag für den Tag nach dem Gehalt einrichten | easy | none | | Fünf Prozent vom Netto sind ein Anhaltspunkt. Lieber klein anfangen und nach drei Monaten erhöhen.
+- Die ersten 500 Euro erreichen | hard | none | | Schneller geht es mit einem Drittel von Weihnachtsgeld, Urlaubsgeld oder Geldgeschenken.
+- Festlegen, was ein Notfall ist | easy | none | | Reparatur, Jobverlust, Zahnersatz: ja. Urlaub und neues Handy: anderes Konto.
 
-R vertrags-check | Vertrags-Check | Finanzen | Geld sparen | none | medium | file-text | Einen Vertrag vornehmen statt alle auf einmal.
-- Einen auswählen | Strom, Internet, Handy oder Versicherung. | ~60
-- Preis und Laufzeit | Was zahlst du, und bis wann läuft er? | ~300
-- Vergleichen | Zwei, drei aktuelle Angebote ansehen. | ~900
-- Handeln oder wechseln | Beim Anbieter nachfragen oder kündigen. | ~600
-- Frist eintragen | Nächsten Kündigungstermin in den Kalender. | ~60
+P fixkosten | Fixkosten einmal senken | Finanzen | Kosten senken | - | - | scissors | Abos, Strom, Handy: ein Nachmittag Arbeit, der jeden Monat wirkt.
+! passt: Du hast deine Verträge länger als ein Jahr nicht angesehen.
+! warum: Die Reihenfolge geht von leicht nach aufwendig. Beim Strom ist der Wechsel selbst schnell, aufpassen musst du bei Laufzeit, Bonus und Kündigung.
+! quelle: Verbraucherzentrale, Anbieterwechsel bei Strom und Gas | https://www.verbraucherzentrale.de/wechsel-des-energieversorgers
+! stand: 2026-12-23
+- Abbuchungen der letzten zwölf Monate auflisten | medium | none | | Zwölf, nicht drei: Sonst fehlen die Jahresabos. Preis pro Monat dahinter.
+- Abos kündigen, die du zwei Monate nicht genutzt hast | easy | none | | Auch im App-Store nachsehen. Bestätigung speichern.
+- Stromrechnung heraussuchen | easy | none | | Du brauchst Jahresverbrauch, Kündigungsfrist und die elfstellige Marktlokations-Nummer.
+- Stromtarif vergleichen | medium | none | | Preis im ersten Jahr mit und ohne Bonus ansehen, dann auf der Seite des Anbieters gegenprüfen. Screenshot der Bedingungen machen.
+- Stromanbieter wechseln | medium | none | | In der Grundversorgung gilt eine Frist von 14 Tagen. Eine Sonderkündigung nach Preiserhöhung schreibst du besser selbst.
+- Handy und Internet nachverhandeln | medium | none | | Mit einem konkreten Angebot der Konkurrenz anrufen. Gekündigte Verträge bekommen oft die besseren Preise.
+- Fristen in den Kalender eintragen | easy | none | | Pro Vertrag sechs Wochen vor Ende. Und die gesparte Summe ausrechnen.
 
-R wunschliste | Wunschliste statt Warenkorb | Finanzen | Bewusst ausgeben | weekly:6 | easy | list-checks | Was du nach einer Woche noch willst, willst du wirklich.
-- Wünsche aufschreiben | Alles, was du diese Woche fast gekauft hättest. | ~120
-- Alte Wünsche ansehen | Was reizt dich immer noch? | ~60
-- Streichen | Den Rest durchstreichen. | ~30
-- Einen Wunsch behalten | Rechne aus, wann er drin ist. | ~90
+P steuer-unterlagen | Steuererklärung 2026 abgeben | Finanzen | Steuer | - | - | file-text | Für Angestellte. Frist ist der 2. August 2027, freiwillig hast du bis Ende 2030 Zeit.
+! passt: Du bist angestellt und machst deine Steuer selbst.
+! warum: Ob du abgeben musst, hängt unter anderem von Steuerklasse, Nebeneinkünften und Elterngeld oder Krankengeld ab. Freiwillig lohnt es sich vor allem bei hohen Werbungskosten, Jobwechsel oder Abfindung.
+! quelle: Finanzverwaltung NRW, Pflichten und Fristen | https://www.finanzamt.nrw.de/steuerinfos/weitere-themen/steuererklaerung/abgabepflichten-und-fristen
+! quelle: Vereinigte Lohnsteuerhilfe, Steuererklärung 2026 | https://www.vlh.de/wissen-service/steuer-nachrichten/steuererklaerung-2026-fristen-tipps-hilfe.html
+! stand: 2026-12-23
+- Prüfen, ob du abgeben musst | easy | none | | Pflicht zum Beispiel bei Steuerklasse III/V, zwei Jobs gleichzeitig oder mehr als 410 Euro Elterngeld, Kranken- oder Arbeitslosengeld.
+- Zugang bei ELSTER oder einer Steuer-App einrichten | easy | none | | Bei ELSTER kommt ein Teil der Zugangsdaten per Post. Plan dafür zwei Wochen ein.
+- Lohnsteuerbescheinigung bereitlegen | easy | none | | Kommt meist bis Ende Februar vom Arbeitgeber. ELSTER kann die Daten auch automatisch übernehmen.
+- Arbeitstage und Entfernung zusammenrechnen | medium | none | | Für 2026 gelten 38 Cent pro Kilometer einfacher Weg, ab dem ersten Kilometer. Tage zu Hause gesondert zählen.
+- Belege sammeln | medium | none | | Arbeitsmittel, Fortbildung, Spenden, Handwerksrechnungen, Kinderbetreuung, Nebenkostenabrechnung. Behalten, nicht mitschicken.
+- Formular ausfüllen und Erstattung berechnen lassen | hard | none | | Fällt die Rechnung freiwillig negativ aus, musst du nicht abgeben.
+- Abschicken | easy | none | | Bestätigung speichern. Den Bescheid später mit deiner Berechnung vergleichen, Einspruch geht einen Monat lang.
 
-P notgroschen | Notgroschen aufbauen | Finanzen | Sicherheit | - | - | piggy-bank | Ein Polster für Unvorhergesehenes, Schritt für Schritt.
-- Zielbetrag festlegen (z. B. drei Monatsausgaben) | medium | none |
-- Tagesgeldkonto auswählen und eröffnen | hard | none |
-- Dauerauftrag einrichten | medium | none |
-- Überschuss der Woche aufs Polster schieben | easy | weekly | 7
+P absichern | Versicherungen sortieren | Finanzen | Absichern | - | - | scale | Zuerst das, was dich ruinieren könnte. Dann das streichen, was du nicht brauchst.
+! passt: Du hast Policen, von denen du nicht mehr weißt, wofür sie sind.
+! warum: Existenzielle Risiken gehen vor. Die Verbraucherzentrale rät, den Schutz alle zwei bis drei Jahre und nach großen Veränderungen zu prüfen. Das hier ist keine Beratung.
+! quelle: Verbraucherzentrale, Versicherungs-Check | https://www.verbraucherzentrale.de/wissen/geld-versicherungen/weitere-versicherungen/check-welche-versicherungen-brauche-ich-113573
+! stand: 2026-12-23
+- Alle Policen auf eine Liste | medium | none | | Was, bei wem, Jahresbeitrag, Kündigungsfrist. Die Abbuchungen im Konto helfen.
+- Versicherungs-Check der Verbraucherzentrale machen | easy | none | | Kostenlos und online. Er zeigt, was in deiner Lage sinnvoll und was wohl überflüssig ist.
+- Private Haftpflicht prüfen | easy | none | | Hast du eine? Wer ist mitversichert? Wie alt ist der Vertrag?
+- Schutz bei Berufsunfähigkeit klären | hard | none | | Hier lohnt sich unabhängige Beratung, etwa bei der Verbraucherzentrale. Beantworte Gesundheitsfragen immer vollständig.
+- Überflüssiges kündigen | medium | none | | Erst kündigen, wenn ein Ersatz sicher zugesagt ist. Bei langen Verträgen vorher beraten lassen.
+- Nächste Prüfung in zwei Jahren eintragen | easy | none | | Früher bei Umzug, Heirat, Kind oder Jobwechsel.
 
-P steuer-unterlagen | Steuer ohne Drama | Finanzen | Ordnung | - | - | file-text | Alles für die Steuererklärung an einem Ort, bevor die Frist drückt.
-- Lohnsteuerbescheinigung herunterladen | easy | none |
-- Belege für Arbeitsmittel sammeln | medium | none |
-- Fahrten zur Arbeit zusammenrechnen | medium | none |
-- Spendenquittungen und Versicherungen sammeln | easy | none |
-- Steuererklärung abschicken | hard | none |
+P rente-ueberblick | Wissen, was du an Rente bekommst | Finanzen | Absichern | - | - | sun | Gesetzlich, betrieblich, privat: einmal alles nebeneinander.
+! passt: Du weißt nicht, wie viel du im Alter ungefähr haben wirst.
+! warum: Die Digitale Rentenübersicht des Bundes sammelt deine Ansprüche an einer Stelle. Sie zeigt keine Lücke und keine Steuern, darum folgt danach deine eigene Rechnung.
+! quelle: Stiftung Warentest, Digitale Rentenübersicht | https://www.test.de/Digitale-Rentenuebersicht-Durchblick-bei-der-Altersvorsorge-5953909-0/
+! stand: 2026-12-23
+- Steuer-ID und Online-Ausweis bereitlegen | easy | none | | Die Steuer-ID steht auf der Lohnabrechnung. Die PIN zum Personalausweis bekommst du im Bürgeramt neu.
+- Digitale Rentenübersicht abrufen | medium | none | | rentenuebersicht.de, kostenlos. Als Datei speichern, die Seite merkt sich nichts.
+- Fehlendes ergänzen | medium | none | | Nicht alle Anbieter sind dabei. Depots, Immobilien und Versorgungswerke trägst du selbst nach.
+- Ausgaben im Alter schätzen | medium | none | | Nimm deine heutigen Ausgaben. Was fällt weg, was kommt dazu? Von der Rente gehen noch Steuern und Krankenkasse ab.
+- Lücke ausrechnen und Beratung vereinbaren | medium | none | | Die Rentenversicherung berät kostenlos, die Verbraucherzentrale gegen Gebühr.
+
+P schulden-ordnen | Schulden ordnen | Finanzen | Schulden abbauen | - | - | file-text | Von ungeöffneten Briefen zu einem Plan. Zuerst Wohnung und Strom.
+! passt: Du hast den Überblick verloren oder zahlst Raten mit neuen Raten.
+! warum: Die Verbraucherzentrale Hamburg empfiehlt: erst Kassensturz, dann das Existenzielle sichern, dann mit einer Beratung verhandeln. Seriöse Stellen verlangen keine Vorkasse.
+! quelle: Verbraucherzentrale, Unseriöse Schuldnerberatung erkennen | https://www.verbraucherzentrale.de/wissen/geld-versicherungen/kredit-schulden-insolvenz/schuldnerberatungen-so-erkennen-sie-unserioese-angebote-10475
+! quelle: Verbraucherzentrale Hamburg, Schulden: Was tun? | https://www.vzhh.de/themen/schulden/schulden-was-tun-schuldnerberatung-hilft-kostenlos-weiter
+! stand: 2026-12-23
+- Alle Briefe öffnen und nach Absender sortieren | medium | none | | Nur öffnen und stapeln, noch nichts entscheiden. Gern mit einer Person, der du vertraust.
+- Liste machen: wem, wie viel, bis wann | medium | none | | Post vom Gericht zuerst, meist im gelben Umschlag. Darin stehen kurze Fristen, beim Mahnbescheid zwei Wochen.
+- Miete und Strom sichern | hard | none | | Bei Rückständen sofort anrufen und eine Rate anbieten, bevor gekündigt oder gesperrt wird.
+- Einnahmen und Ausgaben gegenüberstellen | medium | none | | Was bleibt im Monat wirklich übrig? Diese Zahl braucht auch die Beratung.
+- Schuldnerberatung vereinbaren | medium | none | | Verbraucherzentrale, Caritas, Diakonie oder Kommune. Wartezeiten sind üblich, also früh anmelden.
+- Mit der Beratung einen Plan festlegen | hard | none | | Vorher keine Raten zusagen, die du nicht halten kannst. Als letzter Weg befreit ein Insolvenzverfahren nach drei Jahren.
 
 ## Partner
-R wochen-checkin | Wochen-Check-in zu zweit | Partner | Näher sein | weekly:7 | medium | heart | Zwanzig Minuten, in denen ihr euch wirklich zuhört.
-- Handys weg | Beide Handys in einen anderen Raum. | 0
-- Was lief gut | Jede*r erzählt eine Sache, die diese Woche schön war. | ~300
-- Was war schwer | Zuhören, nicht lösen. Einfach da sein. | ~420
-- Was brauchst du | Was würde dir nächste Woche helfen? | ~240
-- Termine abgleichen | Wer hat wann was vor? | ~180
-- Etwas Schönes planen | Eine gemeinsame Sache für die nächste Woche festlegen. | ~180
+R abend-zu-zweit | Zwanzig Minuten Tag erzählen | Partner | Im Gespräch bleiben | weekly:1,2,3,4,5 | easy | message-circle-heart | Zehn Minuten du, zehn Minuten ich. Über alles außer euch.
+! passt: Ihr sprecht abends vor allem über Organisation.
+! warum: Der Paarforscher John Gottman empfiehlt nach der Arbeit 20 Minuten Gespräch über den Stress von außen. Die wichtigste Regel: erst verstehen, keine Lösungen anbieten.
+! kurz: Fünf Minuten pro Person.
+! quelle: Gottman Institute, Sechs Stunden pro Woche | https://www.gottman.com/blog/6-hours-a-week-to-a-better-relationship/
+! stand: 2026-12-23
+- Richtig begrüßen | Umarmung und ein Kuss von sechs Sekunden. Handys weg. | ~30
+- Eine Person erzählt | Was war heute anstrengend oder schön? Die andere fragt nach und bleibt auf ihrer Seite. | 600
+- Tauschen | Gleiche Regel: kein Rat, außer jemand bittet darum. | 600
 
-R kleine-gesten | Kleine Gesten | Partner | Näher sein | daily | easy | sparkles | Drei winzige Dinge, die eine Beziehung jeden Tag ein bisschen wärmer machen.
-- Wertschätzung schicken | Schreib eine Sache, die du heute an deinem Menschen schätzt. | 0
-- Lange Umarmung | Mindestens sechs Sekunden. Länger ist erlaubt. | 6
-- Eine echte Frage | Frag nach dem Tag und hör bis zum Ende zu. | ~300
+R wochen-checkin | Wochengespräch zu zweit | Partner | Im Gespräch bleiben | weekly:7 | medium | heart | Gutes zuerst, dann genau ein Thema. Immer am selben Tag.
+! passt: Kleine Dinge stauen sich, bis es kracht.
+! warum: Der Ablauf stammt vom Gottman Institute. Fünf Wertschätzungen am Anfang machen es leichter, danach über Schwieriges zu sprechen.
+! kurz: Je zwei Wertschätzungen und die Schlussfrage.
+! quelle: Gottman Institute, State of the Union | https://www.gottman.com/blog/how-to-have-a-state-of-the-union-meeting/
+! stand: 2026-12-23
+- Fünf Dinge pro Person | Was hat die andere Person diese Woche getan, das dir gutgetan hat? Konkret: „Du hast am Dienstag die Kinder übernommen.“ | ~480
+- Was lief gut bei uns | Was wollt ihr beibehalten? | ~300
+- Ein Thema | „Ich fühle mich …, wenn …, und ich brauche …“. Die andere Person fasst zusammen, bevor sie antwortet. | ~1200
+- Schlussfrage | „Was kann ich nächste Woche tun, damit du dich geliebt fühlst?“ Beide antworten mit einer Sache. | ~180
+- Eintragen | Die eine Sache kommt in den Kalender. | ~60
 
-R date-abend | Date-Abend | Partner | Zeit zu zweit | weekly:6 | medium | wine | Einmal pro Woche bewusst Zeit nur zu zweit, auch zu Hause.
-- Idee aussuchen | Kochen, Spaziergang, Kino oder etwas Neues. | ~300
-- Planen | Reservieren, einkaufen oder Route raussuchen. | ~900
-- Schön machen | Umziehen, Kerze an, Musik. | ~900
-- Handys lautlos | Ab jetzt nur ihr zwei. | ~7200
-- Danke sagen | Am Ende sagen, was dir heute gefallen hat. | 0
+R date-abend | Ein Abend nur für euch | Partner | Zeit zu zweit | weekly:6 | medium | wine | Zwei Stunden pro Woche. Eine Person plant, nächste Woche die andere.
+! passt: Zeit zu zweit bleibt übrig, wenn alles andere fertig ist, also selten.
+! warum: Zwei feste Stunden sind Teil der Gottman-Empfehlung. Fragen, die langsam persönlicher werden, schaffen in Studien spürbar Nähe. Dafür gibt es die 36 Fragen von Arthur Aron.
+! kurz: Eine Stunde zu Hause, eine Kerze, drei Fragen.
+! quelle: Gottman Institute, Sechs Stunden pro Woche | https://www.gottman.com/blog/6-hours-a-week-to-a-better-relationship/
+! quelle: Greater Good Science Center, 36 Fragen | https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness
+! stand: 2026-12-23
+- Wer plant, entscheidet | Eine Person wählt und verrät nur, was die andere anziehen soll. | ~300
+- Handys aus | Oder in die Schublade, falls ihr zu Hause seid. | 0
+- Zeit zu zweit | Zwei Stunden. Kinder, Haushalt und Arbeit sind heute kein Thema. | ~6300
+- Drei Fragen | Zum Beispiel: Was möchtest du nächstes Jahr ausprobieren? Wann hast du dich zuletzt stolz gefühlt? Was weiß ich noch nicht über dich? | ~1200
+- Nächsten Termin festlegen | Und wer dann plant. | ~60
 
-R fair-streiten | Fair klären | Partner | Gut streiten | none | hard | handshake | Wenn es gekracht hat: ein Weg zurück zueinander.
-- Pause machen | Erst runterkommen. Vereinbart, wann ihr weiterredet. | 600
-- Ich-Botschaft | „Ich habe mich … gefühlt, weil …“ statt Vorwürfen. | ~300
-- Zuhören | Fass zusammen, was du gehört hast, bevor du antwortest. | ~600
-- Gemeinsame Lösung | Was macht jede*r beim nächsten Mal anders? | ~600
-- Versöhnen | Eine Umarmung, ein Danke, ein Lachen. | ~60
+P mental-load | Haushalt neu aufteilen | Partner | Haushalt fair teilen | - | - | scale | Erst alles sichtbar machen, auch das Drandenken. Dann ganze Aufgaben übergeben.
+! passt: Eine Person muss immer daran denken, dass etwas gemacht wird.
+! warum: Listen nur über Handgriffe übersehen die Hälfte. Darum zählt hier auch die Planung mit eigener Zeit, wie in der Checkliste der Pronova BKK.
+! quelle: Pronova BKK, Checkliste Mental Load | https://www.pronovabkk.de/media/pdf-downloads/gesuender-leben/pronova-bkk-checkliste-mental-load.pdf
+! stand: 2026-12-23
+- Eine Woche lang alles aufschreiben | medium | none | | Jede Person für sich. Auch: Geschenk überlegen, Arzttermin ausmachen, merken, dass Shampoo leer ist.
+- Listen zusammenlegen und Zeit schätzen | medium | none | | Pro Aufgabe zwei Zahlen: Planen und Machen, in Stunden pro Monat.
+- Streichen und senken | easy | none | | Was muss gar nicht sein? Was darf seltener oder weniger perfekt sein?
+- Aufgaben ganz übergeben | hard | none | | Wer „Wäsche“ hat, denkt auch an Waschmittel und Flecken. Kein Erinnern, kein Nachbessern.
+- Vier Wochen ausprobieren | medium | none | | Tragt die Aufgaben in eine gemeinsame Gruppe ein, dann muss niemand fragen.
+- Bilanz ziehen und tauschen | medium | none | | Vergleicht die freie Zeit, nicht nur die Aufgaben. Was nervt, wandert.
 
-R abend-zu-zweit | Zehn Minuten nur wir | Partner | Näher sein | daily | easy | heart | Ein kleiner Moment am Abend, bevor der Fernseher gewinnt.
-- Hinsetzen | Nebeneinander, Handys außer Sicht. | 0
-- Dein Tag | Eine*r erzählt, eine*r hört zu. | 240
-- Tauschen | Jetzt andersherum. | 240
-- Eine Sache für morgen | Womit könnt ihr euch den Tag leichter machen? | ~60
+P fairer-haushalt | Haushalt zu zweit | Partner | Haushalt fair teilen | - | - | house | Fünf Zuständigkeiten statt zwanzig Handgriffe. Jede gehört einer Person ganz.
+! passt: Ihr wohnt zusammen und wollt klare Zuständigkeiten.
+! warum: Jede Aufgabe enthält das Drandenken. Der Hinweis beschreibt, wann sie fertig ist, damit ihr dasselbe darunter versteht.
+! quelle: Pronova BKK, Checkliste Mental Load | https://www.pronovabkk.de/media/pdf-downloads/gesuender-leben/pronova-bkk-checkliste-mental-load.pdf
+! stand: 2026-12-23
+- Essen für die Woche planen und einkaufen | medium | weekly | 5 | Fertig, wenn alles für vier Abendessen da ist, auch Öl und Gewürze.
+- Wäsche waschen, trocknen, wegräumen | medium | weekly | 3 | Fertig, wenn sie im Schrank liegt.
+- Bad putzen | medium | weekly | 6 | WC, Waschbecken, Dusche, Boden, Spiegel. Für das WC ein eigener Lappen.
+- Böden saugen und wischen | medium | weekly | 6 | Auch unter Tisch und Sofa.
+- Termine, Post und Geschenke im Blick behalten | medium | weekly | 1 | Zwei Wochen vorausschauen: Geburtstage, Arzttermine, Rechnungen, Besuch.
 
-R zukunft-zu-zweit | Wohin wollen wir? | Partner | Gemeinsam planen | none | medium | map | Ein Gespräch über das, was ihr zusammen erreichen möchtet.
-- Jede*r für sich | Drei Wünsche für das nächste Jahr aufschreiben. | 300
-- Vorlesen | Erst alles hören, dann reden. | ~300
-- Gemeinsames finden | Wo überschneidet es sich? | ~600
-- Eine Sache wählen | Ein gemeinsames Ziel reicht. | ~300
-- Erster Schritt | Was passiert schon diese Woche? | ~180
+P zusammenziehen | Zusammenziehen | Partner | Große Schritte | - | - | key | Die Gespräche vor dem Umzugswagen: Geld, Ordnung, Rückzug und was bei einer Trennung gilt.
+! passt: Ihr habt entschieden, dass ihr zusammenziehen wollt.
+! warum: Die meisten Punkte lassen sich vor dem Mietvertrag leichter klären als danach. Der Umzug selbst hat einen eigenen Zielplan.
+! quelle: Stiftung Warentest, Finanztipps fürs Zusammenziehen | https://www.test.de/Erste-gemeinsame-Wohnung-Finanztipps-fuers-Zusammenziehen-5849387-0/
+! stand: 2026-12-23
+- Einen normalen Dienstag beschreiben | easy | none | | Jede Person für sich: aufstehen, essen, Besuch, Ruhe, Bett. Dann vorlesen. Die Unterschiede sind euer Gesprächsstoff.
+- Festlegen, wer was zahlt | medium | none | | Hälftig oder nach Einkommen? Ein gemeinsames Konto für Miete und Einkauf macht es einfacher.
+- Mietvertrag entscheiden | medium | none | | Beide unterschreiben heißt: gleiche Rechte, aber auch beide haften für die ganze Miete. Zieht jemand zu dir, frag vorher die Vermietung. Ablehnen darf sie in aller Regel nicht.
+- Möbelliste machen | medium | none | | Behalten, verkaufen, einlagern. Notiert, wem was gehört.
+- Doppelte Verträge auflösen | easy | none | | Internet, Strom, Hausrat. Haftpflicht lässt sich teilen, zahlt dann aber keine Schäden untereinander. Rundfunkbeitrag: einmal pro Wohnung.
+- Rückzugsort festlegen | easy | none | | Ein Zimmer, eine Ecke oder ein fester Abend allein.
+- Haushalt aufteilen | medium | none | | Dafür gibt es das Paket „Haushalt zu zweit“.
+- Nach drei Monaten nachbessern | easy | none | | Was funktioniert, was nervt? Eine Änderung pro Person.
 
-P fairer-haushalt | Fairer Haushalt zu zweit | Partner | Gemeinsam | - | - | scale | Auch die unsichtbare Arbeit sichtbar machen: Planen zählt genauso wie Putzen.
-- Wocheneinkauf planen | medium | weekly | 5
-- Essensplan für die Woche | medium | weekly | 7
-- Wäsche waschen und wegräumen | medium | weekly | 3
-- Termine und Geschenke im Blick behalten | medium | weekly | 1
-- Bad putzen | medium | weekly | 6
+P heiraten | Hochzeit organisieren | Partner | Große Schritte | - | - | party-popper | Rückwärts vom Hochzeitstag: was früh weg ist, was Fristen hat, was warten kann.
+! passt: Ihr plant etwa ein Jahr im Voraus und feiert mit Gästen.
+! warum: Orte und Dienstleister sind früh ausgebucht, das Standesamt nimmt die Anmeldung aber erst sechs Monate vorher an. Dieser Widerspruch bestimmt die Reihenfolge.
+! quelle: Stadt München, Anmeldung der Eheschließung | https://stadt.muenchen.de/service/suche/trauungstermin
+! quelle: Stadt Nürnberg, Ausweis vor der Hochzeit | https://www.nuernberg.de/internet/stadtportal/behoerdenwegweiser/dienstleistung/vorzeitig_ausweisdokument_wegen_namensaenderung_durch_heirat_beantragen.html
+! stand: 2026-12-23
+- 12 Monate vorher: Gästezahl und Budget festlegen | medium | none | | Erst die Zahl, dann der Ort. Jede Person mehr kostet Essen, Getränke und Platz.
+- 12 Monate vorher: Ort und Datum sichern | hard | none | | Gleichzeitig beim Standesamt nach einer Vormerkung fragen. Sie ersetzt die Anmeldung nicht.
+- 9 Monate vorher: Essen, Musik und Fotos buchen | hard | none | | Angebote schriftlich, mit Regeln für eine Absage.
+- 8 Monate vorher: Unterlagen fürs Standesamt klären | medium | none | | Geburtsurkunde, Ausweis, bei früheren Ehen Nachweise über deren Ende. Aus dem Ausland dauert es oft Monate.
+- 6 Monate vorher: Eheschließung anmelden | medium | none | | Frühestens sechs Monate vor dem Termin. Sprecht auch über den Namen.
+- 4 Monate vorher: Einladungen verschicken | medium | none | | Mit Datum für die Rückmeldung, Frage nach Unverträglichkeiten und Übernachtung.
+- 6 Wochen vorher: Zusagen zählen und Ablauf festlegen | medium | none | | Sitzplan, Ablauf mit Uhrzeiten und eine Person, die am Tag Fragen beantwortet. Nicht ihr.
+- 6 Wochen vorher: Neuen Ausweis beantragen | easy | none | | Nur bei neuem Namen. Geht ab acht Wochen vorher mit einer Bescheinigung vom Standesamt. Abholen könnt ihr ihn nach der Hochzeit.
+- 1 Woche vorher: Ringe, Papiere und Bargeld bereitlegen | easy | none | | Eine Vertrauensperson bekommt die Liste und alle Telefonnummern.
+- Danach: Namen, Steuerklasse und Verträge anpassen | medium | none | | Bank, Arbeitgeber, Krankenkasse, Versicherungen. Einen Wechsel der Steuerklasse müsst ihr beantragen.
 
-P zusammenziehen | Zusammenziehen | Partner | Neuer Abschnitt | - | - | key | Die Gespräche und Handgriffe, bevor aus zwei Wohnungen eine wird.
-- Über Erwartungen, Ordnung und Rückzug sprechen | medium | none |
-- Gemeinsames Budget festlegen | medium | none |
-- Entscheiden, welche Möbel mitkommen | medium | none |
-- Haushaltsaufgaben aufteilen | medium | none |
-- Mietvertrag und Versicherungen klären | hard | none |
-- Ersten Abend in der gemeinsamen Wohnung feiern | easy | none |
+P baby-fristen | Baby: Anträge und Fristen | Partner | Große Schritte | - | - | baby | Was vor der Geburt erledigt sein kann und welche Fristen danach laufen.
+! passt: Ihr erwartet ein Kind. Je früher ihr startet, desto ruhiger wird es.
+! warum: Reihenfolge und Fristen stammen aus den Checklisten des Familienportals des Bundes. Wichtig: Elterngeld gibt es nur für drei Monate rückwirkend.
+! quelle: Familienportal, Checkliste vor der Geburt | https://familienportal.de/resource/blob/197876/c37bb6faa55cde7bf9a774f9bf960b39/pdf-checkliste-vor-der-geburt-data.pdf
+! quelle: Familienportal, Checkliste nach der Geburt | https://familienportal.de/resource/blob/197878/c22af0c8ed44ec6b2e060e0c0d64b87a/pdf-checkliste-nach-der-geburt-data.pdf
+! quelle: Familienportal, Elternzeit anmelden | https://familienportal.de/familienportal/familienleistungen/elternzeit/faq/wann-und-wie-muss-ich-elternzeit-beantragen--124810
+! stand: 2026-12-23
+- Hebamme suchen | medium | none | | So früh wie möglich, viele sind schnell ausgebucht. Die Kasse zahlt bis acht Wochen nach der Geburt, bei Bedarf länger.
+- Arbeitgeber informieren | easy | none | | Erst dann greift der Mutterschutz am Arbeitsplatz.
+- Geburtsklinik oder Geburtshaus anmelden | medium | none | | Infoabend besuchen. Beliebte Häuser haben begrenzte Plätze.
+- Kitaplatz vormerken | medium | none | | In vielen Städten schon während der Schwangerschaft. Der Anspruch gilt ab dem ersten Geburtstag.
+- Vaterschaft und Sorgerecht beurkunden | medium | none | | Nur wenn ihr nicht verheiratet seid. Geht vor der Geburt bei Jugend- oder Standesamt, Termine sind knapp.
+- Elternzeit aufteilen und anmelden | hard | none | | Spätestens sieben Wochen vor Beginn, eine E-Mail reicht. Für den anderen Elternteil ab Geburt heißt das: sieben Wochen vor dem errechneten Termin.
+- Elterngeldantrag vorbereiten | medium | none | | Einkommensnachweise sammeln und Varianten durchrechnen. Abgeben könnt ihr ihn erst nach der Geburt.
+- Kinderarztpraxis suchen | easy | none | | Die U3 in der vierten bis fünften Lebenswoche ist meist der erste Termin dort.
+- Geburt beim Standesamt melden | easy | none | | Innerhalb einer Woche. Oft übernimmt das die Klinik, fragt nach. Lasst euch mehrere Urkunden geben.
+- Baby krankenversichern | easy | none | | Innerhalb von zwei Monaten, dann gilt der Schutz rückwirkend ab Geburt.
+- Elterngeld beantragen | medium | none | | Innerhalb von drei Monaten, sonst verfällt Geld.
+- Kindergeld beantragen | easy | none | | Innerhalb von sechs Monaten. Oft kommt vorher ein Schreiben der Familienkasse.
 
 ## Freunde & Familie
-R sonntags-anruf | Sonntags-Anruf | Freunde & Familie | In Kontakt bleiben | weekly:7 | easy | phone | Ein Anruf pro Woche bei jemandem, der dir wichtig ist.
-- Wen anrufen | Wähl eine Person, von der du länger nichts gehört hast. | 0
-- Eine Frage überlegen | Was möchtest du wirklich wissen? | 0
-- Anrufen | Einfach durchklingeln, ohne Vorwarnung ist es oft am schönsten. | ~1200
-- Nächstes Treffen | Halte fest, wann ihr euch seht oder wieder sprecht. | ~60
+R freundes-check | Zwei Menschen schreiben | Freunde & Familie | In Kontakt bleiben | weekly:3 | easy | message-square | Fünf Minuten für Leute, von denen du länger nichts gehört hast.
+! passt: Du denkst oft an jemanden und meldest dich dann doch nicht.
+! warum: In Experimenten mit über 5.900 Menschen unterschätzten fast alle, wie sehr sich andere über eine Nachricht freuen. Am größten war die Freude, wenn sie unerwartet kam.
+! kurz: Eine Person, ein Satz.
+! quelle: American Psychological Association, Sich melden | https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached
+! stand: 2026-12-23
+- Nach unten scrollen | Mit wem war der letzte Chat vor mehr als zwei Monaten? | ~60
+- Zwei Nachrichten schicken | Kein „Na, wie geht's?“. Besser ein Anlass: „Bin gerade an unserem alten Café vorbei.“ | ~180
+- Ein Treffen vorschlagen | Nur einer Person, mit Tag und Ort: „Donnerstag um sieben bei Luigi?“ | ~60
 
-R freundes-check | Freund*innen-Check | Freunde & Familie | In Kontakt bleiben | weekly:3 | easy | users | Fünf Minuten, damit Freundschaften nicht einschlafen.
-- Chats durchscrollen | Wer ist lange nach unten gerutscht? | 0
-- Drei Menschen schreiben | Eine kurze Nachricht, ein Foto, ein Insider. | ~240
-- Treffen vorschlagen | Mach einen konkreten Vorschlag mit Tag und Ort. | ~120
-- Geburtstage checken | Wer hat in den nächsten zwei Wochen Geburtstag? | 0
+R sonntags-anruf | Der feste Anruf | Freunde & Familie | In Kontakt bleiben | weekly:7 | easy | phone | Immer dieselbe Person, immer dieselbe Zeit. Zum Beispiel Eltern oder Großeltern.
+! passt: Jemand wohnt weit weg und ihr sprecht nur, wenn etwas ist.
+! warum: Mit einer festen Zeit muss niemand überlegen, ob es gerade passt. Die Notiz vom letzten Mal macht aus Smalltalk ein Gespräch.
+! kurz: Zehn Minuten beim Spazieren oder Kochen.
+! erfahrung: Bewährte Gewohnheit. Eine Studie genau dazu haben wir nicht.
+! stand: 2026-12-23
+- Notiz ansehen | Was war letztes Mal offen? Arzttermin, Urlaub, Ärger mit den Nachbarn? | ~30
+- Anrufen | Frag zuerst danach. Dann erzähl etwas, das nicht nur „alles gut“ ist. | ~1200
+- Zwei Stichworte notieren | Wonach fragst du nächstes Mal? | ~30
 
-R familienabend | Familienabend | Freunde & Familie | Zeit zusammen | weekly:6 | medium | home | Ein Abend in der Woche, an dem alle wirklich da sind.
-- Handys in den Korb | Alle, auch die Großen. | 0
-- Aktivität wählen | Spiel, Film, Kochen oder Puzzle. Reihum darf jemand anders wählen. | ~5400
-- Snacks | Etwas Leckeres auf den Tisch. | ~600
-- Highlight der Woche | Jede*r erzählt, was diese Woche am schönsten war. | ~600
+R kind-zeit | Zehn Minuten spielen, das Kind führt | Freunde & Familie | Zeit mit Kindern | daily | easy | baby | Du folgst, kommentierst und fragst nichts. Klingt leicht, ist es am Anfang nicht.
+! passt: Für Kinder von etwa zwei bis vier Jahren, gern auch älter. Mit Geschwistern bekommt jedes Kind eigene zehn Minuten.
+! warum: Die US-Gesundheitsbehörde CDC empfiehlt Eltern täglich 5 bis 15 Minuten, in denen das Kind bestimmt. Beschreiben und loben statt fragen und lenken.
+! kurz: Fünf Minuten reichen.
+! quelle: CDC, Spielzeit, in der das Kind führt | https://www.cdc.gov/parents/essentials/toddlersandpreschoolers/communication/specialplaytime.html
+! stand: 2026-12-23
+- Handy in einen anderen Raum | Fernseher aus. Sag: „Jetzt ist unsere Zeit. Du bestimmst.“ | 0
+- Mitspielen | Beschreib, was du siehst: „Du stellst den roten auf den blauen.“ Lob konkret. Keine Fragen, keine Verbesserungen. Am besten Bausteine, Figuren, Malen. | 600
+- Ankündigen und beenden | Eine Minute vorher Bescheid geben. Am besten jeden Tag zur selben Zeit. | ~60
 
-R danke-nachricht | Danke-Nachricht | Freunde & Familie | Wertschätzung | weekly:4 | easy | message-circle-heart | Einmal pro Woche jemandem sagen, wofür du dankbar bist.
-- Person wählen | Wer hat dir in letzter Zeit gutgetan? | 0
-- Moment erinnern | An welchen konkreten Moment denkst du? | 0
-- Schicken | Als Text oder Sprachnachricht. Kurz und ehrlich. | ~180
+R familienrunde | Familienrunde am Sonntag | Freunde & Familie | Zeit mit Kindern | weekly:7 | easy | users | Eine Viertelstunde am Tisch: Was war schön, was steht an, wer macht was.
+! passt: Mit Kindern ab etwa fünf Jahren. Jede Woche leitet jemand anders.
+! warum: Kinder halten sich eher an Absprachen, die sie mitgetroffen haben. Darum endet die Runde mit einer Sache, die sie entscheiden.
+! kurz: Nur Schönes und Termine.
+! erfahrung: Angelehnt an den Familienrat aus der Erziehungsberatung.
+! stand: 2026-12-23
+- Schönster Moment | Reihum, alle hören zu. | ~240
+- Woche ansehen | Wer hat wann was? Was braucht Vorbereitung? | ~240
+- Eine Sache klären | Höchstens ein Problem. Alle schlagen etwas vor, ihr probiert eine Woche lang eine Lösung. | ~300
+- Etwas Gemeinsames wählen | Heute entscheidet die jüngste Person, nächstes Mal die nächste. | ~120
 
-R kind-zeit | Zeit nur mit dir | Freunde & Familie | Zeit zusammen | weekly:3,6 | easy | baby | Zwanzig Minuten, in denen ein Kind bestimmt, was gespielt wird.
-- Handy weg | In einen anderen Raum. | 0
-- Kind wählt | Spiel, Buch oder Quatsch. Du machst mit. | 1200
-- Lieblingsmoment | Erzählt euch, was am schönsten war. | ~60
+P feste-runde | Eine feste Runde gründen | Freunde & Familie | In Kontakt bleiben | - | - | users | Spieleabend, Stammtisch oder Laufrunde: einmal organisieren, danach läuft es.
+! passt: Treffen scheitern bei euch an der Terminsuche.
+! warum: Ein fester Rhythmus ersetzt die Suche nach einem Termin. Es findet statt, auch wenn jemand fehlt. Das ist der ganze Trick.
+! erfahrung: So funktionieren Stammtische und Vereine seit jeher.
+! stand: 2026-12-23
+- Anlass und Rhythmus wählen | easy | none | | Zum Beispiel jeder erste Donnerstag im Monat, 19 Uhr. Etwas, das auch zu zweit funktioniert.
+- Vier bis sechs Leute fragen | medium | none | | Persönlich, nicht im Gruppenchat. „Ich mache das, bist du beim ersten Mal dabei?“
+- Ort ohne Aufwand festlegen | easy | none | | Eine Kneipe mit Platz oder reihum zu Hause, ohne Essen kochen.
+- Erstes Treffen machen | medium | none | | Am Ende den nächsten Termin nennen, nicht zur Abstimmung stellen.
+- Dreimal hintereinander stattfinden lassen | hard | none | | Auch wenn nur zwei kommen. Nach dem dritten Mal gilt es als fest.
+- Eine zweite Person einladen, mitzuorganisieren | easy | none | | Sonst endet die Runde, wenn du mal keine Lust hast.
 
-R freunde-einladen | Freund*innen einladen | Freunde & Familie | Zeit zusammen | none | medium | utensils | Ein Abend mit Menschen, die du magst. Perfekt muss er nicht sein.
-- Termin vorschlagen | Zwei Tage zur Auswahl, dann festlegen. | ~180
-- Einfaches Essen | Ein Gericht, das du sicher kannst. | ~300
-- Einkaufen | Liste, Getränke, etwas zum Knabbern. | ~2400
-- Kurz aufräumen | Bad und Tisch reichen. | ~900
-- Musik an | Und dann bist du auch Gast. | 0
+P essen-einladen | Sechs Leute zum Essen einladen | Freunde & Familie | Zusammen feiern | - | - | utensils | Ein Essen, das am Vortag fertig ist, damit du abends am Tisch sitzt.
+! passt: Du würdest gern öfter einladen, aber der Aufwand schreckt dich ab.
+! warum: Schmorgerichte, Chili und Curry schmecken aufgewärmt mindestens so gut. Alles, was am Abend selbst noch in der Pfanne liegt, hält dich vom Tisch fern.
+! quelle: Bundesinstitut für Risikobewertung, Vorkochen | https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/
+! stand: 2026-12-23
+- 3 Wochen vorher: Zwei Termine anbieten und einladen | easy | none | | Fünf Leute plus du. Gleich nach Allergien fragen und wer kein Fleisch isst.
+- 1 Woche vorher: Gericht wählen | easy | none | | Eins, das du schon gekocht hast. Dazu Brot und Salat, Nachtisch bringt jemand mit.
+- 2 Tage vorher: Einkaufen | medium | none | | Pro Person etwa 150 Gramm Hülsenfrüchte oder Fleisch, 250 Gramm Gemüse. Getränke und Eis nicht vergessen.
+- 1 Tag vorher: Kochen und kühlen | medium | none | | In flache Behälter umfüllen, damit es schnell abkühlt. Dann in den Kühlschrank.
+- Am Tag: Bad, Tisch, Platz für Jacken | easy | none | | Mehr sieht niemand. Eine Stunde vorher bist du fertig.
+- Am Abend: Aufwärmen und hinsetzen | easy | none | | Langsam erhitzen, bis alles durch und durch heiß ist. Abwasch ist morgen.
 
-R neue-leute | Neue Leute kennenlernen | Freunde & Familie | Kontakte knüpfen | weekly:1 | medium | users | Ein kleiner Schritt pro Woche aus dem gewohnten Kreis.
-- Ort suchen | Kurs, Verein, Lauftreff oder Spieleabend in deiner Nähe. | ~420
-- Anmelden | Zusagen, bevor du es zerdenkst. | ~120
-- Eine offene Frage | Überleg dir etwas, das du wirklich wissen willst. | ~60
-- Dranbleiben | Schreib jemandem, den du zuletzt nett fandest. | ~120
+P kindergeburtstag | Kindergeburtstag feiern | Freunde & Familie | Zusammen feiern | - | - | gift | Von der Gästeliste bis zum Abholen, für Kinder von etwa vier bis zehn.
+! passt: Ihr feiert zu Hause, im Park oder an einem gebuchten Ort.
+! warum: Kleine Gruppen und eine kurze Feier sind der größte Hebel. Faustregel: so viele Gäste, wie das Kind alt wird, höchstens zwei mehr.
+! quelle: Familienleben.ch, Zeitplan Kindergeburtstag | https://www.familienleben.ch/freizeit/kindergeburtstag/kindergeburtstag-planen-zeitplan-und-checklisten-9827
+! stand: 2026-12-23
+- 8 Wochen vorher: Ort und Gästezahl festlegen | easy | none | | Alter des Kindes plus höchstens zwei. Gebuchte Orte sind am Wochenende früh weg.
+- 4 Wochen vorher: Einladungen verteilen | easy | none | | Mit Anfang und Ende. Nach Allergien, Telefonnummer und Abholung fragen.
+- 3 Wochen vorher: Ablauf planen | medium | none | | Bis sechs Jahre etwa zwei Stunden, bis zehn höchstens drei. Bewegung, dann Höhepunkt, dann Essen, dann etwas Ruhiges.
+- 2 Wochen vorher: Zweite erwachsene Person finden | easy | none | | Eine Person macht Programm, eine ist für Tränen, Toilette und Türklingel da.
+- 1 Woche vorher: Einkaufen und Material packen | medium | none | | Preise, Pflaster, Müllbeutel. Bei Feiern draußen jetzt den Plan für Regen festlegen.
+- Am Vortag: Kuchen backen und Spiele aufbauen | medium | none | | Halte ein Spiel mehr bereit, als du brauchst.
+- Am Tag: Feiern | medium | none | | Kinder brauchen zehn Minuten zum Ankommen. Etwas hinlegen, das alle sofort machen können.
+- Danach: Bedanken und drei Notizen fürs nächste Jahr | easy | none | | Was war der Hit, was fiel durch, wie viele waren gut?
 
-P geburtstag | Geburtstag vorbereiten | Freunde & Familie | Freude machen | - | - | gift | Nie wieder Last-Minute-Geschenke an der Tankstelle.
-- Geschenkidee notieren | easy | none |
-- Geschenk besorgen | medium | none |
-- Karte schreiben | easy | none |
-- Am Tag anrufen oder vorbeigehen | easy | none |
+P vorsorge-dokumente | Vollmacht und Patientenverfügung | Freunde & Familie | Familie absichern | - | - | handshake | Wer entscheidet, wenn du es nicht kannst? Für dich selbst oder gemeinsam mit deinen Eltern.
+! passt: Für alle ab 18. Kinder oder Eltern dürfen ohne Vollmacht nicht einfach für dich entscheiden.
+! warum: Gültig wird die Vollmacht mit deiner Unterschrift. Für Immobilien braucht es mehr, und viele Banken wollen ihr eigenes Formular. Bei größerem Vermögen gehört das zum Notar.
+! quelle: Verbraucherzentrale, Vorsorgevollmacht | https://www.verbraucherzentrale.de/vorsorgevollmacht
+! quelle: Verbraucherzentrale, Vorsorgedokumente online | https://www.verbraucherzentrale.de/selbstbestimmt-die-onlinevorsorgedokumente-der-verbraucherzentralen-76270
+! stand: 2026-12-23
+- Vertrauensperson wählen und fragen | medium | none | | Wer kennt dich, ist erreichbar und hält Druck aus? Benenne auch eine Vertretung.
+- Über Wünsche sprechen | hard | none | | Was heißt für dich ein gutes Leben, was wäre schlimmer als sterben? Diese Sätze helfen später mehr als jedes Kreuz.
+- Vorsorgevollmacht erstellen | medium | none | | Kostenlos mit dem Online-Werkzeug der Verbraucherzentralen. Ausdrucken und unterschreiben, sonst gilt sie nicht.
+- Patientenverfügung erstellen | medium | none | | Beschreib konkrete Situationen und Behandlungen. In der Hausarztpraxis besprechen, wenn etwas unklar ist.
+- Bankvollmacht direkt bei der Bank erteilen | easy | none | | Am besten geht ihr zusammen hin. Viele Banken erkennen andere Formulare nicht an.
+- Beglaubigung klären | easy | none | | Nötig bei Grundstücken. Die Betreuungsbehörde macht das für 10 Euro.
+- Im Vorsorgeregister eintragen und Original ablegen | easy | none | | Eintrag 21 bis 26 Euro. Nur das Original zählt, also muss die bevollmächtigte Person wissen, wo es liegt.
 
-P fest-feiern | Ein Fest feiern | Freunde & Familie | Freude machen | - | - | party-popper | Geburtstag, Einweihung oder einfach so.
-- Datum, Ort und Gästezahl festlegen | easy | none |
-- Einladungen verschicken | easy | none |
-- Budget und Essen planen | medium | none |
-- Aufgaben an Helfende verteilen | easy | none |
-- Einkaufen und Getränke besorgen | medium | none |
-- Playlist machen und aufbauen | medium | none |
-- Danke sagen und Fotos teilen | easy | none |
+P schulwoche | Die Schulwoche organisieren | Freunde & Familie | Zeit mit Kindern | - | - | calendar-check | Fünf kleine Aufgaben, die morgens Hektik sparen. Kinder können mitmachen und eigene übernehmen.
+! passt: Ihr habt ein Schulkind und morgens fehlt immer etwas.
+! warum: Alles, was am Abend erledigt ist, fehlt am Morgen nicht. Ab der zweiten Klasse können Kinder die meisten Aufgaben selbst übernehmen.
+! erfahrung: Typischer Ablauf in Familien mit Schulkindern. Tage an euren Stundenplan anpassen.
+! stand: 2026-12-23
+- Ranzen packen und Kleidung hinlegen | easy | weekly | 1,2,3,4,7 | Fertig, wenn alles an der Tür steht. Das Kind packt, du schaust nur drüber.
+- Brotdosen vorbereiten | easy | weekly | 1,2,3,4,7 | Etwas zum Sattwerden, etwas Frisches, Wasser.
+- Elternpost und Schul-App ansehen | easy | weekly | 1,4 | Unterschreiben, Geld bereitlegen, Termine eintragen.
+- Sportzeug waschen und wieder einpacken | easy | weekly | 5 | Am Freitag, nicht am Sonntagabend.
+- Woche besprechen: Tests, Verabredungen, Fahrten | easy | weekly | 7 | Zehn Minuten mit allen, die fahren oder abholen.
 
 ## Hobbys
-R kreativ-session | Kreativ-Session | Hobbys | Kreativ sein | weekly:2,4 | medium | palette | Zeichnen, Schreiben, Basteln: eine feste Zeit nur für deine Ideen.
-- Platz vorbereiten | Material raus, Tisch frei. | ~180
-- Musik an | Etwas, das dich in Stimmung bringt. | 0
-- Aufwärmen | Fünf Minuten ohne Ziel kritzeln oder schreiben. | 300
-- Hauptsession | Jetzt an deinem Projekt. Fertig muss es nicht werden. | 1500
-- Foto vom Ergebnis | Halte fest, was entstanden ist. | 0
-- Aufräumen | Damit es beim nächsten Mal sofort losgehen kann. | ~180
+R lesestunde | Zwanzig Minuten lesen | Hobbys | Mehr lesen | daily | easy | book-open | Ein Buch, ein fester Platz, ein Timer. Am Ende weißt du, wo es weitergeht.
+! passt: Du kaufst Bücher schneller, als du sie liest.
+! warum: Zwanzig Minuten sind etwa zehn bis fünfzehn Seiten, im Monat ein normales Buch. Dranbleiben scheitert oft am falschen Buch, darum darfst du abbrechen.
+! kurz: Fünf Seiten.
+! erfahrung: Bewährte Lesegewohnheiten. Die Seitenzahl ist ein grober Durchschnitt.
+! stand: 2026-12-23
+- Buch holen, Handy weglegen | Das Buch liegt am besten schon dort, wo du sitzt. | 0
+- Letzten Absatz noch einmal lesen | Dann bist du wieder drin. | ~60
+- Lesen | Nach 50 Seiten immer noch zäh? Leg es weg und nimm ein anderes. | 1200
+- Lesezeichen und Stichwort | Ein Wort, worum es gerade geht. | ~30
 
-R lesestunde | Lesestunde | Hobbys | Mehr lesen | daily | easy | book-open | Zwanzig Minuten mit einem Buch statt mit dem Feed.
-- Handy weglegen | Am besten in einen anderen Raum. | 0
-- Tee oder Wasser | Mach es dir gemütlich. | 0
-- Lesen | Einfach lesen. Wenn du abschweifst, kurz zurück zur letzten Zeile. | 1200
-- Ein Satz | Merk dir einen Satz, der hängen geblieben ist. | 0
+R instrument-ueben | Drei Stellen im Wechsel üben | Hobbys | Instrument spielen | weekly:1,3,5 | medium | music | 40 Minuten, in denen du nicht von vorn bis hinten durchspielst.
+! passt: Du spielst Stücke immer wieder durch und dieselben Takte haken.
+! warum: Wer zwischen mehreren Stellen wechselt, behält sie besser, als wer eine so lange wiederholt, bis sie sitzt. Es fühlt sich zuerst holpriger an.
+! kurz: Zwei Stellen, je fünf Minuten.
+! quelle: Bulletproof Musician, Üben im Wechsel | https://bulletproofmusician.com/why-the-progress-you-make-in-the-practice-room-seems-to-disappear-overnight-part-2/
+! quelle: NPR, Üben nach Stand der Forschung | https://www.npr.org/sections/deceptivecadence/2017/03/06/518777865/the-most-practical-tips-for-practicing-according-to-science
+! stand: 2026-12-23
+- Stimmen und warm werden | Lange Töne oder eine Tonleiter in der Tonart des Stücks. | 300
+- Drei Stellen markieren | Je zwei bis vier Takte, die nicht sicher sitzen. | ~120
+- Erste Runde | Pro Stelle vier Minuten. So langsam, dass du keinen Fehler machst. | 720
+- Zweite Runde | Gleiche Reihenfolge, etwas schneller oder in anderem Rhythmus. | 720
+- Stück spielen | Einmal ganz, ohne anzuhalten, auch wenn etwas danebengeht. | ~300
+- Tempo notieren | Stelle und Metronomzahl. Hier fängst du nächstes Mal an. | ~60
 
-R instrument-ueben | Instrument üben | Hobbys | Dranbleiben | weekly:1,3,5 | medium | music | Kurz und regelmäßig schlägt lang und selten.
-- Stimmen | Instrument stimmen, Noten bereitlegen. | ~120
-- Aufwärmen | Tonleitern oder einfache Übungen. | 300
-- Schwierige Stelle | Die eine Stelle, die noch hakt. Langsam. | 900
-- Lieblingsstück | Zum Schluss etwas, das einfach Spaß macht. | 300
+R sprache-lernen | Eine Viertelstunde Sprache | Hobbys | Sprache lernen | daily | easy | languages | Abfragen, hören, sprechen. Von jedem etwas, damit es nicht bei Vokabeln bleibt.
+! passt: Deine App-Serie ist lang, aber einen Satz sagen fällt schwer.
+! warum: Abfragen mit Abstand bringt viel mehr als Nachlesen. Sprechen übst du nur durch Sprechen, darum kommt es jeden Tag vor.
+! kurz: Nur abfragen und drei Sätze laut.
+! quelle: Dunlosky u. a., Was beim Lernen wirkt | https://pepper-tmp.oise.utoronto.ca/data/note/221966/Dunlosky_SciAmMind.pdf
+! stand: 2026-12-23
+- Vokabeln abfragen | Von Deutsch in die Fremdsprache, das ist die schwere Richtung. Laut sagen, dann aufdecken. | 300
+- Hören | Ein kurzer Podcast oder Dialog. Erst ohne Text, dann mit. | 360
+- Drei Sätze sprechen | Was hast du heute gemacht? Nimm dich auf. Was dir fehlt, wird eine neue Karte. | 180
 
-R sprache-lernen | Sprache lernen | Hobbys | Neues lernen | daily | easy | languages | Jeden Tag ein kleines Stück, damit es hängen bleibt.
-- Vokabeln | Wiederholen, was fällig ist. | 300
-- Hören | Ein Podcast, ein Lied oder ein kurzes Video in der Sprache. | 300
-- Laut sprechen | Sag drei Sätze über deinen Tag. Laut. | ~90
+R zeichnen | Ein Gegenstand, dreimal gezeichnet | Hobbys | Kreativ sein | weekly:2,4 | medium | palette | Eine Minute, fünf Minuten, fünfzehn Minuten. Dasselbe Motiv, jedes Mal genauer.
+! passt: Du willst zeichnen, weißt aber nie, was. Talent ist nicht nötig, Papier und Stift reichen.
+! warum: Die kurze Skizze zwingt dich zur großen Form, die lange zum genauen Hinsehen. Den Unterschied siehst du sofort nebeneinander.
+! kurz: Nur die ersten beiden.
+! erfahrung: Klassische Übung aus dem Zeichenunterricht.
+! stand: 2026-12-23
+- Gegenstand hinstellen | Tasse, Schuh, Paprika. Licht von einer Seite. | ~60
+- Eine Minute | Nur Umriss und Neigung. Nicht radieren. | 60
+- Fünf Minuten | Neues Blatt. Miss mit dem Stift ab: Wie oft passt die Breite in die Höhe? | 300
+- Fünfzehn Minuten | Jetzt Schatten. Kneif die Augen zusammen, dann siehst du hell und dunkel besser. | 900
+- Datum drauf | Alle drei nebeneinander fotografieren. In einem Monat vergleichst du. | ~60
 
-R ausflug-planen | Ausflug planen | Hobbys | Rauskommen | weekly:4 | easy | map | Damit das Wochenende nicht einfach so verschwindet.
-- Idee aussuchen | Wandern, Museum, See, Stadt. Irgendwo, wo du noch nicht warst. | ~600
-- Wetter checken | Plan B für Regen überlegen. | 0
-- Leute fragen | Wer kommt mit? | ~180
-- Vorbereiten | Tickets, Proviant, Abfahrtszeit. | ~600
+R foto-runde | Ein Motiv, zehn Bilder | Hobbys | Kreativ sein | weekly:7 | easy | camera | Eine halbe Stunde draußen, in der du dich zwingst, näher ranzugehen.
+! passt: Du fotografierst viel, aber alles sieht aus wie von jedem.
+! warum: Die ersten drei Bilder macht jede Person gleich. Interessant wird es, wenn die naheliegenden Ideen weg sind.
+! kurz: Fünf Bilder auf dem Weg nach Hause.
+! erfahrung: Übliche Übung aus Fotokursen. Das Handy reicht.
+! stand: 2026-12-23
+- Ein Motiv wählen | Etwas Alltägliches, das stillhält: ein Fahrrad, eine Laterne, eine Hausecke. | ~120
+- Zehn verschiedene Bilder | Von oben, von unten, ganz nah, gegen das Licht, nur der Schatten, nur ein Detail. Nicht zoomen, gehen. | ~1200
+- Acht löschen | Behalte zwei. Was macht sie besser? | ~300
+- Eins verschicken | An jemanden, der das Motiv kennt. | ~60
 
-R foto-runde | Foto-Runde | Hobbys | Kreativ sein | weekly:7 | easy | camera | Mit offenen Augen durch die eigene Gegend.
-- Thema wählen | Eine Farbe, Schatten, Türen oder Menschen von hinten. | ~30
-- Losgehen | Zehn Bilder, mehr nicht. | 1500
-- Aussuchen | Such das eine Bild, das bleiben darf. | ~240
-- Teilen | Schick es jemandem, dem es gefallen könnte. | ~60
+P huettentour | Die erste Hüttentour | Hobbys | Draußen sein | - | - | map | Zwei bis drei Tage von Hütte zu Hütte, geplant nach der Checkliste des Alpenvereins.
+! passt: Du wanderst gern einen Tag und willst einmal oben schlafen.
+! warum: Müdigkeit summiert sich über mehrere Tage. Darum misst du erst, was du an einem Tag schaffst, und planst dann etwas darunter.
+! quelle: Deutscher Alpenverein, Checkliste Hüttentour | https://www.alpenverein.de/artikel/huettentour-checkliste-planung_31b06530-dd42-4d29-ad37-527ef742a2e9
+! stand: 2026-12-23
+- Eine Tagestour als Test gehen | medium | none | | Notier Höhenmeter, Kilometer und wie es dir am nächsten Tag ging. Das ist dein Maß.
+- Route mit zwei Übernachtungen aussuchen | medium | none | | Pro Tag etwas weniger als bei der Testtour. Schwierigkeit prüfen und eine leichtere Ausweichroute wählen.
+- Hütten reservieren | easy | none | | Früh, besonders für Wochenenden und Ferien. Viele Alpenvereinshütten haben eine Online-Reservierung. Regeln für Absagen lesen.
+- Anreise mit Bahn und Bus planen | easy | none | | Praktisch, wenn Start und Ziel verschieden sind.
+- Ausrüstung ausleihen oder ergänzen | medium | none | | Rucksack mit 35 bis 50 Litern, eingelaufene Schuhe, Regenjacke, Hüttenschlafsack, Stirnlampe, Blasenpflaster.
+- Rucksack packen und eine Stunde tragen | easy | none | | Höchstens zwölf Kilo. Schweres nah an den Rücken, Jacke nach oben.
+- Am Vortag Wetter und Wege prüfen | easy | none | | Ruf auf der Hütte an, dort kennt man den Zustand der Wege. Notruf in den Bergen: 112.
+- Losgehen | hard | none | | Früh starten. Hüttenruhe ist meist um 22 Uhr. Bargeld mitnehmen, Karten gehen nicht überall.
 
-R schreibzeit | Schreibzeit | Hobbys | Kreativ sein | weekly:2,6 | medium | pen-line | Zwanzig Minuten schreiben, ohne zu löschen.
-- Letzten Satz lesen | Steig dort ein, wo du aufgehört hast. | ~60
-- Schreiben | Nicht korrigieren, nur weiter. | 1200
-- Nächsten Einstieg notieren | Ein Stichwort, damit es leicht weitergeht. | ~60
+P balkon-gemuese | Gemüse vom eigenen Balkon | Hobbys | Draußen sein | - | - | sprout | Radieschen, Pflücksalat und eine Tomate. Von März bis August.
+! passt: Du hast mindestens ein paar Stunden Sonne auf dem Balkon. Bei Schatten lieber Mangold, Rucola und Schnittlauch.
+! warum: Radieschen sind nach rund vier Wochen fertig, das hält bei Laune. Tomaten dürfen erst nach den Eisheiligen Mitte Mai raus, darum die Reihenfolge.
+! quelle: Öko-Test, Gemüse auf dem Balkon | https://www.oekotest.de/bauen-wohnen/Gemuese-auf-dem-Balkon-Diese-Sorten-sind-ideal-fuer-Einsteiger_13836_1.html
+! stand: 2026-12-23
+- Februar: Einen Tag lang die Sonne beobachten | easy | none | | Morgens, mittags, nachmittags ein Foto. Danach weißt du, was wo wachsen kann.
+- März: Kübel, Erde und Samen besorgen | medium | none | | Für die Tomate mindestens 20 Liter, für Salat reicht ein Balkonkasten. Alle brauchen Löcher im Boden.
+- März: Pflücksalat säen | easy | none | | Dünn mit Erde bedecken und feucht halten.
+- April: Radieschen säen | easy | none | | Zwei Fingerbreit Abstand. Alle zwei Wochen ein paar neue, dann erntest du laufend.
+- Mai: Erste Ernte | easy | none | | Vom Salat nur die äußeren Blätter pflücken, dann wächst er weiter.
+- Ab 16. Mai: Eine Tomatenpflanze kaufen und einsetzen | medium | none | | Busch- oder Cocktailtomate. Tief pflanzen, stützen, sonnig und regengeschützt stellen.
+- Juni und Juli: Morgens gießen, alle zwei Wochen düngen | medium | none | | An die Erde, nicht auf die Blätter. An heißen Tagen auch abends. Leg dir dafür eine tägliche Aufgabe an.
+- August: Tomaten ernten und notieren, was gut lief | easy | none | | Sorte, Platz, Ertrag. Für das nächste Jahr.
 
-R etwas-neues | Etwas zum ersten Mal | Hobbys | Neues lernen | weekly:6 | easy | compass | Jede Woche eine Kleinigkeit, die du noch nie gemacht hast.
-- Idee ziehen | Ein Gericht, ein Weg, ein Sport, ein Museum. | ~120
-- Machen | Neugier reicht, Können ist nicht nötig. | ~2700
-- Behalten? | Einmal reicht, oder willst du mehr davon? | ~30
+P sprache-a2 | Eine Sprache bis A2 | Hobbys | Sprache lernen | - | - | languages | Einkaufen, sich vorstellen, nach dem Weg fragen. Realistisch in rund einem Jahr.
+! passt: Du fängst neu an und kannst täglich etwa eine halbe Stunde einplanen.
+! warum: Das Goethe-Institut rechnet für Deutsch mit 150 bis 260 Stunden bis A2. Bei einer halben Stunde am Tag sind das zehn bis siebzehn Monate, bei verwandten Sprachen oft weniger.
+! quelle: Goethe-Institut London, Stunden pro Stufe | https://www.goethe.de/ins/gb/en/sta/lon/kur/faq.html
+! stand: 2026-12-23
+- Anlass mit Datum festlegen | easy | none | | Eine Reise, ein Besuch, ein Kurs. „Irgendwann“ trägt kein Jahr.
+- Ein Lehrwerk wählen und dabei bleiben | easy | none | | Buch oder Kurs als roter Faden, die App nur zum Abfragen.
+- 500 häufige Wörter können | hard | none | | Zehn neue pro Tag sind viel, fünf reichen. Immer im Satz lernen.
+- Erstes Gespräch führen, 15 Minuten | hard | none | | Tandem oder Online-Unterricht. Nicht warten, bis du bereit bist.
+- Lehrwerk A1 abschließen | hard | none | | Kostenlosen Einstufungstest machen und Lücken notieren.
+- Vier Wochen lang jede Woche ein Gespräch | hard | none | | Immer dasselbe Thema vertiefen, dann steigt der Wortschatz spürbar.
+- Lehrwerk A2 abschließen | hard | none | | Dazu ein Kinderbuch oder eine Serie, die du schon kennst.
+- Zum Anlass hinfahren und nur diese Sprache sprechen | hard | none | | Einen halben Tag lang, auch wenn alle Englisch anbieten.
 
-P reise-planen | Die nächste Reise | Hobbys | Rauskommen | - | - | plane | Von „man müsste mal“ zum gepackten Koffer.
-- Ziel und Zeitraum festlegen | medium | none |
-- Budget festlegen | easy | none |
-- Urlaub eintragen lassen | easy | none |
-- Anreise buchen | medium | none |
-- Unterkunft buchen | medium | none |
-- Ausweis, Versicherung und Impfungen prüfen | medium | none |
-- Drei Dinge aussuchen, auf die du dich freust | easy | none |
-- Packen | medium | none |
-
-P hobby-starten | Neues Hobby starten | Hobbys | Neues lernen | - | - | compass | Ausprobieren, bevor du die Profi-Ausrüstung kaufst.
-- Drei Ideen aufschreiben und eine wählen | easy | none |
-- Schnupperstunde oder Anleitung suchen | easy | none |
-- Ausrüstung leihen statt kaufen | medium | none |
-- Das erste Mal machen | medium | none |
-- Viermal dranbleiben | hard | none |
-- Entscheiden, ob es bleibt | easy | none |
+P fotobuch | Das Fotobuch fertig machen | Hobbys | Kreativ sein | - | - | camera | Ein Jahr oder eine Reise, höchstens 80 Bilder, in vier Abenden.
+! passt: Tausende Fotos liegen auf dem Handy und niemand sieht sie.
+! warum: Fotobücher scheitern am Aussortieren, nicht am Gestalten. Darum gibt es hier zuerst eine Obergrenze und zwei schnelle Runden.
+! erfahrung: Bewährtes Vorgehen beim Auswählen von Bildern.
+! stand: 2026-12-23
+- Thema und Obergrenze festlegen | easy | none | | Eine Reise oder ein Jahr. Höchstens 80 Bilder, sonst wird es nie fertig.
+- Erste Runde: schnell markieren | medium | none | | Pro Bild eine Sekunde, Herz oder weiter. Nicht löschen, nicht überlegen.
+- Zweite Runde: auf 80 kürzen | medium | none | | Von ähnlichen nur eins. Menschen vor Landschaft.
+- Bilder in ein Album legen und Anbieter wählen | easy | none | | Format und Papier entscheiden, auf eine Aktion musst du nicht warten.
+- Seiten füllen | medium | none | | Ein bis drei Bilder pro Seite, dazwischen mal eins ganz groß. Nur kurze Texte: Ort, Datum, ein Satz.
+- Korrektur ansehen lassen und bestellen | easy | none | | Namen und Daten prüft am besten jemand anders.
 
 ## Self-Care
-R morgen-glow | Morgen-Glow | Self-Care | Glow-Haut | daily | medium | sparkle | Koreanisch inspirierte Pflege in sieben Schritten. Ruhig, gründlich, wach.
-- Sanfte Reinigung | Mit lauwarmem Wasser und wenig Schaum einmassieren, dann abspülen. | 60
-- Toner | Ein paar Tropfen in die Handflächen geben und sanft ins Gesicht drücken. | 20
-- Essence | Dünn auftragen und einziehen lassen. Atme dabei ruhig durch. | 30
-- Serum | Zwei, drei Tropfen auf Stirn, Wangen und Kinn verteilen. | 30
-- Augenpflege | Mit dem Ringfinger leicht um die Augen tupfen, nicht reiben. | 15
-- Feuchtigkeitscreme | Eine erbsengroße Menge gleichmäßig einarbeiten. | 30
-- Sonnenschutz | Großzügig auftragen, auch an Ohren und Hals. Fertig für den Tag. | 20
+R pmr | Muskeln anspannen, loslassen | Self-Care | Stress abbauen | daily | easy | wind | Progressive Muskelentspannung in der Kurzform, im Sitzen oder Liegen.
+! passt: Du merkst Stress im Nacken, Kiefer oder Bauch. Bei frischen Verletzungen die Stelle auslassen.
+! warum: Durch den Wechsel spürst du den Unterschied zwischen angespannt und locker. Der Ablauf folgt der Kurzform der AOK. Mit etwas Übung wirkt es schneller.
+! kurz: Nur Hände, Schultern, Gesicht. Geht auch am Schreibtisch.
+! quelle: AOK, Progressive Muskelentspannung Kurzform | https://krebs.aok.de/fileadmin/user_upload/Progressive_Muskelentspannung_Kurzform.pdf
+! stand: 2026-12-23
+- Ankommen | Hinsetzen oder hinlegen, Augen zu, dreimal lang ausatmen. | 45
+- Hände und Arme | Fäuste ballen, Arme beugen, kurz halten. Beim Ausatmen loslassen und nachspüren. Zweimal. | 75
+- Gesicht | Stirn runzeln, Augen zusammenkneifen, Zähne leicht aufeinander. Loslassen. Zweimal. | 75
+- Schultern | Zu den Ohren ziehen, halten, fallen lassen. Zweimal. | 60
+- Beine | Fersen in den Boden, Zehen heranziehen, Oberschenkel und Po anspannen. Loslassen. Zweimal. | 75
+- Alles auf einmal | Einmal den ganzen Körper anspannen, dann alles lösen. | 45
+- Nachspüren | Von den Zehen bis zum Gesicht durchgehen. | 120
+- Zurückkommen | Arme und Beine bewegen, strecken, Augen auf. | 30
 
-R abend-glow | Abend-Glow | Self-Care | Glow-Haut | daily | medium | moon-star | Den Tag abwaschen: doppelte Reinigung und Pflege für die Nacht.
-- Ölreinigung | Reinigungsöl auf die trockene Haut, sanft einmassieren, mit Wasser emulgieren. | 60
-- Schaumreinigung | Zweite Reinigung mit mildem Schaum, gut abspülen. | 45
-- Toner | In die Haut drücken, nicht reiben. | 20
-- Serum | Dein Nacht-Serum dünn verteilen. | 30
-- Nachtcreme | Großzügig auftragen, Hals nicht vergessen. | 30
-- Lippenpflege | Zum Schluss die Lippen. Gute Nacht. | 0
+R mini-meditation | Fünf Minuten Atem zählen | Self-Care | Stress abbauen | daily | easy | brain | Die einfachste Form von Meditation: zählen, verlieren, neu anfangen.
+! passt: Du willst Meditation ausprobieren, ohne App und Vorwissen.
+! warum: Abschweifen gehört dazu. Das Bemerken und Zurückkommen ist die Übung, nicht der leere Kopf.
+! kurz: Zehn Atemzüge.
+! erfahrung: Klassische Atemübung aus der Meditation.
+! stand: 2026-12-23
+- Hinsetzen | Stuhl reicht. Füße am Boden, Hände auf den Beinen, Blick nach unten. | ~20
+- Bis zehn zählen | Bei jedem Ausatmen eine Zahl. Bei zehn wieder von vorn. Vergessen, wo du warst? Bei eins weiter. | 240
+- Ohne Zählen | Nur noch den Atem spüren, wo du ihn am deutlichsten merkst. | 60
 
-R morgen-starter | Morgen-Starter | Self-Care | Guter Start | daily | easy | sunrise | Fünf kleine Dinge, die den Tag in die richtige Richtung schubsen.
-- Ein großes Glas Wasser | Noch vor dem Kaffee. | 0
-- Tageslicht | Fenster auf oder kurz raus. Licht macht wach. | 300
-- Bett machen | Die erste erledigte Sache des Tages. | ~90
-- Die eine wichtige Sache | Was soll heute auf jeden Fall passieren? | 0
-- Frühstück ohne Handy | Zehn Minuten nur für dich. | 600
+R abend-journal | Drei gute Dinge | Self-Care | Gedanken sortieren | daily | easy | notebook-pen | Eine Woche lang jeden Abend drei Dinge, die gut waren, und warum.
+! passt: Am Ende des Tages bleibt vor allem hängen, was schiefging.
+! warum: In einer Studie von Martin Seligman und Kolleg*innen fühlten sich Menschen mit dieser Übung noch sechs Monate später etwas glücklicher. Zur Übung gehört das Warum, nicht nur die Liste.
+! kurz: Eine Sache mit Warum.
+! quelle: Greater Good Science Center, Three Good Things | https://ggia.berkeley.edu/practice/three-good-things
+! stand: 2026-12-23
+- Drei Dinge aufschreiben | Von Hand, mit Überschrift. Klein ist völlig in Ordnung: „Die Bahn kam pünktlich.“ | 180
+- Genauer werden | Was genau ist passiert, wer war dabei, wie ging es dir? | 180
+- Warum? | Wie kam es dazu? Was hattest du damit zu tun? | 180
 
-R me-time | Me-Time am Sonntag | Self-Care | Auftanken | weekly:7 | easy | bath | Eine gute Stunde, die nur dir gehört. Ohne schlechtes Gewissen.
-- Musik an | Deine Lieblingsplaylist. | 0
-- Warm duschen oder baden | Lass dir Zeit. | ~1200
-- Gesichtsmaske | Hinlegen, Augen zu, einwirken lassen. | 600
-- Journaling | Wie war deine Woche? Was nimmst du mit? | 600
-- Etwas Schönes | Ein Kapitel lesen, eine Folge schauen, ein Tee. Du entscheidest. | ~1200
+R haut-basis | Hautpflege in drei Schritten | Self-Care | Hautpflege | daily | easy | sparkle | Reinigen, eincremen, Sonnenschutz. Mehr braucht es am Morgen nicht.
+! passt: Du willst etwas für deine Haut tun, ohne ein Regal voller Produkte. Bei Ekzemen oder starker Akne hilft die Hautarztpraxis weiter.
+! warum: Hautärzt*innen nennen genau diese drei Schritte als Minimum. Am meisten unterschätzt wird die Menge beim Sonnenschutz: fürs Gesicht ein Teelöffel.
+! kurz: Nur Sonnenschutz.
+! quelle: Cleveland Clinic, Reihenfolge der Hautpflege | https://health.clevelandclinic.org/proper-skin-care-product-order
+! quelle: American Academy of Dermatology, Sonnenschutz | https://www.aad.org/public/diseases/skin-cancer/prevent/sunscreen-apply
+! stand: 2026-12-23
+- Reinigen | Lauwarmes Wasser, mildes Waschgel, mit den Fingerspitzen. Trocken tupfen. | 45
+- Creme | Auf die noch leicht feuchte Haut. | 20
+- Sonnenschutz | Lichtschutzfaktor 30 oder mehr, ein Teelöffel fürs Gesicht. Ohren und Hals nicht vergessen. Etwa 15 Minuten, bevor du rausgehst. | 40
 
-R abend-journal | Abend-Journal | Self-Care | Klarer Kopf | daily | easy | notebook-pen | Fünf Fragen, die den Tag sortieren und den Kopf leiser machen.
-- Drei gute Dinge | Was war heute schön? | ~120
-- Was hat gestresst | Schreib es auf, dann darf es da liegen bleiben. | ~120
-- Worauf bist du stolz | Auch Kleinigkeiten zählen. | ~90
-- Was lässt du los | Was nimmst du nicht mit in den nächsten Tag? | ~60
-- Morgen freue ich mich auf | Eine Sache reicht. | 0
+R morgen-glow | Koreanische Pflege in 7 Schritten | Self-Care | Hautpflege | daily | medium | moon-star | Dünne Schichten, von flüssig nach fest. Für alle, die das Ritual mögen.
+! passt: Du hast Spaß an Pflege und die Produkte schon da. Neues immer einzeln einführen, dann weißt du, was du nicht verträgst.
+! warum: Ehrlich gesagt: Nötig sind nur Reinigung, Creme und Sonnenschutz. Toner, Essence, Serum und Augencreme sind Kür. Die Reihenfolge folgt der Regel „dünn vor dick“.
+! kurz: Reinigung, Creme, Sonnenschutz.
+! quelle: Cleveland Clinic, Reihenfolge der Hautpflege | https://health.clevelandclinic.org/proper-skin-care-product-order
+! quelle: American Academy of Dermatology, Sonnenschutz | https://www.aad.org/public/diseases/skin-cancer/prevent/sunscreen-apply
+! stand: 2026-12-23
+- Reinigung | Mildes Waschgel mit lauwarmem Wasser einmassieren, abspülen, trocken tupfen. | 60
+- Toner | Ein paar Tropfen in die Hände geben und ins Gesicht drücken. | 20
+- Essence | Genauso, dünn. Kurz einziehen lassen. | 30
+- Serum | Zwei, drei Tropfen. Nur eins, nicht mehrere mischen. | 30
+- Augenpflege | Mit dem Ringfinger tupfen. Reizt es, reicht die normale Creme. | 15
+- Creme | Etwa eine Haselnuss, auch auf den Hals. | 30
+- Sonnenschutz | Lichtschutzfaktor 30 oder mehr, ein Teelöffel fürs Gesicht. | 40
 
-R digital-detox | Digitale Stunde Pause | Self-Care | Abschalten | weekly:6 | medium | bell-off | Eine Stunde offline, die sich länger anfühlt als jeder Feed.
-- Ankündigen | Sag Bescheid, dass du eine Stunde offline bist. | 0
-- Handy aus | Wirklich aus, nicht nur lautlos. In eine Schublade. | 0
-- Etwas Analoges | Spazieren, lesen, kochen, Musik hören. | ~3600
-- Zurück | Wie fühlt es sich an? Ein Satz ins Journal. | 0
+P handy-zeit | Drei Wochen, zwei Stunden Handy | Self-Care | Weniger Handy | - | - | bell-off | Messen, begrenzen, danach entscheiden, was bleibt.
+! passt: Deine Bildschirmzeit liegt über drei Stunden am Tag und das stört dich.
+! warum: In einer Studie mit 111 Studierenden schliefen die, die drei Wochen höchstens zwei Stunden am Tag am Handy waren, besser und waren etwas weniger gestresst. Danach stieg die Zeit schnell wieder. Darum endet der Plan mit einer festen Regel.
+! quelle: Studie zu weniger Bildschirmzeit, BMC Medicine 2025 | https://pmc.ncbi.nlm.nih.gov/articles/PMC11846175/
+! stand: 2026-12-23
+- Eine Woche nur messen | easy | none | | Einstellungen, Bildschirmzeit. Notier den Schnitt und die drei größten Apps.
+- Festlegen, was nicht zählt | easy | none | | Navigation, Musik, Telefonieren und Arbeit kannst du ausnehmen. Aber vorher entscheiden, nicht währenddessen.
+- Limits einstellen und Apps verschieben | easy | none | | Zeitlimit für die drei größten. Vom Startbildschirm nehmen, Benachrichtigungen nur noch von Menschen.
+- Ersatz bereitlegen | easy | none | | Für Bett, Bahn und Sofa je eine Sache: Buch, Podcast, Strickzeug.
+- Erste Woche unter zwei Stunden im Schnitt | hard | none | | Der Schnitt zählt, nicht jeder Tag.
+- Zweite Woche | hard | none | | Wann greifst du trotzdem hin? Müde, gelangweilt, allein? Schreib es auf.
+- Dritte Woche | hard | none | | Vergleich Schlaf und Laune mit dem Anfang.
+- Eine Regel wählen, die bleibt | medium | none | | Zum Beispiel: kein Handy im Schlafzimmer oder keine sozialen Medien vor zwölf. Eine, die du halten kannst.
 
-R mini-meditation | Fünf Minuten Stille | Self-Care | Weniger Stress | daily | easy | brain | Meditieren ohne Vorkenntnisse und ohne Räucherstäbchen.
-- Bequem sitzen | Rücken gerade, Hände ablegen. | 0
-- Atem zählen | Bis zehn, dann von vorn. | 120
-- Einfach sitzen | Gedanken kommen. Zurück zum Atem, so oft es nötig ist. | 180
-- Augen auf | Einen Moment warten, bevor du aufstehst. | 0
-
-R sorgen-parken | Sorgen parken | Self-Care | Klarer Kopf | none | easy | notebook-pen | Wenn etwas im Kopf kreist: aufschreiben und bewusst beiseitelegen.
-- Aufschreiben | Was genau beschäftigt dich? | 180
-- Sortieren | Kannst du daran etwas ändern? Ja oder nein. | ~60
-- Bei Ja | Der kleinste nächste Schritt, mit Tag. | ~120
-- Bei Nein | Zettel falten und weglegen. | ~30
-- Etwas mit den Händen | Tee kochen, Blumen gießen, abwaschen. | ~300
-
-P auszeit | Eine echte Auszeit | Self-Care | Auftanken | - | - | leaf | Ein freier Tag oder ein Wochenende, das wirklich dir gehört.
-- Termin im Kalender blocken | easy | none |
-- Vertretung oder Betreuung organisieren | medium | none |
-- Entscheiden, was du nicht tun wirst | easy | none |
-- Eine Sache aussuchen, auf die du dich freust | easy | none |
-- Abwesenheit einrichten und offline gehen | medium | none |
+P vier-abende-schreiben | Vier Abende schreiben | Self-Care | Gedanken sortieren | - | - | pen-line | Je zwanzig Minuten über etwas, das dich beschäftigt. Vier Tage hintereinander, dann ist Schluss.
+! passt: Eine Trennung, ein Streit, eine Entscheidung lässt dich nicht los. Nicht direkt nach einem schweren Erlebnis und nicht, wenn es dich überwältigt. Dann sprich mit jemandem.
+! warum: Das Verfahren geht auf den Psychologen James Pennebaker zurück. Direkt danach kann die Stimmung kurz sinken, das ist bekannt. Wie viel es hilft, ist von Mensch zu Mensch verschieden.
+! quelle: Greater Good Science Center, Expressive Writing | https://ggia.berkeley.edu/practice/expressive_writing
+! stand: 2026-12-23
+- Abend 1: Was ist passiert, und wie geht es dir damit? | medium | none | | 20 Minuten ohne Absetzen. Rechtschreibung ist egal, niemand liest es.
+- Abend 2: Was hat das mit deinem übrigen Leben zu tun? | medium | none | | Beziehungen, Arbeit, früher, morgen. Wiederholen ist erlaubt.
+- Abend 3: Noch einmal, aus einer anderen Sicht | medium | none | | Wie würde es jemand beschreiben, der nur zusieht?
+- Abend 4: Was nimmst du mit? | medium | none | | Danach entscheidest du: aufheben, wegwerfen oder mit jemandem darüber sprechen.
 
 ## Zuhause
-R zehn-minuten-reset | 10-Minuten-Reset | Zuhause | Ordnung | daily | easy | sparkles | Zehn Minuten, und die Wohnung fühlt sich wieder nach dir an.
-- Geschirr | Alles in die Spülmaschine oder ins Becken. | 120
-- Flächen frei | Tisch und Arbeitsfläche freiräumen. | 120
-- Kissen und Decken | Sofa aufschütteln, Decke falten. | 60
-- Müll raus | Volle Beutel gleich mitnehmen. | 60
-- Boden | Einmal kurz durchfegen oder saugen, wo man es sieht. | 120
-- Genießen | Einmal umschauen. Sieht gut aus. | 0
+R zehn-minuten-reset | Zehn Minuten aufräumen | Zuhause | Ordnung halten | daily | easy | sparkles | Immer dieselbe Runde, mit Timer. Wenn er klingelt, ist Schluss.
+! passt: Ihr räumt sonst am Samstag drei Stunden auf.
+! warum: Die Reihenfolge ist Absicht: Der Korb sammelt alles, was woanders hingehört, dann läufst du nur einmal durch die Wohnung.
+! kurz: Nur Spüle und Tisch.
+! erfahrung: Bewährte Haushaltspraxis.
+! stand: 2026-12-23
+- Korb holen | Einmal durch das Wohnzimmer. Alles, was nicht hierher gehört, kommt rein. | 120
+- Korb ausräumen | Raum für Raum. Was keinen Platz hat, bekommt heute einen oder geht weg. | 120
+- Küche | Geschirr in die Maschine, Arbeitsfläche abwischen, Spüle leer. | 240
+- Boden | Nur Küche und Eingang fegen. | 90
+- Müll an die Tür | Er geht mit, wenn du das nächste Mal rausgehst. | ~30
 
-R waesche-runde | Wäsche-Runde | Zuhause | Ordnung | weekly:3 | medium | shirt | Von Wäscheberg zu Schrank, ohne dass es eine Woche dauert.
-- Sortieren | Hell, dunkel, Handtücher. | ~180
-- Waschen | Maschine starten. | 0
-- Aufhängen | Gleich nach dem Ende, dann knittert nichts. | ~600
-- Zusammenlegen | Musik oder Podcast an und los. | ~900
-- Wegräumen | Direkt in den Schrank, nicht auf den Stuhl. | ~300
+R waesche-runde | Wäsche an einem Tag | Zuhause | Ordnung halten | weekly:3 | medium | shirt | Eine Ladung vom Korb bis in den Schrank. Bettwäsche und Handtücher im Wechsel dazu.
+! passt: Saubere Wäsche wohnt bei dir auf dem Stuhl.
+! warum: Handtücher, Lappen und Bettwäsche brauchen 60 Grad und Pulver-Vollwaschmittel, denn nur das enthält Bleiche gegen Keime. Alles andere wird auch kälter sauber.
+! kurz: Waschen und aufhängen. Falten beim nächsten Film.
+! quelle: Apotheken Umschau, Wie oft waschen | https://www.apotheken-umschau.de/familie/freizeit-alltag/bettwaesche-handtuecher-lappen-waschen-so-oft-ist-es-richtig-1472533.html
+! stand: 2026-12-23
+- Eine Ladung wählen | Duschtücher sind nach dem dritten Benutzen dran, Bettwäsche etwa alle zwei Wochen. | ~120
+- Maschine an, Wecker stellen | Auf das Ende des Programms. | ~60
+- Gleich aufhängen | Hemden einmal kräftig ausschütteln, dann sparst du dir das Bügeln oft. | ~480
+- Trocken? Falten | Nach Personen stapeln, nicht nach Sorte. | ~600
+- In den Schrank | Erst dann abhaken. | ~180
 
-R sonntags-vorbereitung | Sonntags-Vorbereitung | Zuhause | Entspannte Woche | weekly:7 | medium | calendar-check | Eine halbe Stunde am Sonntag spart dir die Hektik unter der Woche.
-- Essensplan | Was gibt es Montag bis Freitag? | ~600
-- Einkaufsliste | Alles, was dafür fehlt. | ~420
-- Kleidung | Outfits für die ersten Tage vorbereiten. | ~420
-- Kalender | Termine der Woche ansehen und mit den Mitbewohnenden teilen. | ~300
+R eine-ecke | Eine Schublade ausmisten | Zuhause | Ausmisten | weekly:6 | easy | package | Eine Viertelstunde, ein kleiner Ort. Nie die ganze Wohnung.
+! passt: Ausmisten fühlt sich zu groß an, um anzufangen.
+! warum: Leer räumen dreht die Frage um: Du entscheidest, was zurückdarf, statt was wegmuss. Zweifelsfälle bekommen ein Datum statt einer Diskussion.
+! kurz: Fünf Dinge, die sofort wegkönnen.
+! erfahrung: Bewährtes Vorgehen beim Ausmisten.
+! stand: 2026-12-23
+- Ort wählen | Besteckschublade, Medizinschrank, ein Regalbrett. Klein genug für eine Viertelstunde. | ~30
+- Alles raus | Auf einen freien Tisch. Schublade auswischen. | ~120
+- Zurück darf nur | Was du im letzten Jahr benutzt hast. Von Doppeltem nur das Bessere. | 420
+- Zweifelskiste | Datum in sechs Monaten drauf. Was dann noch drin ist, geht weg. | ~60
+- Rest raus aus der Wohnung | Spenden, verschenken, wegwerfen. Tüte gleich ins Auto oder an die Tür. | ~120
 
-R kueche-nach-dem-kochen | Küche nach dem Kochen | Zuhause | Ordnung | daily | easy | chef-hat | Ein paar Minuten direkt nach dem Essen statt einer Stunde am nächsten Tag.
-- Herd abwischen | Solange er noch warm ist, geht es am leichtesten. | 0
-- Geschirr | Spülmaschine einräumen oder abwaschen. | ~240
-- Arbeitsfläche | Einmal komplett abwischen. | ~90
-- Lappen auswaschen | Und zum Trocknen aufhängen. | 0
+R papierkram | Papierkram-Viertelstunde | Zuhause | Ordnung halten | weekly:4 | medium | file-text | Alle Post, alle Mails mit Anhang, einmal pro Woche.
+! passt: Briefe liegen bei dir länger als zwei Wochen.
+! warum: Jeder Brief wird nur einmal angefasst und bekommt sofort eine von drei Entscheidungen. Teuer werden nur die, die liegen bleiben.
+! kurz: Nur öffnen und Fristen eintragen.
+! erfahrung: Bewährte Büropraxis für zu Hause.
+! stand: 2026-12-23
+- Alles öffnen | Umschläge und Werbung gleich weg. | ~120
+- Sofort oder Termin | Unter zwei Minuten: jetzt machen. Länger: als Aufgabe mit Frist eintragen, drei Tage Puffer. | ~420
+- Rechnungen überweisen | Zum Fälligkeitstag terminieren, dann ist es erledigt. | ~180
+- Ablegen | Fünf Fächer reichen: Wohnen, Geld, Versicherung, Gesundheit, Arbeit. Neues nach vorn. | ~180
 
-R eine-ecke | Eine Ecke pro Woche | Zuhause | Ausmisten | weekly:6 | easy | package | Eine Schublade, ein Regal, ein Fach. Nie die ganze Wohnung.
-- Ecke wählen | Klein genug für eine Viertelstunde. | ~30
-- Alles raus | Wirklich alles. | ~120
-- Drei Stapel | Bleibt, geht weg, gehört woanders hin. | 480
-- Einräumen | Nur, was bleibt. | ~180
-- Weg damit | Tüte direkt an die Tür stellen. | ~60
+P wg-wochenplan | WG-Putzplan | Zuhause | Gemeinsam putzen | - | - | house | Fünf Aufgaben mit klarer Antwort auf die Frage: Wann ist das fertig?
+! passt: Ihr habt unterschiedliche Vorstellungen von sauber.
+! warum: Streit gibt es selten darüber, ob geputzt wurde, sondern wie. Darum steht bei jeder Aufgabe, was dazugehört. Getrennte Lappen für Küche, Bad und WC empfiehlt auch gesund.bund.de.
+! quelle: gesund.bund.de, Hygiene im Haushalt | https://gesund.bund.de/haushaltshygiene
+! stand: 2026-12-23
+- Bad putzen | medium | weekly | 6 | WC innen und außen, Waschbecken, Dusche, Spiegel, Boden. Eigener Lappen fürs WC. Haare aus dem Abfluss.
+- Küche gründlich | medium | weekly | 3 | Herd, Arbeitsfläche, Spüle, Griffe, Boden. Abgelaufenes aus dem Kühlschrank, Lappen bei 60 Grad waschen.
+- Flur und Gemeinschaftsräume saugen | medium | weekly | 6 | Auch unter dem Tisch und hinter der Tür.
+- Müll, Papier und Glas wegbringen | easy | weekly | 1,4 | Fertig, wenn ein neuer Beutel drin ist.
+- Gemeinsame Vorräte einkaufen | medium | weekly | 5 | Klopapier, Spülmittel, Müllbeutel, Öl, Salz. Bon fotografieren und teilen.
 
-R papierkram | Papierkram-Viertelstunde | Zuhause | Ordnung | weekly:4 | medium | file-text | Briefe öffnen, bevor sie einen Stapel bilden.
-- Alles öffnen | Umschläge gleich ins Altpapier. | ~120
-- Sofort erledigen | Was unter zwei Minuten dauert. | ~300
-- Fristen eintragen | Rechnungen und Termine in Done oder den Kalender. | ~180
-- Ablegen | Fotografieren oder abheften. | ~240
+P hund-versorgen | Den Hund gemeinsam versorgen | Zuhause | Gemeinsam putzen | - | - | leaf | Damit niemand doppelt füttert und niemand die letzte Runde vergisst.
+! passt: Mehrere Menschen teilen sich einen Hund.
+! warum: Die häufigste Frage ist: War schon jemand draußen? Mit einem Haken sehen es alle.
+! erfahrung: Typischer Alltag mit Hund. Futter und Pflege richten sich nach Tier und Tierarztpraxis.
+! stand: 2026-12-23
+- Morgenrunde | medium | daily | | Fertig, wenn auch das große Geschäft erledigt ist. Sonst kurz Bescheid geben.
+- Füttern und Wasser wechseln | easy | daily | | Menge steht am besten auf einem Zettel am Futter.
+- Letzte Runde am Abend | easy | daily | | Kurz reicht.
+- Fell, Ohren und Pfoten ansehen | easy | weekly | 7 | Von März bis November auch nach Zecken suchen, am besten nach jedem Spaziergang.
+- Futter und Beutel nachkaufen | easy | weekly | 5 | Wenn die Packung noch für eine Woche reicht, nicht erst am letzten Tag.
 
-R pflanzen-runde | Pflanzen-Runde | Zuhause | Schöner wohnen | weekly:3,7 | easy | sprout | Einmal durch die Wohnung zu allem, was grün ist.
-- Finger in die Erde | Trocken? Dann gießen. | ~180
-- Drehen | Eine Vierteldrehung zum Licht. | ~30
-- Trockenes ab | Gelbe Blätter entfernen. | ~90
+P umzug | Umzug mit allen Fristen | Zuhause | Umziehen | - | - | package | Von der Kündigung bis zur Kaution, rückwärts vom Umzugstag geplant.
+! passt: Der neue Mietvertrag ist unterschrieben oder kurz davor.
+! warum: Teuer werden vergessene Fristen: die Kündigung, die Anmeldung innerhalb von zwei Wochen und fehlende Zählerstände. Die stehen hier an der richtigen Stelle.
+! quelle: Verbraucherzentrale, Umzugs-Checkliste | https://www.verbraucherzentrale.de/umzugs-checkliste
+! quelle: Stadt Heidelberg, Wohnsitz anmelden | https://www.heidelberg.de/-/Verfahrensbeschreibung/wohnsitz-anmelden/vbid6022371
+! quelle: Stiftung Warentest, Wohnung kündigen und zurückgeben | https://www.test.de/Mietvertrag-kuendigen-Wohnung-kuendigen-und-zurueckgeben-1734670-0/
+! quelle: Haus & Grund, Übergabeprotokoll | https://www.hausundgrund.de/wohnungsuebergabeprotokoll
+! stand: 2026-12-23
+- 3 Monate vorher: Alte Wohnung kündigen | medium | none | | Schriftlich mit Unterschrift, eine E-Mail reicht nicht. Sie muss bis zum dritten Werktag ankommen, damit der Monat noch zählt.
+- 2 Monate vorher: Helfende oder Umzugsfirma festmachen | medium | none | | Monatsende und Wochenende sind am teuersten. Bei Firmen drei Angebote mit Festpreis.
+- 6 Wochen vorher: Internet und Strom ummelden | medium | none | | Internet zuerst, ein Anschluss dauert oft Wochen.
+- 4 Wochen vorher: Ausmisten und Sperrmüll bestellen | hard | none | | Was du nicht einpackst, musst du nicht tragen.
+- 2 Wochen vorher: Nachsendeauftrag stellen | easy | none | | Dazu Bank, Arbeitgeber, Krankenkasse, Versicherungen informieren.
+- 2 Wochen vorher: Halteverbot und Schlüsselübergabe klären | easy | none | | Das Halteverbot beantragst du bei der Stadt.
+- 1 Woche vorher: Kisten packen | hard | none | | Bücher in kleine Kisten, höchstens 20 Kilo. Raum und Inhalt auf die Seite schreiben. Ein Koffer für die ersten zwei Tage.
+- Einzug: Zählerstände und Mängel fotografieren | easy | none | | Raum für Raum ins Protokoll, beide unterschreiben. Gleichzeitig die Bestätigung der Vermietung fürs Amt geben lassen.
+- Auszug: Übergabeprotokoll machen | medium | none | | Zustand, Zählerstände, Zahl der Schlüssel, Unterschriften. Nichts unterschreiben, was du anders siehst.
+- Innerhalb von 2 Wochen: Wohnsitz anmelden | medium | none | | Mit Ausweis und Wohnungsgeberbestätigung, kostenlos. Termin schon vor dem Umzug buchen. In manchen Städten geht es online.
+- Nach dem Einzug: Rundfunkbeitrag ändern | easy | none | | Bei einer WG oder mit Partner*in zahlt nur eine Person.
+- Nach 6 Monaten: Nach der Kaution fragen | easy | none | | Gerichte geben der Vermietung meist zwei bis sechs Monate. Einen Teil darf sie für offene Nebenkosten länger behalten.
 
-P wg-wochenplan | WG-Wochenplan | Zuhause | Gemeinsam | - | - | house | Die Klassiker im Haushalt, fair über die Woche verteilt. Ideal für WG oder Familie.
-- Bad putzen | medium | weekly | 6
-- Küche gründlich sauber machen | medium | weekly | 3
-- Staubsaugen | medium | weekly | 6
-- Müll rausbringen | easy | weekly | 1,4
-- Wocheneinkauf | medium | weekly | 5
+P wohnung-finden | Eine Mietwohnung finden | Zuhause | Umziehen | - | - | key | Alles bereitlegen, bevor die richtige Anzeige kommt. Dann zählt nur noch Tempo.
+! passt: Du suchst in einer Stadt, in der sich viele auf eine Wohnung bewerben.
+! warum: Gute Anzeigen sind nach Stunden voll. Und du musst nicht alles preisgeben: Fragen nach Familienplanung, Religion oder Herkunft sind nicht erlaubt.
+! quelle: Berliner MieterGemeinschaft, Wohnungsbewerbung | https://bmgev.de/mietrecht/tipps/wohnungsbewerbung
+! stand: 2026-12-23
+- Höchstmiete, Muss und Kann festlegen | easy | none | | Rechne mit der Warmmiete plus Strom und Internet. Höchstens drei Muss.
+- Mappe als PDF anlegen | medium | none | | Selbstauskunft, Einkommensnachweis, Bestätigung ohne Mietschulden oder Kontoauszüge mit geschwärzten übrigen Buchungen.
+- Schufa-Auskunft für Vermieter*innen besorgen | easy | none | | Nur den Teil weitergeben, der für die Vermietung gedacht ist, nicht die Seite mit Konten und Verträgen.
+- Kurze Vorstellung schreiben | easy | none | | Fünf Sätze: wer einzieht, Beruf, ab wann, warum diese Wohnung. Zwei persönliche Sätze pro Anzeige anpassen.
+- Suchaufträge mit Benachrichtigung einrichten | easy | none | | Auf den Portalen, dazu Genossenschaften und städtische Gesellschaften. Dort gibt es oft Wartelisten.
+- 20 Menschen Bescheid sagen | medium | none | | Mit konkreter Angabe: Viertel, Zimmer, Preis, ab wann. Viele Wohnungen werden nie inseriert.
+- Zu fünf Besichtigungen gehen | hard | none | | Wasserdruck, Handynetz, Fenster, Schimmel in den Ecken. Unterlagen erst dort oder danach schicken, nie Geld vor der Besichtigung.
+- Mietvertrag prüfen und unterschreiben | medium | none | | Staffelmiete, Kündigungsverzicht, Kaution höchstens drei Kaltmieten. Im Zweifel zum Mieterverein.
 
-P fruehjahrsputz | Frühjahrsputz | Zuhause | Frischer Start | - | - | spray-can | Einmal alles, was sonst liegen bleibt.
-- Fenster putzen | hard | none |
-- Kühlschrank ausräumen und auswischen | medium | none |
-- Kleiderschrank ausmisten | hard | none |
-- Backofen reinigen | medium | none |
-- Matratze lüften und wenden | easy | none |
-
-P umzug | Umzug ohne Chaos | Zuhause | Neuer Abschnitt | - | - | package | Die wichtigsten Schritte rund um den Umzug, damit nichts vergessen wird.
-- Umzugstermin und Helfende festlegen | medium | none |
-- Kartons besorgen | easy | none |
-- Nachsendeauftrag einrichten | easy | none |
-- Strom, Internet und Versicherungen ummelden | medium | none |
-- Wohnsitz beim Bürgeramt ummelden | medium | none |
-
-P wohnung-finden | Wohnung finden | Zuhause | Neuer Abschnitt | - | - | key | Vorbereitet sein, wenn die richtige Anzeige kommt.
-- Muss, Kann und Höchstmiete festlegen | medium | none |
-- Unterlagen zusammenstellen (Gehalt, Schufa, Ausweis) | hard | none |
-- Kurzen Vorstellungstext schreiben | medium | none |
-- Suchaufträge auf den Portalen einrichten | easy | none |
-- Freund*innen und Kolleg*innen Bescheid geben | easy | none |
-- Fünf Besichtigungen machen | hard | none |
-- Mietvertrag in Ruhe prüfen | medium | none |
+P notvorrat | Zehn Tage Vorrat zu Hause | Zuhause | Für den Notfall | - | - | package | Für Stromausfall oder Hochwasser. Nach und nach gekauft, mit Dingen, die du ohnehin isst.
+! passt: Bei Stromausfall hättest du gerade eine Kerze und zwei Joghurts.
+! warum: Die Mengen stammen vom Bundesamt für Bevölkerungsschutz. Weniger ist auch gut: Schon drei Tage Vorrat überbrücken die meisten Ausfälle.
+! quelle: Bundesamt für Bevölkerungsschutz, Persönliche Checkliste | https://ov-hagen.thw.de/fileadmin/user_upload/LVNW/GBOC/OHAG/Downloads/Notfallinformationen/ratgeber-notfallvosorge-checkliste.pdf
+! stand: 2026-12-23
+- Wasser lagern | easy | none | | Zwei Liter pro Person und Tag, für zehn Tage also 20 Liter. Ein halber Liter davon ist zum Kochen.
+- Essen für drei Tage einkaufen | easy | none | | Dinge, die ohne Kochen gehen: Brot, Dosen, Nüsse, Obst im Glas. Dosenöffner nicht vergessen.
+- Licht, Radio und Batterien besorgen | medium | none | | Taschenlampe, Radio mit Batterie oder Kurbel, geladene Powerbank.
+- Hausapotheke prüfen | easy | none | | Eigene Medikamente, Schmerzmittel, Fieberthermometer, Mittel gegen Durchfall, Verbandszeug.
+- Dokumentenmappe anlegen | medium | none | | Ausweise, Urkunden, Verträge, Vollmachten. Originale in eine Mappe, Kopien verschlüsselt speichern.
+- Vorrat auf zehn Tage aufstocken | medium | none | | Pro Person etwa 3,5 Kilo Getreideprodukte, 4 Kilo Gemüse und Hülsenfrüchte, 2,5 Kilo Obst und Nüsse.
+- Zweimal im Jahr: Haltbarkeit prüfen | easy | none | | Neues nach hinten, Altes aufessen. Leg dir dafür eine wiederkehrende Aufgabe an.

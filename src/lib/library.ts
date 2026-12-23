@@ -56,10 +56,17 @@ export function formatMinutes(min: number) {
 /** Zielplan: ein Paket nur aus Einmal-Aufgaben, wird als Ziel in Schritten übernommen */
 export const isPlan = (t: RoutineTemplate) => t.kind === 'pack' && t.routine_template_items.every((i) => i.recurrence === 'none')
 
+/** Nach Anliegen gruppieren („Besser schlafen“), in der Reihenfolge der Bibliothek */
+export function byConcern(list: RoutineTemplate[]): [string, RoutineTemplate[]][] {
+  const groups = new Map<string, RoutineTemplate[]>()
+  for (const t of list) groups.set(t.goal ?? '', [...(groups.get(t.goal ?? '') ?? []), t])
+  return [...groups]
+}
+
 const words = (s: string) => s.toLowerCase().replace(/ß/g, 'ss').split(/[^a-zäöü0-9]+/).filter((w) => w.length > 2)
 const STOP = new Set(['ich', 'will', 'und', 'der', 'die', 'das', 'mein', 'meine', 'meinen', 'mich', 'mir', 'ein', 'eine', 'einen', 'mehr', 'besser', 'für', 'mit', 'von', 'auf', 'zum', 'zur', 'als', 'den', 'dem', 'wir', 'uns', 'möchte', 'jeden', 'jede', 'tag', 'pro', 'bis', 'nicht', 'min', 'minuten', 'unter', 'endlich', 'wieder', 'neu', 'neue', 'neuen', 'neuer', 'neues', 'erste', 'ersten', 'finden', 'machen', 'null'])
-/** Gleicher Wortstamm, grob: „schlafen“ findet „Schlafzimmer“, „laufen“ findet „Lauf-Ritual“ */
-const akin = (a: string, b: string) => { const n = Math.min(a.length, b.length, 5); return n >= 4 ? a.slice(0, n) === b.slice(0, n) : a === b }
+/** Gleicher Wortstamm, grob: „schlafen“ findet „Schlafzimmer“, „laufen“ findet „Lauf-Ritual“. „Feiern“ meint aber nie den Feierabend, „Geburtstag“ steckt auch in „Kindergeburtstag“. */
+const akin = (a: string, b: string) => { if (a.startsWith('feierabend') !== b.startsWith('feierabend')) return false; if (a.length >= 6 && b.includes(a)) return true; const n = Math.min(a.length, b.length, 5); return n >= 4 ? a.slice(0, n) === b.slice(0, n) : a === b }
 
 /** Wie gut eine Vorlage zu einem Wunsch passt. 0: gar nicht. */
 export function matchScore(t: RoutineTemplate, query: string): number {

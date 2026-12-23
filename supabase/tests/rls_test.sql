@@ -47,5 +47,5 @@ select count(*) = 0 as c_sees_no_tasks from tasks;
 select count(*) = 0 as c_sees_no_completions from task_completions;
 select count(*) = 1 as c_sees_only_own_profile from profiles;
 select count(*) >= 40 as templates_visible from routine_templates;
-select adopt_routine((select id from routine_templates where slug = 'morgen-starter'),
+select adopt_routine((select id from routine_templates where slug = 'pmr'),
                      (select id from categories where name = 'Self-Care')) = 1 as adopted;
