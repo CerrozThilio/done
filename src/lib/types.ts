@@ -1,5 +1,5 @@
 import type { Difficulty } from './xp'
-import type { Recurrence } from './schedule'
+import type { IntervalUnit, Recurrence } from './schedule'
 
 export interface Profile {
   id: string
@@ -16,6 +16,8 @@ export interface MyProfile extends Profile {
   reminder_time: string
   evening_enabled: boolean
   evening_time: string
+  group_push: boolean
+  week_enabled: boolean
 }
 
 export interface Category {
@@ -46,6 +48,8 @@ export interface GroupMember {
   user_id: string
   role: 'owner' | 'member'
   category_id: string | null
+  /** Macht beim freiwilligen Vergleich aktiver Tage mit */
+  league: boolean
   profiles?: Profile | null
 }
 
@@ -64,6 +68,13 @@ export interface Task {
   archived_at: string | null
   created_at: string
   routine_id: string | null
+  interval_count: number | null
+  interval_unit: IntervalUnit | null
+  /** true: ab dem letzten Mal, false: fester Takt */
+  interval_from_done: boolean
+  snoozed_until: string | null
+  goal_id: string | null
+  goal_amount: number
 }
 
 export interface Completion {
@@ -74,7 +85,42 @@ export interface Completion {
   category_id: string | null
   completed_on: string
   xp: number
+  created_at: string
 }
+
+export interface GoalEntry {
+  id: string
+  goal_id: string
+  user_id: string
+  completion_id: string | null
+  value: number
+  note: string | null
+  entry_date: string
+  created_at: string
+}
+
+export interface Goal {
+  id: string
+  created_by: string
+  group_id: string | null
+  category_id: string | null
+  title: string
+  /** sum: sammelt Beiträge. level: ein Stand, der steigen oder fallen darf. */
+  kind: 'sum' | 'level'
+  unit: string
+  start_value: number
+  target_value: number
+  due_date: string | null
+  achieved_at: string | null
+  created_at: string
+  current: number
+  best: number | null
+  by_user: { user_id: string; value: number }[]
+  /** Die letzten 60, neueste zuerst */
+  entries: GoalEntry[]
+}
+
+export interface Thanks { completion_id: string; from_user: string; to_user: string; group_id: string }
 
 export interface TemplateItem {
   id: string

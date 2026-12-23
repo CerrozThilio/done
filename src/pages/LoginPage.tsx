@@ -5,8 +5,8 @@ import { supabase } from '../lib/supabase'
 import { friendlyError } from '../lib/errors'
 import { Ambient } from '../components/Layout'
 
-export default function LoginPage() {
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+export default function LoginPage({ invited = false }: { invited?: boolean }) {
+  const [mode, setMode] = useState<'login' | 'signup'>(invited ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -53,6 +53,10 @@ export default function LoginPage() {
         <h1 className="mt-5 text-[34px] font-bold tracking-tight">Done</h1>
         <p className="mt-1 text-[17px] text-muted">Erledigen. Wachsen. Zusammen.</p>
       </div>
+
+      {invited && (
+        <p className="card mb-4 text-center text-[15px] leading-snug"><b>Du bist in eine Gruppe eingeladen.</b><br />Leg kurz ein Konto an oder melde dich an, dann geht es direkt hinein.</p>
+      )}
 
       <div className="segmented mb-4 grid-cols-2">
         {(['login', 'signup'] as const).map((m) => (

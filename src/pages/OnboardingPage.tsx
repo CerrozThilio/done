@@ -55,7 +55,7 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: React.React
 
 function WheelPreview({ categories, scores }: { categories: Category[]; scores: Record<string, number> }) {
   const colors = useThemeColors()
-  const data = categories.map((c) => ({ name: c.name, score: scores[c.id] ?? 5 }))
+  const data = categories.map((c) => ({ name: c.name, score: scores[c.id] ?? 0 }))
   return (
     <div className="-mx-4 h-60" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
@@ -71,7 +71,7 @@ function WheelPreview({ categories, scores }: { categories: Category[]; scores: 
 }
 
 
-export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
+export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () => void; onInvite: (code: string) => void }) {
   const toast = useToast()
   const profile = useProfile()
   const categoriesQ = useCategories()
@@ -89,6 +89,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
 
   const [step, setStep] = useState<Step>('welcome')
   const [name, setName] = useState<string | null>(null)
+  const [code, setCode] = useState<string | null>(null)
   const [scores, setScores] = useState<Record<string, number>>({})
   const [focus, setFocus] = useState<string[] | null>(null)
   const [picked, setPicked] = useState<Set<string> | null>(null)
@@ -103,9 +104,10 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     : idx > 0 && step !== 'first' && step !== 'reminders' ? () => setStep(order[idx - 1]) : undefined
 
   const displayName = name ?? profile.data?.display_name ?? ''
-  const scoreOf = (id: string) => scores[id] ?? 6
+  // Nur echte Einschätzungen zählen: ohne Angabe gibt es keinen Vorschlag und nichts zu speichern
+  const rated = Object.keys(scores).length
   const suggested = useMemo(
-    () => suggestFocus(categories.map((c) => ({ id: c.id, score: scores[c.id] ?? 6 }))),
+    () => suggestFocus(categories.filter((c) => scores[c.id]).map((c) => ({ id: c.id, score: scores[c.id] }))),
     [categories, scores],
   )
   const focusIds = focus ?? suggested
@@ -134,7 +136,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
       for (const c of focusCats) if (levelPicks[c.id]) await setLevel.mutateAsync({ categoryId: c.id, level: levelPicks[c.id] })
       await complete.mutateAsync({
         displayName: displayName.trim(),
-        ratings: categories.map((c) => ({ category_id: c.id, score: scoreOf(c.id) })),
+        ratings: categories.filter((c) => scores[c.id]).map((c) => ({ category_id: c.id, score: scores[c.id] })),
         focus: focusIds,
         timezone: browserTimezone(),
       })
@@ -162,12 +164,23 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     case 'welcome':
       return shell(
         <>
-          <Title sub="Ein Lebensrad für dich und die Menschen, mit denen du lebst. In einer Minute bist du startklar.">
+          <Title sub="Sachen erledigen, kleine Dinge feiern. Allein oder mit den Menschen, mit denen du lebst. In einer Minute bist du startklar.">
             Willkommen bei Done
           </Title>
           <label className="label" htmlFor="ob-name">Wie sollen wir dich nennen?</label>
           <input id="ob-name" className="input" value={displayName} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="given-name" />
           <p className="mt-2 px-1 text-[13px] text-muted">Sehen nur Menschen, mit denen du eine Gruppe teilst.</p>
+          {code == null ? (
+            <button className="mt-6 px-1 text-[15px] font-semibold text-accent" onClick={() => setCode('')}>Ich habe einen Einladungscode</button>
+          ) : (
+            <form className="mt-6" onSubmit={(e) => { e.preventDefault(); onInvite(code) }}>
+              <label className="label" htmlFor="ob-code">Einladungscode</label>
+              <div className="flex gap-2">
+                <input id="ob-code" className="input min-w-0 flex-1 font-mono uppercase tracking-[0.2em]" value={code} onChange={(e) => setCode(e.target.value.replace(/\s/g, '').toUpperCase().slice(0, 8))} placeholder="AB12CD34" autoFocus autoComplete="off" />
+                <button className="btn-primary shrink-0" disabled={code.length < 8}>Öffnen</button>
+              </div>
+            </form>
+          )}
         </>,
         <button className="btn-primary w-full" disabled={!displayName.trim()} onClick={next}>Los geht’s</button>,
       )
@@ -175,7 +188,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
     case 'wheel':
       return shell(
         <>
-          <Title sub="Ehrlich ist besser als schön. Das sieht nur du.">Wie zufrieden bist du gerade?</Title>
+          <Title sub="Ehrlich ist besser als schön. Das siehst nur du.">Wie zufrieden bist du gerade?</Title>
           <WheelPreview categories={categories} scores={scores} />
           <div className="glass mt-2 divide-y divide-hairline overflow-hidden rounded-[22px]">
             {categories.map((c) => (
@@ -192,13 +205,13 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
             ))}
           </div>
         </>,
-        <button className="btn-primary w-full" onClick={next}>Weiter</button>,
+        <button className={rated ? 'btn-primary w-full' : 'btn-ghost w-full'} onClick={next}>{rated ? 'Weiter' : 'Später einschätzen'}</button>,
       )
 
     case 'focus':
       return shell(
         <>
-          <Title sub={`Wähle bis zu ${MAX_FOCUS} Bereiche. Vorgeschlagen sind die, mit denen du gerade am wenigsten zufrieden bist.`}>
+          <Title sub={`Wähle bis zu ${MAX_FOCUS} Bereiche.${rated ? ' Vorgeschlagen sind die, mit denen du gerade am wenigsten zufrieden bist.' : ''}`}>
             Wo willst du anfangen?
           </Title>
           <div className="grid grid-cols-2 gap-2.5">
@@ -217,7 +230,7 @@ export default function OnboardingPage({ onFinish }: { onFinish: () => void }) {
                 >
                   <span className="block h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
                   <span className="mt-2 block text-[16px] font-semibold leading-tight">{c.name}</span>
-                  <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scoreOf(c.id)) - 1]} {FEELING_WORDS[feelingFromScore(scoreOf(c.id)) - 1]}</span>
+                  {scores[c.id] && <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scores[c.id]) - 1]} {FEELING_WORDS[feelingFromScore(scores[c.id]) - 1]}</span>}
                   {on && <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Check size={13} strokeWidth={3} /></span>}
                 </button>
               )

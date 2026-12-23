@@ -6,7 +6,7 @@ import { IconTile } from '../components/IconTile'
 import { useAllMembers, useCompletionsSince, useCreateGroup, useDoneOneOffIds, useGroups, useJoinGroup, useTasks } from '../lib/queries'
 import { useAuth } from '../lib/auth'
 import { groupToday } from '../lib/plan'
-import { toDateKey } from '../lib/schedule'
+import { addDays, toDateKey } from '../lib/schedule'
 import { GROUP_KIND_LABEL, type GroupKind } from '../lib/types'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
@@ -18,7 +18,7 @@ export default function GroupsPage() {
   const members = useAllMembers()
   const uid = useAuth().session!.user.id
   const tasks = useTasks()
-  const todays = useCompletionsSince(toDateKey(new Date()))
+  const todays = useCompletionsSince(toDateKey(addDays(new Date(), -7)))
   const doneOneOff = useDoneOneOffIds()
   const create = useCreateGroup()
   const join = useJoinGroup()
@@ -59,7 +59,7 @@ export default function GroupsPage() {
         <div className="glass h-20 animate-pulse rounded-[22px]" />
       ) : (groups.data ?? []).length === 0 ? (
         <div className="card py-6 text-center text-[15px] text-muted">
-          Noch keine Gruppe. Leg eine an und schick den Einladungscode an deine Mitbewohner*innen oder deine*n Partner*in.
+          Noch keine Gruppe. Leg eine an und lade per Link ein, mit wem du etwas teilst: Zuhause, Freundeskreis oder Team.
         </div>
       ) : (
         <div className="space-y-3">

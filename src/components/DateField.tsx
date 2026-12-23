@@ -15,7 +15,7 @@ function weekend() {
  * Fälligkeitsdatum ohne „mm/dd/yyyy“: Schnellwahl plus nativer Kalender (unsichtbar),
  * angezeigt wird immer deutsch formatiert.
  */
-export function DateField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function DateField({ value, onChange, required }: { value: string; onChange: (v: string) => void; required?: boolean }) {
   const picker = useRef<HTMLInputElement>(null)
   const quick = [
     { label: 'Heute', key: plusDays(0) },
@@ -33,7 +33,7 @@ export function DateField({ value, onChange }: { value: string; onChange: (v: st
   return (
     <div className="mt-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={!value} onClick={() => onChange('')} className={`date-chip ${!value ? 'date-chip-on' : 'date-chip-off'}`}>Ohne Datum</button>
+        {!required && <button type="button" aria-pressed={!value} onClick={() => onChange('')} className={`date-chip ${!value ? 'date-chip-on' : 'date-chip-off'}`}>Ohne Datum</button>}
         {quick.map((q) => (
           <button type="button" key={q.label} aria-pressed={value === q.key} onClick={() => onChange(q.key)} className={`date-chip ${value === q.key ? 'date-chip-on' : 'date-chip-off'}`}>
             {q.label}
@@ -52,11 +52,11 @@ export function DateField({ value, onChange }: { value: string; onChange: (v: st
             className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
             value={value}
             min={!value || value >= plusDays(0) ? plusDays(0) : undefined}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => (e.target.value || !required) && onChange(e.target.value)}
           />
         </span>
       </div>
-      {value && (
+      {value && !required && (
         <p className="mt-2 flex items-center gap-1.5 px-1 text-[13px] text-muted">
           Fällig: <span className="font-semibold text-fg">{formatDueDate(value)}</span>
           <button type="button" className="ml-1 inline-grid h-5 w-5 place-items-center rounded-full bg-fill" onClick={() => onChange('')} aria-label="Datum entfernen"><X size={12} strokeWidth={2.5} /></button>

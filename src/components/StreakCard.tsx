@@ -49,7 +49,7 @@ export function StreakCard({ progress }: { progress: Progress | undefined }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[12px] text-muted">Ein Ruhetag pro Woche unterbricht deine Serie nicht.</p>
+      <p className="mt-3 text-[12px] text-muted">Ein Ruhetag innerhalb von 7 Tagen unterbricht deine Serie nicht.</p>
     </section>
   )
 }
@@ -62,7 +62,7 @@ export function NextMilestoneCard({ progress }: { progress: Progress | undefined
   const Icon = style.icon
   const ratio = Math.min(1, next.current / next.threshold)
   const left = next.threshold - next.current
-  const unit = next.kind === 'tasks' ? (left === 1 ? 'Aufgabe' : 'Aufgaben') : next.kind === 'level' ? (left === 1 ? 'Level' : 'Level') : left === 1 ? 'Tag' : 'Tage'
+  const unit = next.kind === 'tasks' ? (left === 1 ? 'Aufgabe' : 'Aufgaben') : next.kind === 'level' ? 'Level' : left === 1 ? 'Tag' : 'Tage'
   return (
     <Link to="/fortschritt#etappenziele" className="card flex items-center gap-3 transition active:scale-[0.99]">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white" style={{ background: style.color }}>

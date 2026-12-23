@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Play, Repeat, UserRound } from 'lucide-react'
 import type { Task } from '../lib/types'
-import { describeRecurrence } from '../lib/schedule'
+import { describeRecurrence, fromDateKey } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { haptic } from '../lib/feedback'
 
@@ -20,6 +20,8 @@ interface Props {
   onPlay?: () => void
   /** Abweichende XP-Anzeige, z. B. „bis 45“ bei Routinen */
   xpLabel?: string
+  /** Liegen geblieben: Tag, von dem die Aufgabe stammt */
+  missed?: string | null
 }
 
 // Funken rund um den Haken: 8 Richtungen, leicht versetzt
@@ -29,7 +31,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   return { dx: `${Math.cos(a) * r}px`, dy: `${Math.sin(a) * r}px`, size: i % 2 ? 4 : 5 }
 })
 
-export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel }: Props) {
+export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel, missed }: Props) {
   // Optimistisch: der Haken erscheint sofort, nicht erst nach der Server-Antwort
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
@@ -103,6 +105,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
           {task.recurrence !== 'none' && (
             <span className="inline-flex items-center gap-1"><Repeat size={11} />{describeRecurrence(task)}</span>
           )}
+          {missed && !done && <span>noch von {fromDateKey(missed).toLocaleDateString('de-DE', { weekday: 'long' })}</span>}
           {assigneeName && !(done && doneBy) && <span className="inline-flex items-center gap-1"><UserRound size={11} />{assigneeName}</span>}
           {done && doneBy && <span className="text-positive">Erledigt von {doneBy}</span>}
         </div>

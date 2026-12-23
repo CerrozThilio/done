@@ -153,7 +153,7 @@ export function milestoneCopy(m: Pick<Milestone, 'kind' | 'threshold' | 'categor
 
 export function nextLabel(n: NextMilestone): string {
   switch (n.kind) {
-    case 'tasks': return `${n.threshold.toLocaleString('de-DE')} Aufgaben erledigen`
+    case 'tasks': return n.threshold === 1 ? 'Erste Aufgabe erledigen' : `${n.threshold.toLocaleString('de-DE')} Aufgaben erledigen`
     case 'streak': return `${n.threshold} Tage Serie`
     case 'level': return `Level ${n.threshold} erreichen`
     case 'active_days': return `${n.threshold} aktive Tage sammeln`

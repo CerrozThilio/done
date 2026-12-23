@@ -9,9 +9,12 @@ import { Layout } from './components/Layout'
 import LoginPage from './pages/LoginPage'
 import SetupPage from './pages/SetupPage'
 import TodayPage from './pages/TodayPage'
+import { createOfflineCache } from './lib/offlineCache'
 import { useProfile } from './lib/queries'
 import { ONBOARDING_FLAG } from './lib/onboarding'
 import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
+import { GoalWatcher } from './components/GoalWatcher'
+import { codeFromPath, forgetInvite, readInvite, rememberInvite } from './lib/invite'
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPage'
 
 const GroupsPage = lazy(() => import('./pages/GroupsPage'))
@@ -22,6 +25,10 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const FortschrittPage = lazy(() => import('./pages/FortschrittPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const AreaPage = lazy(() => import('./pages/AreaPage'))
+const GoalPage = lazy(() => import('./pages/GoalPage'))
+const ReviewPage = lazy(() => import('./pages/ReviewPage'))
+const InvitePage = lazy(() => import('./pages/InvitePage'))
+const RoutineEditPage = lazy(() => import('./pages/RoutineEditPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
 const queryClient = new QueryClient({
@@ -35,7 +42,7 @@ const queryClient = new QueryClient({
   },
 })
 // Nach dem Abmelden darf nichts vom vorigen Konto im Speicher bleiben
-const clearCache = () => queryClient.clear()
+const switchUser = createOfflineCache(queryClient, localStorage)
 
 function Spinner() {
   return <div className="grid min-h-[50vh] place-items-center"><div className="h-10 w-10 animate-spin rounded-full border-[3px] border-accent border-t-transparent" /></div>
@@ -44,32 +51,46 @@ function Spinner() {
 function Gate() {
   const { session, loading, recovery } = useAuth()
   const { pathname } = useLocation()
+  // Einladungslink: bleibt über Anmeldung und Registrierung hinweg gemerkt
+  const [invite, setInvite] = useState(() => {
+    const code = codeFromPath(window.location.pathname)
+    if (code) rememberInvite(code)
+    return code ?? readInvite()
+  })
   if (pathname === '/impressum') return <ImpressumPage />
   if (pathname === '/datenschutz') return <DatenschutzPage />
   if (loading) return <Spinner />
-  if (!session) return <LoginPage />
+  if (!session) return <LoginPage invited={Boolean(invite)} />
   if (recovery) return <NewPasswordPage />
-  return <Onboarded />
+  if (invite) {
+    return (
+      <Suspense fallback={<Spinner />}>
+        <InvitePage key={invite} code={invite} onDone={() => { forgetInvite(); setInvite(null) }} />
+      </Suspense>
+    )
+  }
+  return <Onboarded onInvite={(code) => { rememberInvite(code); setInvite(code) }} />
 }
 
 /** Neue Menschen sehen zuerst das Onboarding; es bleibt offen, bis sie es selbst beenden. */
-function Onboarded() {
+function Onboarded({ onInvite }: { onInvite: (code: string) => void }) {
   const profile = useProfile()
   const [active, setActive] = useState(() => sessionStorage.getItem(ONBOARDING_FLAG) === '1')
   const needs = Boolean(profile.data && !profile.data.onboarded_at)
   // Einmal gestartet, bleibt das Onboarding offen, auch wenn onboarded_at unterwegs gesetzt wird
   if (needs && !active) setActive(true)
   useEffect(() => { if (active) sessionStorage.setItem(ONBOARDING_FLAG, '1') }, [active])
-  if (profile.isLoading) return <Spinner />
+  if (profile.isPending) return <Spinner />
   if (needs || active) {
     return (
       <Suspense fallback={<Spinner />}>
-        <OnboardingPage onFinish={() => { sessionStorage.removeItem(ONBOARDING_FLAG); setActive(false); history.replaceState(null, '', '/') }} />
+        <OnboardingPage onInvite={(code) => { sessionStorage.removeItem(ONBOARDING_FLAG); onInvite(code) }} onFinish={() => { sessionStorage.removeItem(ONBOARDING_FLAG); setActive(false); history.replaceState(null, '', '/') }} />
       </Suspense>
     )
   }
   return (
     <Suspense fallback={<Spinner />}>
+      <GoalWatcher />
       <Routes>
         <Route path="spielen/:routineId" element={<PlayerPage />} />
         <Route path="probieren/:slug" element={<PlayerPage />} />
@@ -78,6 +99,9 @@ function Onboarded() {
           <Route path="fortschritt" element={<FortschrittPage />} />
           <Route path="fortschritt/bereich/:id" element={<AreaPage />} />
           <Route path="statistik" element={<Navigate to="/fortschritt?ansicht=statistik" replace />} />
+          <Route path="ziele/:id" element={<GoalPage />} />
+          <Route path="rueckblick" element={<ReviewPage />} />
+          <Route path="routine/:id" element={<RoutineEditPage />} />
           <Route path="planen" element={<PlanPage />} />
           <Route path="gruppen" element={<GroupsPage />} />
           <Route path="gruppen/:id" element={<GroupDetailPage />} />
@@ -96,7 +120,7 @@ export default function App() {
   return (
     <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider onSignedOut={clearCache}>
+      <AuthProvider onUser={switchUser}>
         <ToastProvider>
           <CelebrationProvider>
             <BrowserRouter>

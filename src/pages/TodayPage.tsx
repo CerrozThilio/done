@@ -2,9 +2,9 @@ import { createElement, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTotalXP } from '../lib/queries'
+import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, useProfile, useRoutines, useTasks, useTotalXP, useWeekReviews } from '../lib/queries'
 import { areaColor, estimateMinutes, iconFor, routineXP } from '../lib/library'
-import { isDueOn, toDateKey } from '../lib/schedule'
+import { addDays, fromDateKey, toDateKey } from '../lib/schedule'
 import { StatusStrip } from '../components/StatusStrip'
 import { TaskList, TaskRow } from '../components/TaskRow'
 import { Sheet } from '../components/Sheet'
@@ -15,10 +15,13 @@ import { useToday } from '../lib/useToday'
 import { NextMilestoneCard } from '../components/StreakCard'
 import { ReminderNudge, reminderNudgePending } from '../components/ReminderNudge'
 import { closestNext } from '../lib/progress'
-import { isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
+import { dayItems, isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
 import type { Category, Completion, Routine, Task } from '../lib/types'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { contentFor, feelingHintDismissed, isNearLevelUp, quietArea, quietHintDismissed, useAreaContent, useAreaLevels, useFeelings } from '../lib/areas'
+import { BackfillSheet } from '../components/BackfillSheet'
+import { ReviewCard, ThanksCard } from '../components/TodayCards'
+import { reviewDismissed, reviewWeek } from '../lib/week'
 import { AreaHint, type AreaHintKind } from '../components/AreaHint'
 
 function greeting() {
@@ -48,6 +51,7 @@ export default function TodayPage() {
   const areaLevels = useAreaLevels()
   const areaContent = useAreaContent()
   const feelings = useFeelings()
+  const reviews = useWeekReviews()
   const navigate = useNavigate()
   const routineById = new Map((routines.data ?? []).map((r) => [r.id, r]))
 
@@ -62,21 +66,17 @@ export default function TodayPage() {
 
   const [editing, setEditing] = useState<Task | null>(null)
   const [creating, setCreating] = useState(false)
+  const [backfill, setBackfill] = useState(false)
 
   const catById = new Map((categories.data ?? []).map((c) => [c.id, c]))
   const nameById = new Map((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? 'Jemand']))
 
   const todayCompletions = (completions.data ?? []).filter((c) => c.completed_on === todayKey)
 
-  const list = (tasks.data ?? [])
-    .filter((t) => isMine(t, uid))
-    .filter((t) => isDueOn(t, today))
-    .map((t) => {
-      const doneToday = todayCompletions.find((c) => c.task_id === t.id)
-      const doneEarlier = t.recurrence === 'none' && !doneToday && doneOneOff.data?.has(t.id)
-      return { task: t, doneToday, hidden: doneEarlier }
-    })
-    .filter((x) => !x.hidden)
+  const doneIds = doneOneOff.data ?? new Set<string>()
+  // Was ich für andere übernommen habe, zählt heute auch zu meinem Tag
+  const list = dayItems(tasks.data ?? [], completions.data ?? [], doneIds, today)
+    .filter((x) => isMine(x.task, uid) || x.doneToday?.user_id === uid)
     .sort((a, b) => Number(Boolean(a.doneToday) && !settling.has(a.task.id)) - Number(Boolean(b.doneToday) && !settling.has(b.task.id)))
 
   const open = list.filter((x) => !x.doneToday).length
@@ -91,7 +91,7 @@ export default function TodayPage() {
 
   const subline = list.length === 0 ? 'Was willst du heute schaffen?'
     : open === 0 ? 'Alles erledigt. Der Rest des Tages gehört dir.'
-    : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache wartet' : 'Sachen warten'} auf dich. Fang klein an.`
+    : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache steht' : 'Sachen stehen'} heute an.`
     : doneByMeToday === 1 ? 'Der erste Haken sitzt. Weiter so.'
     : `${doneByMeToday} erledigt. Läuft bei dir.`
 
@@ -105,7 +105,7 @@ export default function TodayPage() {
 
   const radar = radarPoints(categories.data ?? [], completions.data ?? [], uid)
   const quiet = quietestArea(radar)
-  const soon = upcoming(tasks.data ?? [], uid, doneOneOff.data ?? new Set(), today)
+  const soon = upcoming(tasks.data ?? [], uid, doneIds, today)
   const soonWeek = soon.tomorrow.length + soon.week.length
 
   // Ein Hinweis-Platz: erst Erinnerungen, sonst ein fast erreichtes Etappenziel
@@ -125,9 +125,14 @@ export default function TodayPage() {
     : near && near.current / near.threshold >= 0.8 ? 'milestone'
     : areaHint ? 'area' : null
 
-  const loading = tasks.isLoading || categories.isLoading || profile.isLoading
+  const loading = tasks.isPending || categories.isPending || profile.isPending
 
-  function renderRow({ task, doneToday }: (typeof list)[number]) {
+  // Sonntags und montags: Einladung zum Rückblick, solange es keinen gibt
+  const week = reviewWeek(today)
+  const weekCount = week ? (completions.data ?? []).filter((c) => c.user_id === uid && c.completed_on >= week && c.completed_on <= toDateKey(addDays(fromDateKey(week), 6))).length : 0
+  const showReview = Boolean(week && weekCount && reviews.data && !reviews.data.some((r) => r.week === week) && !reviewDismissed(week))
+
+  function renderRow({ task, doneToday, missed }: (typeof list)[number]) {
     const cat = task.category_id ? catById.get(task.category_id) : null
     const doneByMe = doneToday?.user_id === uid
     const routine = task.routine_id ? routineById.get(task.routine_id) : undefined
@@ -138,6 +143,7 @@ export default function TodayPage() {
         key={task.id}
         task={task}
         done={Boolean(doneToday)}
+        missed={missed}
         doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
         context={cat ? { label: cat.name, color: cat.color } : null}
         disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
@@ -170,6 +176,9 @@ export default function TodayPage() {
 
       <StatusStrip totalXP={totalXP.data ?? 0} xpToday={xpToday} progress={progress.data} radar={radar} quiet={quiet} />
 
+      <ThanksCard />
+      {showReview && week && <ReviewCard week={week} count={weekCount} />}
+
       {!loading && nextRoutine?.task.routine_id && (
         <NextRoutineCard
           routine={routineById.get(nextRoutine.task.routine_id)!}
@@ -177,11 +186,11 @@ export default function TodayPage() {
           onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
         />
       )}
-      {!loading && !nextRoutine && bigRock && open > 1 && (
+      {!loading && !nextRoutine && bigRock && bigRock.task.difficulty !== 'easy' && open > 1 && (
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
           <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted">Der größte Brocken zuerst. Danach fühlt sich alles leichter an.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Dein größter offener Brocken heute · +{XP_BY_DIFFICULTY[bigRock.task.difficulty]} XP</p>
         </div>
       )}
 
@@ -229,6 +238,9 @@ export default function TodayPage() {
             )}
           </div>
         )}
+        {!loading && (tasks.data ?? []).some((t) => toDateKey(new Date(t.created_at)) < todayKey) && (
+          <button className="mt-3 w-full py-1 text-center text-[14px] font-medium text-muted" onClick={() => setBackfill(true)}>Gestern etwas vergessen abzuhaken?</button>
+        )}
       </section>
 
       {!loading && (
@@ -252,12 +264,15 @@ export default function TodayPage() {
         <TaskForm
           key={editing?.id ?? 'new'}
           task={editing ?? undefined}
+          missed={list.some((x) => x.task.id === editing?.id && x.missed)}
           categories={categories.data ?? []}
           groups={groups.data ?? []}
           members={members.data ?? []}
           onDone={() => { setCreating(false); setEditing(null) }}
         />
       </Sheet>
+      <BackfillSheet open={backfill} onClose={() => setBackfill(false)} today={today} uid={uid} tasks={tasks.data ?? []} completions={completions.data ?? []}
+        doneOneOff={doneIds} categories={catById} groups={groups.data ?? []} />
     </div>
   )
 }
