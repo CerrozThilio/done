@@ -25,7 +25,7 @@ async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ dat
 
 // ---------- Lesen ----------
 
-const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time, group_push, week_enabled'
+const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time, group_push, week_enabled, slot_push'
 
 export function useProfile() {
   const uid = useUserId()
@@ -367,7 +367,7 @@ export function useUpdateProfile() {
   })
 }
 
-export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled'>
+export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled' | 'slot_push'>
 
 /** Erinnerungs-Einstellungen; optimistisch, damit Schalter sofort reagieren */
 export function useUpdateReminders() {

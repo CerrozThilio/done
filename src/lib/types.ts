@@ -18,6 +18,8 @@ export interface MyProfile extends Profile {
   evening_time: string
   group_push: boolean
   week_enabled: boolean
+  /** Erinnerung zur geplanten Uhrzeit */
+  slot_push: boolean
 }
 
 export interface Category {

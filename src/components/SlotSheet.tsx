@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { BellRing, Pencil } from 'lucide-react'
 import type { Task, TaskSlot } from '../lib/types'
 import { formatDuration, formatTime, parseTime } from '../lib/dayplan'
 import { formatDueDate } from '../lib/schedule'
+import { Link } from 'react-router-dom'
+import { useProfile } from '../lib/queries'
 import { Switch } from './Switch'
 
 const DURATIONS = [15, 30, 45, 60, 90, 120]
@@ -24,6 +26,8 @@ export function SlotSheet({ task, slot, day, suggestedStart, minutes: initialMin
   const repeats = task.recurrence !== 'none'
   const [always, setAlways] = useState(repeats && (slot ? slot.day === null : !once))
   const options = DURATIONS.includes(minutes) ? DURATIONS : [...DURATIONS, minutes].sort((a, b) => a - b)
+  const profile = useProfile().data
+  const reminds = Boolean(profile?.reminder_enabled && profile.slot_push)
   const dayName = formatDueDate(day)
 
   return (
@@ -49,6 +53,12 @@ export function SlotSheet({ task, slot, day, suggestedStart, minutes: initialMin
           </div>
           <Switch checked={always} label="Jedes Mal um diese Zeit" onChange={setAlways} />
         </div>
+      )}
+      {profile && (
+        <p className="flex items-center gap-1.5 px-1 text-[13px] text-muted">
+          <BellRing size={14} className={reminds ? 'text-positive' : ''} />
+          {reminds ? 'Done erinnert dich zu dieser Uhrzeit.' : <>Ohne Erinnerung. <Link to="/profil" className="font-semibold text-accent">Einschalten</Link></>}
+        </p>
       )}
       <div className="flex gap-2">
         {slot && <button type="button" className="btn-ghost flex-1" onClick={() => onSave(null, minutes, always)}>Ohne Uhrzeit</button>}

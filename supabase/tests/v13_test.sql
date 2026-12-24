@@ -77,5 +77,86 @@ end $$;
 reset role;
 select pg_temp.ok((select count(*) = 2 and bool_and(day = current_date + 2) and min(start_min) = 600 and max(start_min) = 1080
   from task_slots where task_id = (select id from ids where k = 'wg')), 'Neues Datum: beide behalten ihre Uhrzeit');
+
+-- Erinnerung zur Uhrzeit.
+create or replace function pg_temp.ran() returns setof text language sql as $$ select title || '|' || body || '|' || url from claim_due_slots() $$;
+do $$
+declare me uuid := '11111111-0000-4000-8000-000000000013'; cat uuid; a uuid; b uuid; c uuid; tz text; d date; m int; r uuid;
+begin
+  -- Zeitzone wählen, in der es weder kurz vor noch kurz nach Mitternacht ist
+  tz := case when extract(hour from now() at time zone 'UTC') between 2 and 21 then 'UTC' else 'Asia/Tokyo' end;
+  d := (now() at time zone tz)::date;
+  m := extract(hour from now() at time zone tz) * 60 + extract(minute from now() at time zone tz);
+  update profiles set timezone = tz, reminder_enabled = true where id = me;
+  delete from task_slots where user_id = me;
+  select id into cat from categories where user_id = me limit 1;
+  insert into tasks (created_by, category_id, title, created_at) values (me, cat, 'Anruf', now() - interval '3 days') returning id into a;
+  insert into tasks (created_by, category_id, title, recurrence, created_at) values (me, cat, 'Tee', 'daily', now() - interval '2 days') returning id into b;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, a, d, m - 1, now() - interval '1 hour');
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Ohne Gerät keine Erinnerung');
+  insert into push_subscriptions (user_id, endpoint, p256dh, auth) values (me, 'https://fcm.googleapis.com/fcm/send/v13', 'k', 'a');
+  update profiles set slot_push = false where id = me;
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Abgeschaltet');
+  update profiles set slot_push = true where id = me;
+  perform pg_temp.ok((select array_agg(x) from pg_temp.ran() x) = array['Anruf|Geplant für ' || to_char(make_interval(mins => m - 1), 'HH24:MI') || ' Uhr|/planen'], 'Einzelne Aufgabe');
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Nicht doppelt');
+  perform release_due_slot(me, array[a], d, m - 1);
+  perform pg_temp.ok((select count(*) = 1 from claim_due_slots()), 'Nicht Zugestelltes erneut');
+
+  -- Auf später gezogen: neue Erinnerung, zusammen mit Gleichzeitigem. Zwei Minuten voraus zählt schon.
+  delete from task_slots where user_id = me;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, a, d, m + 2, now() - interval '1 hour'), (me, b, null, m + 2, now() - interval '1 day');
+  perform pg_temp.ok((select array_agg(x) from pg_temp.ran() x) = array['2 Sachen um ' || to_char(make_interval(mins => m + 2), 'HH24:MI') || '|Anruf, Tee|/planen'], 'Gleichzeitiges gebündelt');
+
+  delete from slot_reminders; delete from task_slots where user_id = me;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, a, d, m + 5, now() - interval '1 hour');
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Noch nicht dran');
+  update task_slots set start_min = m - 40 where task_id = a;
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Zu lange her');
+  update task_slots set start_min = m - 5 where task_id = a;
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Rückwirkend eingetragen');
+
+  -- „Heute ohne Uhrzeit“ und einzelne Verschiebungen gehen vor „jedes Mal“
+  delete from task_slots where user_id = me;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, b, null, m - 1, now() - interval '1 day'), (me, b, d, null, now() - interval '1 hour');
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Heute ohne Uhrzeit');
+  delete from task_slots where task_id = b and day = d;
+  insert into task_completions (task_id, user_id, category_id, completed_on, xp) values (b, me, cat, d, 10);
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Schon erledigt');
+  delete from task_completions where task_id = b;
+  update tasks set snoozed_until = d + 1 where id = b;
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Verschoben');
+  update tasks set snoozed_until = null where id = b;
+  perform pg_temp.ok((select count(*) = 1 from claim_due_slots()), 'Jedes Mal');
+
+  -- Routine öffnet den Player
+  delete from task_slots where user_id = me;
+  r := (select (adopt_template((select id from routine_templates where kind = 'routine' limit 1), cat)->>'routine_id')::uuid from (select pg_temp.act(me)) x);
+  select id into c from tasks where routine_id = r;
+  update tasks set recurrence = 'daily', weekdays = '{}' where id = c;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, c, null, m, now() - interval '1 day');
+  perform pg_temp.ok((select url = '/spielen/' || r from claim_due_slots()), 'Routine öffnet den Player');
+end $$;
+-- Zugewiesen an andere oder ausgetreten: keine Erinnerung
+do $$
+declare me uuid := '11111111-0000-4000-8000-000000000013'; wg uuid := (select id from ids where k = 'wg'); tz text; m int; d date;
+begin
+  select timezone into tz from profiles where id = me;
+  d := (now() at time zone tz)::date;
+  m := extract(hour from now() at time zone tz) * 60 + extract(minute from now() at time zone tz);
+  update tasks set due_date = null, assignee_id = '11111111-0000-4000-8000-000000000014' where id = wg;
+  delete from task_slots where user_id = me;
+  insert into task_slots (user_id, task_id, day, start_min, updated_at) values (me, wg, d, m, now() - interval '1 hour');
+  perform pg_temp.ok(not exists (select 1 from claim_due_slots()), 'Aufgabe gehört jetzt jemand anderem');
+  update tasks set assignee_id = null where id = wg;
+  perform pg_temp.ok((select title = 'Müll' from claim_due_slots()), 'Gruppenaufgabe');
+end $$;
+select pg_temp.act('11111111-0000-4000-8000-000000000013');
+set local role authenticated;
+do $$ begin
+  perform claim_due_slots();
+  raise exception 'FEHLER: Versand für alle offen';
+exception when insufficient_privilege then null; end $$;
+reset role;
 select 'V1.3 OK' as ergebnis;
 rollback;

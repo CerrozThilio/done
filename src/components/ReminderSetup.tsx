@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { BellRing, Download, Moon, Plus, Share, Sofa, SquarePlus, Sun, UsersRound } from 'lucide-react'
+import { BellRing, CalendarClock, Download, Moon, Plus, Share, Sofa, SquarePlus, Sun, UsersRound } from 'lucide-react'
 import { browserTimezone, canPromptInstall, disablePushOnThisDevice, enablePush, hasSubscriptionOnThisDevice, onInstallPromptChange, promptInstall, pushState, type PushState } from '../lib/push'
 import { useProfile, useUpdateReminders } from '../lib/queries'
 import { timeSlots } from '../lib/starters'
@@ -134,6 +134,11 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
         </div>
         {timeRow(Moon, 'Um', evening, EVENING, 'evening_time', !(p?.evening_enabled ?? true))}
         <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+          <CalendarClock size={20} className="shrink-0 text-accent" />
+          <span className="flex-1 text-[16px] leading-tight">Zur geplanten Uhrzeit</span>
+          <Switch checked={p?.slot_push ?? true} label="Zur geplanten Uhrzeit" onChange={(v) => update.mutate({ slot_push: v })} />
+        </div>
+        <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
           <UsersRound size={20} className="shrink-0 text-accent" />
           <span className="flex-1 text-[16px] leading-tight">Neues aus deinen Gruppen</span>
           <Switch checked={p?.group_push ?? true} label="Neues aus deinen Gruppen" onChange={(v) => update.mutate({ group_push: v })} />
@@ -162,7 +167,7 @@ export function ReminderSetup({ onEnabled }: { onEnabled?: () => void }) {
           </button>
         </>
       )}
-      <p className="px-1 text-[13px] leading-snug text-muted">Kurz und ohne Druck: höchstens zwei Erinnerungen am Tag, dazu Neues aus deinen Gruppen, wenn du magst.</p>
+      <p className="px-1 text-[13px] leading-snug text-muted">Kurz und ohne Druck: morgens und abends höchstens je eine Erinnerung. Dazu, wenn du magst, Aufgaben zu ihrer Uhrzeit und Neues aus deinen Gruppen.</p>
     </div>
   )
 }
