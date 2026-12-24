@@ -11,7 +11,7 @@
 // JWT-Prüfung für diese Funktion AUS; geschützt wird sie über den Header x-cron-secret.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { buildPushRequest, type Vapid } from './webpush.ts'
+import { buildPushRequest, normalizeSubject, vapidProblem, type Vapid } from './webpush.ts'
 
 interface Due { user_id: string; kind: 'morning' | 'evening' | 'week'; open_count: number; display_name: string }
 interface GroupMessage { ids: string[]; user_id: string; title: string; body: string; url: string; tag: string }
@@ -50,15 +50,20 @@ Deno.serve(async (req) => {
 
   // Vor dem Claimen prüfen: sonst wären Erinnerungen im Log, könnten aber nie verschickt werden
   // In Prod wurde das Secret als „APID_PUBLIC_KEY“ angelegt: beide Namen akzeptieren
-  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? Deno.env.get('APID_PUBLIC_KEY')
-  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')
+  const publicKey = (Deno.env.get('VAPID_PUBLIC_KEY') ?? Deno.env.get('APID_PUBLIC_KEY'))?.trim()
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')?.trim()
   const subject = Deno.env.get('VAPID_SUBJECT')
   if (!publicKey || !privateKey || !subject) {
     const missing = [['VAPID_PUBLIC_KEY', publicKey], ['VAPID_PRIVATE_KEY', privateKey], ['VAPID_SUBJECT', subject]].filter(([, v]) => !v).map(([k]) => k)
     console.error('send-reminders: fehlende Secrets:', missing.join(', '))
     return new Response(JSON.stringify({ error: `missing env: ${missing.join(', ')}` }), { status: 500 })
   }
-  const vapid: Vapid = { publicKey, privateKey, subject }
+  const vapid: Vapid = { publicKey, privateKey, subject: normalizeSubject(subject) }
+  const problem = await vapidProblem(vapid)
+  if (problem) {
+    console.error('send-reminders:', problem)
+    return Response.json({ error: problem }, { status: 500 })
+  }
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })

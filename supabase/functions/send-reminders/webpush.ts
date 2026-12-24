@@ -60,14 +60,41 @@ export async function encryptPayload(sub: PushSubscriptionKeys, payload: Uint8Ar
   return concat(salt, rs, new Uint8Array([asPublic.length]), asPublic, cipher)
 }
 
-/** VAPID-Header (RFC 8292): JWT mit ES256, gültig 12 Stunden */
-export async function vapidAuthorization(endpoint: string, vapid: Vapid, now = Math.floor(Date.now() / 1000)) {
+/** Kontaktadresse, wie Apple sie verlangt: „mailto:…“ oder „https://…“, ohne Leerzeichen und Klammern drumherum */
+export function normalizeSubject(raw: string): string {
+  const s = raw.trim().replace(/^["'<\s]+|["'>\s]+$/g, '')
+  if (/^https:\/\//i.test(s)) return s
+  return `mailto:${s.replace(/^mailto:/i, '').replace(/^[<\s]+/, '')}`
+}
+
+async function signingKey(vapid: Vapid) {
   const pub = b64urlDecode(vapid.publicKey)
   const jwk: JsonWebKey = {
     kty: 'EC', crv: 'P-256', d: vapid.privateKey,
     x: b64urlEncode(pub.slice(1, 33)), y: b64urlEncode(pub.slice(33, 65)),
   }
-  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+  return await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+}
+
+/**
+ * Prüft die VAPID-Angaben, bevor etwas verschickt wird. Apple antwortet auf beide Fehler nur mit „BadJwtToken“,
+ * und Deno signiert mit einem unpassenden Schlüssel, ohne sich zu beschweren.
+ */
+export async function vapidProblem(vapid: Vapid): Promise<string | null> {
+  if (!/^(mailto:[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+|https:\/\/\S+)$/i.test(vapid.subject)) return 'VAPID_SUBJECT ist keine gültige Kontaktadresse'
+  try {
+    const probe = enc.encode('done')
+    const algo = { name: 'ECDSA', hash: 'SHA-256' }
+    const sig = await crypto.subtle.sign(algo, await signingKey(vapid), probe)
+    const pub = await crypto.subtle.importKey('raw', b64urlDecode(vapid.publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+    if (await crypto.subtle.verify(algo, pub, sig, probe)) return null
+  } catch { /* unlesbarer oder unpassender Schlüssel */ }
+  return 'VAPID_PRIVATE_KEY und VAPID_PUBLIC_KEY gehören nicht zusammen'
+}
+
+/** VAPID-Header (RFC 8292): JWT mit ES256, gültig 12 Stunden */
+export async function vapidAuthorization(endpoint: string, vapid: Vapid, now = Math.floor(Date.now() / 1000)) {
+  const key = await signingKey(vapid)
   const header = b64urlEncode(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })))
   const claims = b64urlEncode(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: now + 12 * 3600, sub: vapid.subject })))
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(`${header}.${claims}`)))
