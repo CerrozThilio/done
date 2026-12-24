@@ -15,6 +15,7 @@ import { ONBOARDING_FLAG } from './lib/onboarding'
 import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
 import { GoalWatcher } from './components/GoalWatcher'
 import { codeFromPath, forgetInvite, readInvite, rememberInvite } from './lib/invite'
+import { createCalendarPusher } from './lib/calendarSync'
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPage'
 
 const GroupsPage = lazy(() => import('./pages/GroupsPage'))
@@ -28,19 +29,22 @@ const AreaPage = lazy(() => import('./pages/AreaPage'))
 const GoalPage = lazy(() => import('./pages/GoalPage'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
+const CalendarCallbackPage = lazy(() => import('./pages/CalendarCallbackPage'))
 const RoutineEditPage = lazy(() => import('./pages/RoutineEditPage'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
 
-const queryClient = new QueryClient({
+const queryClient: QueryClient = new QueryClient({
   // Fehlgeschlagene Ladevorgänge melden (Banner), statt still leere Listen zu zeigen
-  queryCache: new QueryCache({ onError: () => window.dispatchEvent(new Event(LOAD_FAILED_EVENT)) }),
-  mutationCache: new MutationCache(),
+  queryCache: new QueryCache({ onError: (_e, query) => { if (!query.meta?.quiet) window.dispatchEvent(new Event(LOAD_FAILED_EVENT)) } }),
+  // Jede Änderung kann eine Uhrzeit betreffen: verbundene Kalender nachziehen
+  mutationCache: new MutationCache({ onSuccess: () => calendarChanged() }),
   defaultOptions: {
     queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
     // Offline nicht endlos „hängen“: sofort scheitern, Fehler-Toast und Rückbau übernehmen die Aufrufer
     mutations: { networkMode: 'always' },
   },
 })
+const calendarChanged = createCalendarPusher(queryClient)
 // Nach dem Abmelden darf nichts vom vorigen Konto im Speicher bleiben
 const switchUser = createOfflineCache(queryClient, localStorage)
 
@@ -60,6 +64,7 @@ function Gate() {
   if (pathname === '/impressum') return <ImpressumPage />
   if (pathname === '/datenschutz') return <DatenschutzPage />
   if (loading) return <Spinner />
+  if (pathname === '/kalender-verbinden') return <Suspense fallback={<Spinner />}><CalendarCallbackPage signedIn={Boolean(session)} /></Suspense>
   if (!session) return <LoginPage invited={Boolean(invite)} />
   if (recovery) return <NewPasswordPage />
   if (invite) {
