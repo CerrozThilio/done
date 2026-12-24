@@ -29,10 +29,10 @@ const BANNED = [/[–—]/, /!/, /\p{Extended_Pictographic}/u, /gönn dir/i, /er
 const all = entries.map((e) => [e.slug, e] as const)
 
 describe('Bibliothek: jede Vorlage hat einen Grund', () => {
-  it('nutzt nur bekannte Bereiche, jeder mit drei bis sechs Anliegen', () => {
+  it('nutzt nur bekannte Bereiche, jeder mit drei bis zehn Anliegen', () => {
     expect([...concerns.keys()].sort()).toEqual(AREAS.map((a) => a.name as string).sort())
     for (const list of concerns.values()) expect(list.length).toBeGreaterThanOrEqual(3)
-    for (const list of concerns.values()) expect(list.length).toBeLessThanOrEqual(6)
+    for (const list of concerns.values()) expect(list.length).toBeLessThanOrEqual(10)
   })
   it('hat für jedes Anliegen mindestens ein Angebot', () => {
     for (const [area, list] of concerns) for (const c of list) expect(entries.some((e) => e.area === area && e.concern === c), `${area}: ${c}`).toBe(true)
@@ -54,6 +54,9 @@ describe('Bibliothek: jede Vorlage hat einen Grund', () => {
     expect(Boolean(e.extra.quelle) !== Boolean(e.extra.erfahrung), 'Quelle oder Erfahrung').toBe(true)
     for (const s of e.extra.quelle ?? []) expect(s).toMatch(/^[^|]+ \| https:\/\/\S+$/)
     expect(e.extra.stand[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    // „Viel gesucht“ braucht einen kurzen Beleg
+    expect(e.extra.gefragt?.length ?? 0).toBeLessThanOrEqual(1)
+    if (e.extra.gefragt) expect(e.extra.gefragt[0].length).toBeLessThanOrEqual(140)
     expect(e.title.length).toBeLessThanOrEqual(40)
     expect(e.desc.length).toBeLessThanOrEqual(140)
     expect(e.extra.passt[0].length).toBeLessThanOrEqual(240)
@@ -65,7 +68,7 @@ describe('Bibliothek: jede Vorlage hat einen Grund', () => {
       expect(s.text?.length ?? 0, `Hinweis fehlt: ${s.title}`).toBeGreaterThan(8)
       expect(s.text.length, s.title).toBeLessThanOrEqual(240)
     }
-    const text = [e.title, e.desc, e.extra.passt[0], e.extra.warum[0], ...(e.extra.kurz ?? []), ...e.steps.flatMap((s) => [s.title, s.text])].join(' ')
+    const text = [e.title, e.desc, e.extra.passt[0], e.extra.warum[0], ...(e.extra.gefragt ?? []), ...(e.extra.kurz ?? []), ...e.steps.flatMap((s) => [s.title, s.text])].join(' ')
     for (const b of BANNED) expect(text).not.toMatch(b)
   })
 })

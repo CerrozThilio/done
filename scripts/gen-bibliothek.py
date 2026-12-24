@@ -15,7 +15,7 @@ from datetime import date
 
 VALID_REC = {'daily', 'weekly', 'none'}
 VALID_DIFF = {'easy', 'medium', 'hard'}
-EXTRA = {'passt', 'warum', 'kurz', 'quelle', 'erfahrung', 'stand'}
+EXTRA = {'passt', 'warum', 'kurz', 'quelle', 'erfahrung', 'stand', 'gefragt'}
 # Nach so vielen Monaten wird eine Vorlage erneut geprüft. Fristen und Beträge ändern sich schneller.
 REVIEW_MONTHS = {'Finanzen': 6}
 
@@ -118,13 +118,13 @@ def main(src, dst):
         else:
             rec, days, diff, dur = "'none'", "'{}'", "'medium'", 'null'
         out.append(
-            'insert into public.routine_templates (slug, kind, title, description, icon, suggested_category, goal, recurrence, weekdays, difficulty, duration_min, sort_order, fit, why, short_version, sources, basis, checked_on) values ('
+            'insert into public.routine_templates (slug, kind, title, description, icon, suggested_category, goal, recurrence, weekdays, difficulty, duration_min, sort_order, fit, why, short_version, sources, basis, checked_on, trend) values ('
             + ', '.join([q(i['slug']), q(i['kind']), q(i['title']), q(i['desc']), q(i['icon']), q(i['area']), q(i['goal']),
-                         rec + '::public.recurrence', days + '::smallint[]', diff + '::public.difficulty', dur, str(n), opt(i, 'passt'), opt(i, 'warum'), opt(i, 'kurz'), q(json.dumps(i['sources'], ensure_ascii=False)) + '::jsonb', opt(i, 'erfahrung'), opt(i, 'stand') + '::date'])
+                         rec + '::public.recurrence', days + '::smallint[]', diff + '::public.difficulty', dur, str(n), opt(i, 'passt'), opt(i, 'warum'), opt(i, 'kurz'), q(json.dumps(i['sources'], ensure_ascii=False)) + '::jsonb', opt(i, 'erfahrung'), opt(i, 'stand') + '::date', opt(i, 'gefragt')])
             + ')\n  on conflict (slug) do update set kind = excluded.kind, title = excluded.title, description = excluded.description, '
             'icon = excluded.icon, suggested_category = excluded.suggested_category, goal = excluded.goal, recurrence = excluded.recurrence, '
             'weekdays = excluded.weekdays, difficulty = excluded.difficulty, duration_min = excluded.duration_min, sort_order = excluded.sort_order, '
-            'fit = excluded.fit, why = excluded.why, short_version = excluded.short_version, sources = excluded.sources, basis = excluded.basis, checked_on = excluded.checked_on;')
+            'fit = excluded.fit, why = excluded.why, short_version = excluded.short_version, sources = excluded.sources, basis = excluded.basis, checked_on = excluded.checked_on, trend = excluded.trend;')
         out.append(f"delete from public.routine_template_items where template_id = (select id from public.routine_templates where slug = {q(i['slug'])});")
         rows = []
         for k, s in enumerate(i['steps'], 1):

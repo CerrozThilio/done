@@ -1,12 +1,12 @@
 # Redaktionsregeln für die Bibliothek
 
 Eine Vorlage kommt nur hinein, wenn jemand sie wirklich braucht und sie mehr weiß als die Person, die sie öffnet.
-Weniger Vorlagen sind besser als mittelmäßige.
+Nachfrage entscheidet, was hineinkommt. Qualität entscheidet, ob es drinbleibt: Lieber keine Vorlage als eine mittelmäßige.
 
 ## So entsteht eine Vorlage
 
 1. **Bereich:** Was wollen Menschen hier angehen? Umfragen, Beratungsstellen und eigene Nutzungszahlen zählen, Einfälle nicht.
-2. **Anliegen:** Ein Satz, den jemand so sagen würde („Ich schlafe schlecht ein“). Drei bis sechs pro Bereich, sie stehen als `A`-Zeilen in `bibliothek.txt`. Eine Vorlage ohne Anliegen gibt es nicht. „Ein Fest feiern“ ist keins, „Kindergeburtstag feiern“ schon.
+2. **Anliegen:** Ein Satz, den jemand so sagen würde („Ich schlafe schlecht ein“). Drei bis zehn pro Bereich, sie stehen als `A`-Zeilen in `bibliothek.txt`. Eine Vorlage ohne Anliegen gibt es nicht. „Ein Fest feiern“ ist keins, „Kindergeburtstag feiern“ schon.
 3. **Möglichkeiten:** Was hilft dabei nachweislich oder erprobt? Mindestens eine unabhängige Quelle lesen, nicht nur verlinken.
 4. **Form wählen:**
    - *Routine:* wird wiederholt, dauert höchstens etwa eine Stunde (Date-Abend und Ähnliches ausgenommen).
@@ -22,6 +22,13 @@ Weniger Vorlagen sind besser als mittelmäßige.
 - **Für wen ist sie nicht?** Gehört in „passt“ (in der App: „Für wen“), bei Gesundheit immer mit dem Hinweis, wann ärztliche Hilfe nötig ist.
 - **Stimmt die Zahl?** In der Quelle nachlesen. Kleine Studien klein nennen, keine Wirkung versprechen.
 - **Gibt es keine Quelle?** Dann steht unter `erfahrung` ehrlich, worauf es beruht.
+
+## Viel gesucht
+
+Was viele Menschen ohnehin suchen, darf nicht fehlen: meistgesehene Videos, beliebte Challenges, Hobby-Umfragen.
+- Das Thema übernehmen wir, den Ablauf nicht. Er wird nach den Regeln oben neu aufgebaut, ohne fremde Texte, Namen oder Marken.
+- `gefragt` bekommt eine Vorlage nur mit nachgelesenem Beleg (Aufrufe, Umfrage, Suchtrend). „Gefühlt beliebt“ reicht nicht.
+- Beliebt heißt nicht wirksam. Wo ein Trend mehr verspricht, als belegt ist, steht das unter `warum`.
 
 ## Ton
 

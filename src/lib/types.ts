@@ -173,6 +173,8 @@ export interface RoutineTemplate {
   sources?: { label: string; url: string }[]
   /** Worauf sie beruht, wenn es keine Quelle gibt */
   basis?: string | null
+  /** Beleg für große Nachfrage, z. B. Aufrufe oder Umfragen. Nur gesetzt, wenn es einen gibt. */
+  trend?: string | null
   /** Wann der Inhalt zuletzt geprüft wurde */
   checked_on?: string | null
   routine_template_items: TemplateItem[]
