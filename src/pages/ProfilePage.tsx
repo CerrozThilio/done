@@ -7,6 +7,8 @@ import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
 import { ReminderSetup } from '../components/ReminderSetup'
 import { disablePushOnThisDevice } from '../lib/push'
+import { CalendarConnect } from '../components/CalendarConnect'
+import { disconnectGoogle, useCalendarStatus } from '../lib/calendarSync'
 import { LegalLinks } from './LoginPage'
 
 /** Erinnerungen dieses Geräts gehören zum Konto: beim Abmelden mit abmelden */
@@ -29,6 +31,7 @@ async function exportData() {
 
 export default function ProfilePage() {
   const profile = useProfile()
+  const calendar = useCalendarStatus()
   const updateProfile = useUpdateProfile()
   const toast = useToast()
   const [name, setName] = useState<string | null>(null)
@@ -46,6 +49,8 @@ export default function ProfilePage() {
     setBusy('delete')
     try {
       try { await disablePushOnThisDevice() } catch (err) { console.error(err) }
+      // Solange das Konto noch da ist: den Kalender „Done“ bei Google wieder entfernen
+      if (calendar.data?.google) try { await disconnectGoogle() } catch (err) { console.error(err) }
       const { error } = await supabase.rpc('delete_my_account')
       if (error) throw error
       await supabase.auth.signOut({ scope: 'local' })
@@ -82,6 +87,13 @@ export default function ProfilePage() {
         <div className="card"><ReminderSetup /></div>
       </section>
 
+      {calendar.data && (
+        <section>
+          <h2 className="label">Kalender</h2>
+          <CalendarConnect />
+        </section>
+      )}
+
       <section>
         <h2 className="label">Lebensbereiche</h2>
         <Link to="/fortschritt?bereiche=1" className="glass flex items-center justify-between rounded-[22px] px-4 py-3 text-[16px]">
@@ -106,7 +118,7 @@ export default function ProfilePage() {
         <button className="w-full px-4 py-3 text-center text-[15px] text-muted" onClick={onDelete} disabled={busy !== null}>{busy === 'delete' ? 'Wird gelöscht …' : 'Konto löschen'}</button>
       </div>
       <LegalLinks />
-      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.1</p>
+      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.4</p>
     </div>
   )
 }

@@ -7,6 +7,27 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.4: Done im eigenen Kalender
+
+Was in Done eine Uhrzeit hat, steht auch im normalen Kalender. Nur in eine Richtung: geändert und abgehakt wird in Done.
+
+- **Kalender-Link** (Apple, Outlook, andere): geheimer ICS-Link zum Abonnieren, erneuerbar und abschaltbar. Wie oft er abgerufen wird, bestimmt der Kalender:
+  Outlook etwa alle 3 Stunden, Google oft erst nach vielen Stunden.
+- **Google direkt:** Done legt per API einen Kalender „Done“ an und schreibt Änderungen nach Sekunden hinein. Der Zugriff (`calendar.app.created`)
+  gilt nur für selbst angelegte Kalender. Der Cron holt alle 5 Minuten nach, was die App nicht geschafft hat (`claim_google_sync()`).
+- **Eine Regel für beide:** `_calendar_events()`, gleich wie `planDay()` in der App. Wiederkehrendes 28 Tage im Voraus, Notizen bleiben in Done.
+- Reihenfolge: Migration `20261228000001`, dann Edge Function `calendar` (`index.ts`, `events.ts`, `google.ts`, **JWT-Prüfung aus**), dann die App.
+  Die Migration legt den Cron `done-calendar` an, sofern `done-reminders` schon existiert.
+
+### Google einrichten (einmalig, ohne das bleibt Google beim Link)
+
+1. [Google Cloud Console](https://console.cloud.google.com): Projekt anlegen, **Google Calendar API** aktivieren.
+2. Google Auth Platform: App-Name „Done“, Zielgruppe **Extern**, unter „Datenzugriff“ den Bereich `.../auth/calendar.app.created` hinzufügen.
+   Dort steht auch, ob Google ihn als vertraulich einstuft. Falls ja: bis zur Prüfung sehen Nutzer*innen eine Warnung, höchstens 100 können sich verbinden.
+3. Veröffentlichungsstatus auf **In Produktion** stellen. Im Status „Test“ laufen Verbindungen nach 7 Tagen ab.
+4. OAuth-Client vom Typ **Webanwendung**, autorisierte Weiterleitung: `https://done-app-zeta.vercel.app/kalender-verbinden`
+5. Client-ID und Schlüssel in Supabase → Edge Functions → Secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Zieht die App um: `APP_URL` dazu.
+
 ## v1.3: Kalender mit festen Zeiten
 
 - **Planen → Kalender:** ein Tag als Zeitleiste, 14 Tage zur Auswahl. Was keine Uhrzeit hat, liegt oben. Halten und ziehen setzt oder
