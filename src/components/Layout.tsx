@@ -4,6 +4,7 @@ import { ChartNoAxesColumn, CircleCheckBig, Compass, Plus, UsersRound } from 'lu
 import { Sheet } from './Sheet'
 import { TaskForm } from './TaskForm'
 import { useAllMembers, useCategories, useGroups } from '../lib/queries'
+import { useCalendarStatus } from '../lib/calendarSync'
 
 const LEFT = [
   { to: '/', label: 'Heute', icon: CircleCheckBig, end: true },
@@ -36,6 +37,8 @@ function Tab({ to, label, icon: Icon, end }: (typeof LEFT)[number]) {
 export function Layout() {
   const [adding, setAdding] = useState(false)
   const { pathname } = useLocation()
+  // Von Anfang an bekannt, damit Änderungen gleich in einen verbundenen Kalender gehen
+  useCalendarStatus()
   const groupId = pathname.match(/^\/gruppen\/([^/]+)/)?.[1] ?? null
 
   return (

@@ -15,6 +15,7 @@ import { XP_BY_DIFFICULTY } from '../lib/xp'
 import type { Task } from '../lib/types'
 import { useToast } from './Toast'
 import { Sheet } from './Sheet'
+import { CalendarConnect } from './CalendarConnect'
 import { SlotSheet } from './SlotSheet'
 import { TaskForm } from './TaskForm'
 
@@ -275,6 +276,7 @@ export function DayCalendar() {
       </div>
 
       <button onClick={() => setCreatingAt(nextFree)} className="mx-auto mt-3 flex items-center gap-1.5 text-[15px] font-semibold text-accent"><Plus size={16} strokeWidth={2.5} />Aufgabe mit Uhrzeit</button>
+      <CalendarConnect compact />
 
       {drag && dragged && (
         <div aria-hidden className="pointer-events-none fixed z-50 max-w-60 -translate-x-1/2 rounded-2xl bg-[var(--paper)] px-3.5 py-2 text-center shadow-[0_12px_32px_-8px_rgb(0_0_0/0.4)]"
