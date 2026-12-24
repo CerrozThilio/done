@@ -188,6 +188,13 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+/* Kalender: gedrückt halten soll greifen, nicht Text markieren oder das Kontextmenü öffnen */
+.grab { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* Beim Ziehen ist die Zeitleiste bis zum unteren Rand frei */
+nav { transition: opacity .2s; }
+.is-dragging nav { opacity: 0; pointer-events: none; }
+.is-dragging, .is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
 /* Schieberegler fürs Lebensrad (Onboarding): gefüllte Spur in der Bereichsfarbe */
 .range { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; }
 .range::-webkit-slider-runnable-track {

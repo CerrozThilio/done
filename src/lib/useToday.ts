@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toDateKey } from './schedule'
+import { minutesNow } from './dayplan'
 
 const keyToDate = (key: string) => {
   const [y, m, d] = key.split('-').map(Number)
@@ -33,4 +34,16 @@ export function useToday() {
   }, [])
 
   return { todayKey: key, today: keyToDate(key) }
+}
+
+/** Minuten seit Mitternacht, tickt mit der Uhr */
+export function useNow(): number {
+  const [now, setNow] = useState(() => minutesNow())
+  useEffect(() => {
+    const sync = () => setNow(minutesNow())
+    const timer = setInterval(sync, 15_000)
+    document.addEventListener('visibilitychange', sync)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', sync) }
+  }, [])
+  return now
 }

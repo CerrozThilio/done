@@ -2,6 +2,7 @@
 //
 // Wird alle 5 Minuten per Cron aufgerufen. claim_due_reminders() entscheidet serverseitig,
 // wer jetzt eine Erinnerung bekommt, und trägt sie vorher ins Log ein (keine Doppelten).
+// claim_due_slots() liefert Aufgaben, deren geplante Uhrzeit gerade ist.
 // claim_push_outbox() liefert Nachrichten aus Gruppen (zugewiesen, Danke, …), schon gebündelt und getextet.
 //
 // Secrets (Edge Functions → Secrets):
@@ -14,6 +15,7 @@ import { buildPushRequest, type Vapid } from './webpush.ts'
 
 interface Due { user_id: string; kind: 'morning' | 'evening' | 'week'; open_count: number; display_name: string }
 interface GroupMessage { ids: string[]; user_id: string; title: string; body: string; url: string; tag: string }
+interface SlotMessage { user_id: string; task_ids: string[]; day: string; start_min: number; title: string; body: string; url: string; tag: string }
 interface Sub { id: string; user_id: string; endpoint: string; p256dh: string; auth: string }
 
 function message(d: Due) {
@@ -72,27 +74,32 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Beides unabhängig voneinander: ein Fehler hier darf die andere Sorte nicht aufhalten
-  const [reminders, group] = await Promise.all([db.rpc('claim_due_reminders'), db.rpc('claim_push_outbox')])
-  const errors = [reminders.error, group.error].filter(Boolean).map((e) => e!.message)
+  // Unabhängig voneinander: ein Fehler hier darf die anderen Sorten nicht aufhalten
+  const [reminders, group, timed] = await Promise.all([db.rpc('claim_due_reminders'), db.rpc('claim_push_outbox'), db.rpc('claim_due_slots')])
+  const errors = [reminders.error, group.error, timed.error].filter(Boolean).map((e) => e!.message)
   errors.forEach((e) => console.error('claim failed', e))
   const due = (reminders.data ?? []) as Due[]
   const messages = (group.data ?? []) as GroupMessage[]
+  const slots = (timed.data ?? []) as SlotMessage[]
   const status = errors.length ? 500 : 200
-  if (!due.length && !messages.length) return Response.json({ sent: 0, errors }, { status })
+  if (!due.length && !messages.length && !slots.length) return Response.json({ sent: 0, errors }, { status })
 
-  const undo = async (d: Due[], m: GroupMessage[]) => {
+  const undo = async (d: Due[], m: GroupMessage[], t: SlotMessage[]) => {
     if (d.length) await release(d)
     if (m.length) {
       const { error } = await db.rpc('release_push_outbox', { p_ids: m.flatMap((x) => x.ids) })
       if (error) console.error('outbox release failed', error.message)
     }
+    for (const x of t) {
+      const { error } = await db.rpc('release_due_slot', { p_user: x.user_id, p_tasks: x.task_ids, p_day: x.day, p_start: x.start_min })
+      if (error) console.error('slot release failed', error.message)
+    }
   }
 
-  const ids = [...new Set([...due, ...messages].map((d) => d.user_id))]
+  const ids = [...new Set([...due, ...messages, ...slots].map((d) => d.user_id))]
   const { data: subs, error: subErr } = await db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth').in('user_id', ids)
   if (subErr) {
-    await undo(due, messages)
+    await undo(due, messages, slots)
     return Response.json({ error: subErr.message }, { status: 500 })
   }
 
@@ -120,6 +127,7 @@ Deno.serve(async (req) => {
 
   const missedDue: Due[] = []
   const missedMessages: GroupMessage[] = []
+  const missedSlots: SlotMessage[] = []
   await Promise.all([
     ...due.map(async (d) => {
       const url = d.kind === 'week' ? '/rueckblick' : '/'
@@ -128,10 +136,14 @@ Deno.serve(async (req) => {
     ...messages.map(async (m) => {
       if (!await push(m.user_id, { title: m.title, body: m.body, url: m.url, tag: m.tag }, 12 * 3600)) missedMessages.push(m)
     }),
+    // Eine halbe Stunde später hilft sie nicht mehr
+    ...slots.map(async (t) => {
+      if (!await push(t.user_id, { title: t.title, body: t.body, url: t.url, tag: t.tag }, 1800)) missedSlots.push(t)
+    }),
   ])
 
   if (gone.size) await db.from('push_subscriptions').delete().in('id', [...gone])
-  await undo(missedDue, missedMessages)
+  await undo(missedDue, missedMessages, missedSlots)
   if (delivered.size) await db.from('push_subscriptions').update({ last_sent_at: new Date().toISOString() }).in('id', [...delivered])
-  return Response.json({ due: due.length, group: messages.length, sent, removed: gone.size, released: missedDue.length + missedMessages.length, errors }, { status })
+  return Response.json({ due: due.length, group: messages.length, slots: slots.length, sent, removed: gone.size, released: missedDue.length + missedMessages.length + missedSlots.length, errors }, { status })
 })

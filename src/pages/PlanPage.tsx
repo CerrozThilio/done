@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useCategories, useDoneOneOffIds, useGroups, useRoutines, useTasks } from '../lib/queries'
@@ -8,9 +8,12 @@ import { describeRecurrence, formatDueDate, toDateKey } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { Sheet } from '../components/Sheet'
 import { TaskForm } from '../components/TaskForm'
+import { DayCalendar } from '../components/DayCalendar'
 import type { Task } from '../lib/types'
 
-/** Alles, was nicht heute dran ist: Anstehendes und Wiederkehrendes */
+type View = 'kalender' | 'anstehend' | 'wiederkehrend'
+
+/** Tage einteilen (Kalender), dazu Anstehendes und Wiederkehrendes als Listen */
 export default function PlanPage() {
   const uid = useAuth().session!.user.id
   const tasks = useTasks()
@@ -20,7 +23,10 @@ export default function PlanPage() {
   const members = useAllMembers()
   const routines = useRoutines()
   const navigate = useNavigate()
-  const [view, setView] = useState<'soon' | 'repeat'>('soon')
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('ansicht')
+  const view: View = asked === 'anstehend' || asked === 'wiederkehrend' ? asked : 'kalender'
+  const setView = (v: View) => setParams(v === 'kalender' ? {} : { ansicht: v }, { replace: true })
   const [editing, setEditing] = useState<Task | null>(null)
 
   const all = tasks.data ?? []
@@ -78,21 +84,23 @@ export default function PlanPage() {
     )
 
   return (
-    <div className="space-y-5">
-      <header className="pt-2">
-        <Link to="/" className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />Heute</Link>
-        <h1 className="large-title mt-2">Planen</h1>
-        <p className="mt-1 text-[15px] text-muted">Alles, was nicht heute dran ist.</p>
+    <div className="space-y-4">
+      <header className="pt-1">
+        <div className="flex items-center gap-2">
+          <Link to="/" aria-label="Zurück zu Heute" className="-ml-2 grid h-10 w-8 place-items-center text-accent"><ChevronLeft size={26} /></Link>
+          <h1 className="large-title">Planen</h1>
+        </div>
       </header>
 
-      <div className="segmented grid-cols-2" role="tablist" aria-label="Ansicht">
-        <button role="tab" aria-selected={view === 'soon'} onClick={() => setView('soon')} className={`segment py-2 ${view === 'soon' ? 'segment-on' : ''}`}>Anstehend · {soonCount}</button>
-        <button role="tab" aria-selected={view === 'repeat'} onClick={() => setView('repeat')} className={`segment py-2 ${view === 'repeat' ? 'segment-on' : ''}`}>Wiederkehrend · {rep.routines.length + rep.habits.length}</button>
+      <div className="segmented grid-cols-3" role="tablist" aria-label="Ansicht">
+        {([['kalender', 'Kalender'], ['anstehend', 'Anstehend'], ['wiederkehrend', 'Wiederkehrend']] as const).map(([key, label]) => (
+          <button key={key} role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`segment px-1 py-2 ${view === key ? 'segment-on' : ''}`}>{label}</button>
+        ))}
       </div>
 
-      {tasks.isLoading ? (
+      {view === 'kalender' ? <DayCalendar /> : tasks.isLoading ? (
         <div className="glass h-40 animate-pulse rounded-[22px]" />
-      ) : view === 'soon' ? (
+      ) : view === 'anstehend' ? (
         soonCount === 0 ? (
           <Empty text="Nichts geplant. Gib einer Aufgabe ein Datum, dann taucht sie hier auf." />
         ) : (

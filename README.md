@@ -7,6 +7,17 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.3: Kalender mit festen Zeiten
+
+- **Planen → Kalender:** ein Tag als Zeitleiste, 14 Tage zur Auswahl. Was keine Uhrzeit hat, liegt oben. Halten und ziehen setzt oder
+  verschiebt die Uhrzeit (15-Minuten-Raster), auf einen anderen Tag oder zurück nach oben. Antippen geht auch ohne Ziehen.
+  Der Griff an der Unterkante eines Blocks ändert die Dauer.
+- **Uhrzeiten sind freiwillig und privat**, auch bei Gruppenaufgaben (`task_slots`, geschrieben nur über `plan_task()`).
+  Wiederkehrendes: beim ersten Mal gilt die Uhrzeit jedes Mal, danach verschiebt Ziehen nur den einen Tag.
+- **Heute** sortiert nach Uhrzeit; im Titel tippen geht auch: „Zahnarzt morgen um 14 Uhr“
+- **Erinnerung zur Uhrzeit** (`claim_due_slots()`), abschaltbar im Profil, gleichzeitige Aufgaben in einer Nachricht. Der Cron muss alle 5 Minuten laufen.
+- Reihenfolge: Migrationen `20261227000001` und `20261227000002`, dann Edge Function `send-reminders`, dann die App
+
 ## v1.1: Vom Wunsch zum nächsten Schritt
 
 - **Ziele in Schritten:** Umzug, neuer Job, Reise. Schritte sind normale Einmal-Aufgaben (`tasks.step_order`), auf Heute steht immer nur der nächste.
@@ -67,7 +78,7 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
    ```sql
    create extension if not exists pg_cron;
    create extension if not exists pg_net;
-   select cron.schedule('done-reminders', '*/15 * * * *', $$
+   select cron.schedule('done-reminders', '*/5 * * * *', $$
      select net.http_post(
        url := 'https://<projekt-ref>.supabase.co/functions/v1/send-reminders',
        headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),

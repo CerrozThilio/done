@@ -8,10 +8,12 @@ import { formatAmount, parseAmount, useGoals } from '../lib/goals'
 import { quickParse } from '../lib/quickParse'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { suggestDifficulty } from '../lib/effort'
-import { useArchiveTask, useSaveTask, useSnoozeTask, type TaskInput } from '../lib/queries'
+import { useArchiveTask, usePlaceTask, useRoutines, useSaveTask, useSnoozeTask, useTaskSlots, type TaskInput } from '../lib/queries'
 import { useToast } from './Toast'
 import { RhythmPicker, type Rhythm } from './RhythmPicker'
+import { TimeField } from './TimeField'
 import { Switch } from './Switch'
+import { defaultMinutes, formatTime, parseTime } from '../lib/dayplan'
 import { friendlyError } from '../lib/errors'
 
 interface Props {
@@ -21,6 +23,9 @@ interface Props {
   members?: GroupMember[]
   defaultGroupId?: string | null
   defaultCategoryId?: string
+  /** Aus dem Kalender: Tag und Uhrzeit (Minuten) der angetippten Stelle */
+  defaultDate?: string
+  defaultTime?: number
   /** Heute offen, obwohl der Wochentag schon vorbei ist */
   missed?: boolean
   onDone: () => void
@@ -28,7 +33,7 @@ interface Props {
 
 const DIFFS: Difficulty[] = ['easy', 'medium', 'hard']
 
-export function TaskForm({ task, categories, groups, members, defaultGroupId, defaultCategoryId, missed, onDone }: Props) {
+export function TaskForm({ task, categories, groups, members, defaultGroupId, defaultCategoryId, defaultDate, defaultTime, missed, onDone }: Props) {
   const toast = useToast()
   const save = useSaveTask()
   const archive = useArchiveTask()
@@ -42,11 +47,20 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
   const [rhythm, setRhythm] = useState<Rhythm>({
     recurrence: task?.recurrence ?? 'none',
     weekdays: task?.weekdays ?? [],
-    dueDate: task?.due_date ?? '',
+    dueDate: (task ? task.due_date : defaultDate) ?? '',
     count: task?.interval_count ?? 2,
     unit: task?.interval_unit ?? 'week',
     fromDone: task?.interval_from_done ?? true,
   })
+  const slots = useTaskSlots()
+  const routines = useRoutines()
+  const place = usePlaceTask()
+  // Wiederkehrendes zeigt hier die Uhrzeit, die jedes Mal gilt. Einzelne Tage verschiebt der Kalender.
+  const slot = task ? slots.data?.find((s) => s.task_id === task.id && s.start_min !== null && (task.recurrence === 'none' || s.day === null)) : undefined
+  const savedTime = slot ? formatTime(slot.start_min!) : ''
+  // null: hier nicht angefasst, es gilt der gespeicherte Stand
+  const [timeInput, setTime] = useState<string | null>(defaultTime !== undefined ? formatTime(defaultTime) : null)
+  const time = timeInput ?? savedTime
   const [goalId, setGoalId] = useState(task?.goal_id ?? '')
   const [goalAmount, setGoalAmount] = useState(String(task?.goal_amount ?? 1).replace('.', ','))
   const [alreadyDone, setAlreadyDone] = useState(false)
@@ -79,7 +93,8 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
   function applyQuick() {
     if (!quick) return
     setTitle(quick.title)
-    changeRhythm({
+    if (quick.time !== undefined) setTime(formatTime(quick.time))
+    if (quick.recurrence) changeRhythm({
       recurrence: quick.recurrence, weekdays: quick.weekdays ?? [], dueDate: quick.due_date ?? '',
       ...(quick.interval_count && quick.interval_unit ? { count: quick.interval_count, unit: quick.interval_unit } : {}),
     })
@@ -100,6 +115,21 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
       toast(key ? `Kommt wieder: ${formatDueDate(key)}` : 'Wieder auf Heute')
       onDone()
     } catch (err) { toast(friendlyError(err), 'error') }
+  }
+
+  async function saveTime(saved: Task) {
+    const once = saved.recurrence === 'none'
+    const start = time ? parseTime(time) : null
+    const switched = task && once !== (task.recurrence === 'none')
+    const undated = task?.due_date && once && !saved.due_date
+    if (time === savedTime && !(time && (switched || undated))) return
+    const todayKey = toDateKey(new Date())
+    const planned = !undated && slot?.day && slot.day > todayKey ? slot.day : todayKey
+    const day = once ? (saved.due_date && saved.due_date > todayKey ? saved.due_date : saved.due_date ? todayKey : planned) : todayKey
+    const routine = routines.data?.find((r) => r.id === saved.routine_id)
+    // Die Aufgabe selbst ist schon gespeichert: scheitert nur die Uhrzeit, bleibt das Formular nicht hängen
+    try { await place.mutateAsync({ task: saved, day, start, minutes: slot?.minutes ?? defaultMinutes(saved, routine), always: !once }) }
+    catch { toast('Gespeichert, aber ohne die Uhrzeit. Versuch es im Kalender noch mal.', 'error') }
   }
 
   async function submit(e: React.FormEvent) {
@@ -133,6 +163,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
     }
     try {
       const saved = await save.mutateAsync({ id: task?.id, input })
+      if (!done) await saveTime(saved)
       // Feier und Punkte laufen über denselben Weg wie jedes Abhaken
       if (done) await toggler.toggle(saved, toDateKey(new Date()), false)
       if (!groupId && categoryId) writeLastCategory(categoryId)
@@ -235,6 +266,19 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
 
       <RhythmPicker value={rhythm} onChange={changeRhythm} />
 
+      {!(alreadyDone && recurrence === 'none' && !task) && (
+        <div>
+          <span className="label">Uhrzeit (optional)</span>
+          <TimeField value={time} onChange={setTime} />
+          {time && (
+            <p className="mt-2 px-1 text-[13px] text-muted">
+              {recurrence !== 'none' ? 'Gilt jedes Mal. Einzelne Tage kannst du im Kalender verschieben.' : rhythm.dueDate || slot ? null : 'Ohne Datum gilt sie für heute.'}
+              {groupId ? ' Die Uhrzeit siehst nur du.' : ''}
+            </p>
+          )}
+        </div>
+      )}
+
       {!task && recurrence === 'none' && (
         <div className="flex items-center justify-between gap-3 px-1">
           <span className="text-[15px]">Schon erledigt</span>
@@ -274,7 +318,7 @@ export function TaskForm({ task, categories, groups, members, defaultGroupId, de
         {task && (
           <button type="button" onClick={remove} className="btn-ghost px-4 text-danger" aria-label="Aufgabe löschen"><Trash2 size={18} /></button>
         )}
-        <button type="submit" className="btn-primary flex-1" disabled={save.isPending || toggler.pending || !title.trim()}>
+        <button type="submit" className="btn-primary flex-1" disabled={save.isPending || place.isPending || toggler.pending || !title.trim()}>
           {task ? 'Speichern' : alreadyDone && recurrence === 'none' ? 'Eintragen' : 'Hinzufügen'}
         </button>
       </div>

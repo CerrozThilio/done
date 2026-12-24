@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Play, Repeat, UserRound } from 'lucide-react'
+import { Clock, Play, Repeat, UserRound } from 'lucide-react'
 import type { Task } from '../lib/types'
 import { describeRecurrence, fromDateKey } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
@@ -22,6 +22,8 @@ interface Props {
   xpLabel?: string
   /** Liegen geblieben: Tag, von dem die Aufgabe stammt */
   missed?: string | null
+  /** Uhrzeit, z. B. „14:00“ */
+  time?: string | null
 }
 
 // Funken rund um den Haken: 8 Richtungen, leicht versetzt
@@ -31,7 +33,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   return { dx: `${Math.cos(a) * r}px`, dy: `${Math.sin(a) * r}px`, size: i % 2 ? 4 : 5 }
 })
 
-export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel, missed }: Props) {
+export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel, missed, time }: Props) {
   // Optimistisch: der Haken erscheint sofort, nicht erst nach der Server-Antwort
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
@@ -95,6 +97,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
           <span className={`strike ${shown ? 'strike-on text-muted' : ''}`}>{task.title}</span>
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted">
+          {time && <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-fg"><Clock size={11} strokeWidth={2.5} />{time}</span>}
           {context && (
             <span className="inline-flex items-center gap-1">
               {context.color && <span className="h-2 w-2 rounded-full" style={{ background: context.color }} />}

@@ -66,7 +66,7 @@ function Editor({ routine }: { routine?: Routine }) {
   return (
     <form onSubmit={submit} className="space-y-5">
       <header className="pt-2">
-        <Link to={routine ? '/planen' : '/entdecken'} className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />{routine ? 'Planen' : 'Entdecken'}</Link>
+        <Link to={routine ? '/planen?ansicht=wiederkehrend' : '/entdecken'} className="-ml-1.5 inline-flex items-center gap-0.5 text-[17px] text-accent"><ChevronLeft size={24} />{routine ? 'Planen' : 'Entdecken'}</Link>
         <h1 className="large-title mt-2">{routine ? 'Routine bearbeiten' : 'Eigene Routine'}</h1>
       </header>
       <div>

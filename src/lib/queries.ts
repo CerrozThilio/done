@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useUserId } from './auth'
-import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task, Thanks } from './types'
+import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task, TaskSlot, Thanks } from './types'
 import type { Difficulty } from './xp'
 import type { IntervalUnit, Recurrence, SnoozeOption } from './schedule'
+import { applyPlan, keyToday } from './dayplan'
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p
@@ -24,7 +25,7 @@ async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ dat
 
 // ---------- Lesen ----------
 
-const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time, group_push, week_enabled'
+const PROFILE_COLUMNS = 'id, display_name, onboarded_at, focus_category_ids, timezone, reminder_enabled, reminder_time, evening_enabled, evening_time, group_push, week_enabled, slot_push'
 
 export function useProfile() {
   const uid = useUserId()
@@ -181,7 +182,7 @@ export function useSaveTask() {
       return unwrap<Task>(supabase.from('tasks').insert({ ...row, created_by: uid }).select().single())
     },
     // Ziele in Schritten zählen ihre Aufgaben mit
-    onSuccess: () => invalidate('tasks', 'completions'),
+    onSuccess: () => invalidate('tasks', 'completions', 'task-slots'),
   })
 }
 
@@ -192,7 +193,62 @@ export function useSnoozeTask() {
     mutationFn: ({ id, patch }: { id: string; patch: SnoozeOption['patch'] | { snoozed_until: null } }) =>
       unwrap(supabase.from('tasks').update(patch).eq('id', id)),
     // Ziele in Schritten zählen ihre Aufgaben mit
-    onSuccess: () => invalidate('tasks', 'completions'),
+    onSuccess: () => invalidate('tasks', 'completions', 'task-slots'),
+  })
+}
+
+/** Uhrzeiten ab heute und solche, die jedes Mal gelten (RLS: nur eigene) */
+export function useTaskSlots() {
+  return useQuery({
+    queryKey: ['task-slots'],
+    queryFn: () =>
+      fetchAll<TaskSlot>((from, to) =>
+        supabase.from('task_slots').select('task_id, day, start_min, minutes').or(`day.is.null,day.gte.${keyToday()}`).order('id').range(from, to)),
+  })
+}
+
+export interface PlaceInput {
+  task: Task
+  day: string
+  /** null: ohne Uhrzeit. undefined: Uhrzeit nicht anfassen, nur den Tag. */
+  start?: number | null
+  minutes: number
+  always?: boolean
+  /** Neues Datum einer Einmal-Aufgabe */
+  dueDate?: string
+}
+
+/** Uhrzeit (und bei Einmaligem den Tag) setzen. Optimistisch: der Block bleibt liegen, wo er losgelassen wurde. */
+export function usePlaceTask() {
+  const qc = useQueryClient()
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: async ({ task, day, start, minutes, always, dueDate }: PlaceInput) => {
+      // Erst das Datum: die Datenbank zieht eine vorhandene Uhrzeit mit
+      if (dueDate) await unwrap(supabase.from('tasks').update({ due_date: dueDate }).eq('id', task.id))
+      if (start !== undefined) {
+        await unwrap(supabase.rpc('plan_task', { p_task_id: task.id, p_day: day, p_start: start, p_minutes: minutes, p_always: always ?? false }))
+      }
+    },
+    onMutate: async ({ task, day, start, minutes, always, dueDate }) => {
+      await Promise.all([qc.cancelQueries({ queryKey: ['task-slots'] }), dueDate ? qc.cancelQueries({ queryKey: ['tasks'], exact: true }) : null])
+      const before = { slots: qc.getQueryData<TaskSlot[]>(['task-slots']), tasks: qc.getQueryData<Task[]>(['tasks']) }
+      if (dueDate) {
+        qc.setQueryData<Task[]>(['tasks'], (list) => list?.map((t) => (t.id === task.id ? { ...t, due_date: dueDate } : t)))
+        qc.setQueryData<TaskSlot[]>(['task-slots'], (list) => list?.map((s) => (s.task_id === task.id ? { ...s, day: dueDate } : s)))
+      }
+      if (start !== undefined) {
+        qc.setQueryData<TaskSlot[]>(['task-slots'], (list) => applyPlan(list ?? [], task, { day, start, minutes, always: always ?? false }))
+      }
+      return before
+    },
+    // Ohne Netz kommt kein Nachladen: der Block muss selbst zurück an seinen alten Platz
+    onError: (_e, _v, before) => {
+      if (!before) return
+      qc.setQueryData(['task-slots'], before.slots)
+      qc.setQueryData(['tasks'], before.tasks)
+    },
+    onSettled: (_d, _e, { dueDate }) => (dueDate ? invalidate('tasks', 'task-slots') : invalidate('task-slots')),
   })
 }
 
@@ -319,7 +375,7 @@ export function useUpdateProfile() {
   })
 }
 
-export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled'>
+export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled' | 'slot_push'>
 
 /** Erinnerungs-Einstellungen; optimistisch, damit Schalter sofort reagieren */
 export function useUpdateReminders() {
