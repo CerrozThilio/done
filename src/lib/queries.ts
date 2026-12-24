@@ -232,6 +232,7 @@ export function usePlaceTask() {
     },
     onMutate: async ({ task, day, start, minutes, always, dueDate }) => {
       await Promise.all([qc.cancelQueries({ queryKey: ['task-slots'] }), dueDate ? qc.cancelQueries({ queryKey: ['tasks'], exact: true }) : null])
+      const before = { slots: qc.getQueryData<TaskSlot[]>(['task-slots']), tasks: qc.getQueryData<Task[]>(['tasks']) }
       if (dueDate) {
         qc.setQueryData<Task[]>(['tasks'], (list) => list?.map((t) => (t.id === task.id ? { ...t, due_date: dueDate } : t)))
         qc.setQueryData<TaskSlot[]>(['task-slots'], (list) => list?.map((s) => (s.task_id === task.id ? { ...s, day: dueDate } : s)))
@@ -239,6 +240,13 @@ export function usePlaceTask() {
       if (start !== undefined) {
         qc.setQueryData<TaskSlot[]>(['task-slots'], (list) => applyPlan(list ?? [], task, { day, start, minutes, always: always ?? false }))
       }
+      return before
+    },
+    // Ohne Netz kommt kein Nachladen: der Block muss selbst zurück an seinen alten Platz
+    onError: (_e, _v, before) => {
+      if (!before) return
+      qc.setQueryData(['task-slots'], before.slots)
+      qc.setQueryData(['tasks'], before.tasks)
     },
     onSettled: (_d, _e, { dueDate }) => (dueDate ? invalidate('tasks', 'task-slots') : invalidate('task-slots')),
   })

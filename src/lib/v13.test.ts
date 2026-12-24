@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPlan, canChangeDay, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapStart } from './dayplan'
+import { applyPlan, canChangeDay, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapLength, snapStart } from './dayplan'
 import { quickParse } from './quickParse'
 import type { Task, TaskSlot } from './types'
 
@@ -104,5 +104,16 @@ describe('Uhrzeit im Titel', () => {
   it('hält Zahlen nicht für Uhrzeiten', () => {
     for (const t of ['3 Bücher aussortieren', 'Abo um 10 Euro kündigen', 'Um 25 Uhr', 'Rezept für 4 Personen']) expect(quickParse(t, now)).toBeNull()
     expect(quickParse('Steuer am 3.12.', now)?.time).toBeUndefined()
+  })
+})
+
+describe('Dauer an der Unterkante ziehen', () => {
+  it('rastet das Ende auf 15 Minuten ein, auch bei krummem Beginn', () => {
+    expect(snapLength(600, 668)).toBe(75)
+    expect(snapLength(607, 652)).toBe(38)
+  })
+  it('bleibt mindestens 15 Minuten lang und endet spätestens um Mitternacht', () => {
+    expect(snapLength(600, 500)).toBe(15)
+    expect(snapLength(1380, 1600)).toBe(60)
   })
 })

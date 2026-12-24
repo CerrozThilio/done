@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { haptic } from './feedback'
-import { snapStart, STEP } from './dayplan'
+import { snapLength, snapStart, STEP } from './dayplan'
 
-export type DropTarget = { type: 'time'; start: number } | { type: 'day'; key: string } | { type: 'tray' }
+export type DropTarget = { type: 'time'; start: number } | { type: 'length'; minutes: number } | { type: 'day'; key: string } | { type: 'tray' }
 export interface DragSource { id: string; minutes: number; start: number | null }
 export interface DragState { source: DragSource; x: number; y: number; target: DropTarget | null }
 
@@ -10,7 +10,7 @@ const HOLD_MS = 240
 const SLOP = 8
 
 const same = (a: DropTarget | null, b: DropTarget | null) =>
-  a?.type === b?.type && (a?.type !== 'time' || a.start === (b as { start: number }).start) && (a?.type !== 'day' || a.key === (b as { key: string }).key)
+  a?.type === b?.type && (a?.type !== 'time' || a.start === (b as { start: number }).start) && (a?.type !== 'length' || a.minutes === (b as { minutes: number }).minutes) && (a?.type !== 'day' || a.key === (b as { key: string }).key)
 
 /**
  * Ziehen im Kalender. Mit dem Finger erst kurz halten, damit Wischen weiter scrollt; mit der Maus sofort.
@@ -39,14 +39,15 @@ export function useDragPlan({ pxPerMin, from, canDropOnDay, onDrop }: {
     return () => { window.removeEventListener('touchmove', block); cleanup.current?.() }
   }, [])
 
-  function press(e: React.PointerEvent, source: DragSource) {
+  /** resize: an der Unterkante gezogen ändert sich die Dauer, der Beginn bleibt stehen */
+  function press(e: React.PointerEvent, source: DragSource, resize = false) {
     if (e.button !== 0 || !e.isPrimary || (e.target as HTMLElement).closest('[data-nodrag]')) return
     cleanup.current?.()
     suppressClick.current = false
     const { pointerId, pointerType, clientX: x0, clientY: y0 } = e
     const box = e.currentTarget.getBoundingClientRect()
     // Aus der Zeitleiste: der Block bleibt unter dem Finger, wo er angefasst wurde. Sonst liegt er knapp darüber.
-    const grabY = source.start !== null ? y0 - box.top : 20
+    const grabY = source.start !== null ? y0 - (resize ? box.top + box.height / 2 : box.top) : 20
     let x = x0, y = y0, frame = 0
     let target: DropTarget | null = null
     // Wer von oben kommt, soll beim Vorbeiziehen nicht schon scrollen
@@ -54,6 +55,10 @@ export function useDragPlan({ pxPerMin, from, canDropOnDay, onDrop }: {
 
     function locate(): DropTarget | null {
       const { pxPerMin: px, from: first, canDropOnDay: ok } = latest.current
+      if (resize && source.start !== null) {
+        const area = timeline.current?.getBoundingClientRect()
+        return area ? { type: 'length', minutes: snapLength(source.start, first + (y - grabY - area.top) / px) } : null
+      }
       const el = document.elementFromPoint(x, y)
       const key = el?.closest<HTMLElement>('[data-day]')?.dataset.day
       if (key) return ok(source.id, key) ? { type: 'day', key } : null

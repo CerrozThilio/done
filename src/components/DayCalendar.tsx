@@ -104,7 +104,9 @@ export function DayCalendar() {
   function drop(source: DragSource, target: DropTarget) {
     const task = taskById.get(source.id)
     if (!task) return
-    if (target.type === 'time') {
+    if (target.type === 'length') {
+      if (source.start !== null && target.minutes !== source.minutes) setTime(task, source.start, target.minutes)
+    } else if (target.type === 'time') {
       if (target.start !== source.start) setTime(task, target.start, source.minutes)
     } else if (target.type === 'tray') {
       if (source.start !== null) void save({ task, day, start: null, minutes: source.minutes })
@@ -122,6 +124,9 @@ export function DayCalendar() {
     onDrop: drop,
   })
   const dragged = drag ? taskById.get(drag.source.id) : undefined
+  /** Wo der Block beim Loslassen liegt, beim Verschieben wie beim Ändern der Dauer */
+  const preview = drag?.target?.type === 'time' ? { start: drag.target.start, minutes: drag.source.minutes }
+    : drag?.target?.type === 'length' && drag.source.start !== null ? { start: drag.source.start, minutes: drag.target.minutes } : null
 
   // Heute direkt bei jetzt einsteigen, falls der Morgen darüber liegt
   const scrolled = useRef(false)
@@ -169,7 +174,7 @@ export function DayCalendar() {
 
         <div data-tray className={`rounded-2xl px-3 py-2 transition ${drag?.target?.type === 'tray' && drag.source.start !== null ? 'bg-accent/20 ring-2 ring-accent' : 'bg-fill'}`}>
           <p className="flex justify-between gap-2 text-[12px] font-medium text-muted">
-            <span>{drag && drag.source.start !== null ? 'Hier ablegen: ohne Uhrzeit' : 'Ohne Uhrzeit'}</span>
+            <span>{drag && drag.source.start !== null && drag.target?.type !== 'length' ? 'Hier ablegen: ohne Uhrzeit' : 'Ohne Uhrzeit'}</span>
             {!drag && plan.untimed.length > 0 && <span>Halten und ziehen</span>}
           </p>
           {plan.untimed.length === 0 ? (
@@ -214,25 +219,27 @@ export function DayCalendar() {
             const height = Math.max(STEP, minutes) * PX - 2
             const color = colorOf(task)
             const small = height < 40
+            // Ab drei nebeneinander ist es zu schmal für Titel und Haken in einer Reihe
+            const narrow = count > 2 && !small
             const routine = task.routine_id && routineById.has(task.routine_id)
             const byOther = doneToday && doneToday.user_id !== uid
             return (
               <div key={task.id} onPointerDown={doneToday ? undefined : (e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min })}
-                className={`pointer-events-auto absolute flex gap-1 overflow-hidden rounded-[10px] ${doneToday ? 'opacity-55' : 'grab'} ${drag?.source.id === task.id ? 'opacity-30' : ''}`}
+                className={`pointer-events-auto absolute flex overflow-hidden rounded-[10px] ${narrow ? 'flex-col' : 'gap-1'} ${doneToday ? 'opacity-55' : 'grab'} ${drag?.source.id === task.id ? 'opacity-30' : ''}`}
                 style={{ top: yOf(slot.start_min) + 1, height, left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)`, background: `color-mix(in srgb, ${color} 20%, var(--paper))`, borderLeft: `4px solid ${color}` }}>
                 <button onClick={clicked(() => (doneToday ? setEditing(task) : setPlanning(task)))} aria-label={`${task.title}, ${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`}
-                  className={`min-w-0 flex-1 px-2 text-left ${small ? 'flex items-center gap-1.5' : 'flex flex-col justify-start py-1'}`}>
-                  <span className={`truncate font-semibold leading-tight ${small ? 'text-[13px]' : 'w-full text-[15px]'} ${doneToday ? 'line-through' : ''}`}>{task.title}</span>
-                  <span className={`truncate text-[12px] leading-tight tabular-nums text-muted ${small ? 'shrink-0' : 'mt-0.5 w-full'} ${small && count > 1 ? 'hidden' : ''}`}>
+                  className={`min-h-0 min-w-0 flex-1 text-left ${narrow ? 'px-1' : 'px-2'} ${small ? 'flex items-center gap-1.5' : 'flex flex-col justify-start py-1'}`}>
+                  <span className={`font-semibold leading-tight ${narrow ? 'line-clamp-3 w-full break-words text-[11px]' : small ? 'truncate text-[13px]' : 'w-full truncate text-[15px]'} ${doneToday ? 'line-through' : ''}`}>{task.title}</span>
+                  <span className={`truncate text-[12px] leading-tight tabular-nums text-muted ${small ? 'shrink-0' : 'mt-0.5 w-full'} ${(small && count > 1) || narrow ? 'hidden' : ''}`}>
                     {small ? formatTime(slot.start_min) : count > 1 ? [formatTime(slot.start_min)] : [`${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`, contextOf(task)].filter(Boolean).join(' · ')}
                   </span>
                 </button>
-                {isToday && (routine && !doneToday ? (
-                  <button data-nodrag onClick={() => navigate(`/spielen/${task.routine_id}`)} aria-label={`${task.title} starten`} className={`grid w-10 shrink-0 place-items-center ${small ? '' : 'h-10'}`}>
+                {isToday && (!narrow || height > 60) && (routine && !doneToday ? (
+                  <button data-nodrag onClick={() => navigate(`/spielen/${task.routine_id}`)} aria-label={`${task.title} starten`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
                     <span className="grid h-[22px] w-[22px] place-items-center rounded-full text-white" style={{ background: color }}><Play size={10} fill="currentColor" strokeWidth={0} className="ml-px" /></span>
                   </button>
                 ) : (
-                  <button data-nodrag disabled={toggler.pending || Boolean(byOther)} onClick={() => complete(item)} aria-pressed={Boolean(doneToday)} aria-label={doneToday ? `${task.title} wieder öffnen` : `${task.title} erledigen`} className={`grid w-10 shrink-0 place-items-center ${small ? '' : 'h-10'}`}>
+                  <button data-nodrag disabled={toggler.pending || Boolean(byOther)} onClick={() => complete(item)} aria-pressed={Boolean(doneToday)} aria-label={doneToday ? `${task.title} wieder öffnen` : `${task.title} erledigen`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
                     <span className={`grid h-5 w-5 place-items-center rounded-full ${doneToday ? 'animate-pop bg-positive' : 'border-[1.5px] border-muted/60'}`}>
                       {doneToday && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="white" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                     </span>
@@ -242,8 +249,20 @@ export function DayCalendar() {
             )
           })}
 
-          {drag?.target?.type === 'time' && dragged && (
-            <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(drag.target.start) + 1, height: Math.max(STEP, Math.min(drag.source.minutes, DAY_END - drag.target.start)) * PX - 2, borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
+          {plan.timed.filter((x) => !x.doneToday).map(({ task, slot }) => {
+            const { lane, lanes: count } = lanes.get(task.id)!
+            const end = Math.min(DAY_END, slot.start_min + Math.max(STEP, slot.minutes))
+            return (
+              <div key={task.id} data-resize={task.id} aria-hidden onPointerDown={(e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min }, true)} onClick={clicked(() => setPlanning(task))}
+                className={`grab pointer-events-auto absolute flex h-4 w-11 -translate-x-1/2 items-center justify-center ${drag ? 'opacity-0' : ''}`}
+                style={{ top: yOf(end) - 11, left: `${((lane + (count > 2 ? 0.5 : 0.7)) / count) * 100}%`, maxWidth: `${60 / count}%` }}>
+                <span className="h-[3px] w-5 max-w-full rounded-full" style={{ background: `color-mix(in srgb, ${colorOf(task)} 65%, transparent)` }} />
+              </div>
+            )
+          })}
+
+          {preview && dragged && (
+            <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(preview.start) + 1, height: Math.max(STEP, Math.min(preview.minutes, DAY_END - preview.start)) * PX - 2, borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
           )}
         </div>
 
@@ -259,10 +278,10 @@ export function DayCalendar() {
 
       {drag && dragged && (
         <div aria-hidden className="pointer-events-none fixed z-50 max-w-60 -translate-x-1/2 rounded-2xl bg-[var(--paper)] px-3.5 py-2 text-center shadow-[0_12px_32px_-8px_rgb(0_0_0/0.4)]"
-          style={{ left: Math.min(Math.max(drag.x, 130), window.innerWidth - 130), top: drag.target?.type === 'time' ? drag.y - 34 : drag.y + 44, transform: drag.target?.type === 'time' ? 'translateY(-100%)' : undefined }}>
+          style={{ left: Math.min(Math.max(drag.x, 130), window.innerWidth - 130), top: preview ? drag.y - 34 : drag.y + 44, transform: preview ? 'translateY(-100%)' : undefined }}>
           <p className="truncate text-[14px] font-semibold">{dragged.title}</p>
           <p className="text-[13px] font-semibold tabular-nums text-accent">
-            {drag.target?.type === 'time' ? `${formatTime(drag.target.start)} bis ${formatTime(drag.target.start + drag.source.minutes)}`
+            {preview ? `${formatTime(preview.start)} bis ${formatTime(preview.start + preview.minutes)}${drag.target?.type === 'length' ? `, ${formatDuration(preview.minutes)}` : ''}`
               : drag.target?.type === 'day' ? formatDueDate(drag.target.key)
               : drag.target?.type === 'tray' ? 'Ohne Uhrzeit'
               : formatDuration(drag.source.minutes)}

@@ -107,6 +107,10 @@ export function layoutLanes(blocks: { id: string; start: number; end: number }[]
   return out
 }
 
+/** Neue Dauer, wenn die Unterkante eines Blocks auf dieser Minute landet: das Ende rastet auf 15 Minuten ein */
+export const snapLength = (start: number, end: number) =>
+  Math.max(STEP, Math.min(DAY_END, Math.round(end / STEP) * STEP) - start)
+
 export interface PlanChange { day: string; start: number | null; minutes: number; always: boolean }
 
 /** Dieselbe Regel wie plan_task() in der Datenbank, damit der Block sofort am neuen Platz steht */
