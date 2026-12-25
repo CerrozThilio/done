@@ -154,4 +154,9 @@ export function titleForLevel(level: number) {
 export function newTitleAt(level: number) {
   return TITLES.find(([l]) => l === level)?.[1] ?? null
 }
+/** Der nächste neue Titel und ab welchem Level es ihn gibt */
+export function nextTitle(level: number) {
+  const t = TITLES.find(([l]) => l > level)
+  return t ? { level: t[0], name: t[1] } : null
+}
 export const levelTitle = (totalXP: number) => titleForLevel(levelFromXP(totalXP).level)

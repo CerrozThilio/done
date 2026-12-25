@@ -7,6 +7,19 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.8: Navigation macht Platz
+
+- Beim Runterscrollen wird die Navigation kompakt (nur Symbole), beim Hochscrollen und ganz oben wieder groß. Logik in `src/lib/useCompactNav.ts`
+
+## v1.6: Level, Serie und Rad mit eigener Ansicht
+
+- **Streifen auf Heute:** Level, Serie und Rad öffnen jetzt je eine eigene Seite statt alle Fortschritt
+- **Serie:** Monatskalender mit aktiven Tagen, Ruhetagen und Rekord, ein Tipp auf einen Tag zeigt, was erledigt wurde
+- **Band und Gold (v1.7):** Tage in Folge sind ein durchgehendes Band, Wochen mit sieben aktiven Tagen glänzen golden und werden gezählt
+- **Level:** was heute gezählt hat, die letzten 7 Tage und wann welches Level erreicht wurde
+- **Rad:** Lebensbereiche der letzten 7, 30 oder 90 Tage
+- Keine Migration. `streakChains()` in `src/lib/history.ts` folgt derselben Regel wie `public._streak()`
+
 ## v1.5: Auswahl für fast alles
 
 - **Bibliothek:** 144 Routinen, 155 Zielpläne, 8 Pakete, sortiert nach 70 Anliegen. Ausgesucht nach dem, was viele Menschen ohnehin suchen, geschrieben nach `content/REDAKTION.md`

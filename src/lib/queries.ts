@@ -14,7 +14,7 @@ async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Pr
 
 /** Holt alle Zeilen seitenweise (der Server liefert höchstens 1000 pro Anfrage) */
 const PAGE = 1000
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+export async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const out: T[] = []
   for (let from = 0; ; from += PAGE) {
     const rows = await unwrap<T[]>(page(from, from + PAGE - 1))
