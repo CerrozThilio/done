@@ -7,6 +7,13 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.9: Voller Tag, ruhige Seite
+
+- **Jetzt dran:** Ab sechs Sachen am Tag zeigt Heute zuerst drei: was laut Uhrzeit dran ist, sonst eine Mischung aus Routine, etwas Schnellem und dem größten Brocken (`src/lib/focus.ts`). Sind sie geschafft, gibt es einen Abschluss, und die nächsten drei kommen erst auf Tippen
+- **Später heute** und **Ohne Termin** liegen eingeklappt darunter. Einmaliges ohne Datum zählt ab dem Tag nach dem Anlegen nicht mehr zum heutigen Pensum: Der Tag ist auch dann geschafft, wenn davon noch etwas offen ist
+- **Anpassen:** Jede Sache auf Jetzt, Später oder Morgen legen (Tägliches: Auslassen). Die Auswahl gilt für den Tag und liegt nur auf dem Gerät
+- Bis fünf Sachen bleibt Heute, wie es war
+
 ## v1.8: Navigation macht Platz
 
 - Beim Runterscrollen wird die Navigation kompakt (nur Symbole), beim Hochscrollen und ganz oben wieder groß. Logik in `src/lib/useCompactNav.ts`
