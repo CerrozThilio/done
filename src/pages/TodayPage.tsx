@@ -1,4 +1,4 @@
-import { createElement, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronRight, Play, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -25,6 +25,8 @@ import { ReviewCard, ThanksCard } from '../components/TodayCards'
 import { reviewDismissed, reviewWeek } from '../lib/week'
 import { GoalsToday } from '../components/GoalsToday'
 import { useGoals } from '../lib/goals'
+import { FULL_DAY, finishesDay, isUndated, pickFocus, splitDay, useFocus } from '../lib/focus'
+import { Fold, FocusDots, FocusDone, SortDaySheet } from '../components/FullDay'
 import { AreaHint, type AreaHintKind } from '../components/AreaHint'
 
 function greeting() {
@@ -47,7 +49,8 @@ export default function TodayPage() {
   const members = useAllMembers()
   const completions = useCompletionsSince(radarFrom)
   const doneOneOff = useDoneOneOffIds()
-  const slots = useTaskSlots().data ?? []
+  const slotQuery = useTaskSlots()
+  const slots = slotQuery.data ?? []
   const now = useNow()
   const totalXP = useTotalXP()
   const toggler = useTaskToggle()
@@ -74,6 +77,7 @@ export default function TodayPage() {
   const [editing, setEditing] = useState<Task | null>(null)
   const [creating, setCreating] = useState(false)
   const [backfill, setBackfill] = useState(false)
+  const [sorting, setSorting] = useState(false)
 
   const catById = new Map((categories.data ?? []).map((c) => [c.id, c]))
   const nameById = new Map((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? 'Jemand']))
@@ -93,9 +97,21 @@ export default function TodayPage() {
   const xpToday = todayCompletions.filter((c) => c.user_id === uid).reduce((s, c) => s + c.xp, 0)
   const doneByMeToday = list.filter((x) => x.doneToday?.user_id === uid).length
 
+  const loading = tasks.isPending || categories.isPending || profile.isPending
+    || completions.isPending || doneOneOff.isPending || slotQuery.isPending || routines.isPending
+
+  // Voller Tag: erst ein paar Sachen, der Rest liegt eingeklappt bereit. Die Auswahl bleibt beim Abhaken stehen.
+  const { focus, save: saveFocus } = useFocus(uid, todayKey)
+  const full = !loading && list.length >= FULL_DAY && (open > 0 || settling.size > 0) ? splitDay(list, focus, todayKey, now) : null
+  const focusIds = full?.ids.join()
+  const storedIds = focus?.ids.join()
+  useEffect(() => {
+    if (focusIds && focusIds !== storedIds) saveFocus(focusIds.split(','), focus?.later)
+  }, [focusIds, storedIds, focus, saveFocus])
+
   // Als Nächstes: was laut Uhrzeit dran ist, dann eine fällige Routine, sonst der größte offene Brocken.
   // Was erst später am Tag geplant ist, wartet.
-  const openItems = list.filter((x) => !x.doneToday && (!x.slot || x.slot.start_min! <= now + 60))
+  const openItems = (full?.items ?? list).filter((x) => !x.doneToday && (full || !x.slot || x.slot.start_min! <= now + 60))
   const timedNow = openItems.find((x) => x.slot && x.slot.start_min! + x.slot.minutes > now)
   const isRoutine = (x: (typeof list)[number] | undefined) => Boolean(x?.task.routine_id && routineById.has(x.task.routine_id))
   const nextRoutine = timedNow ? (isRoutine(timedNow) ? timedNow : undefined) : openItems.find(isRoutine)
@@ -104,16 +120,24 @@ export default function TodayPage() {
 
   const subline = list.length === 0 ? 'Was willst du heute schaffen?'
     : open === 0 ? 'Alles erledigt. Der Rest des Tages gehört dir.'
+    : full && doneByMeToday === 0 ? 'Eins nach dem anderen.'
     : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache steht' : 'Sachen stehen'} heute an.`
     : doneByMeToday === 1 ? 'Der erste Haken sitzt. Weiter so.'
     : `${doneByMeToday} erledigt. Läuft bei dir.`
 
   const [showDone, setShowDone] = useState(false)
   const openList = list.filter((x) => !x.doneToday || settling.has(x.task.id))
-  const doneList = list.filter((x) => x.doneToday && !settling.has(x.task.id))
-  const personal = openList.filter((x) => !x.task.group_id)
+  // Solange die Auswahl läuft, bleiben ihre Haken an Ort und Stelle stehen
+  const focusDone = Boolean(full?.complete && !full.items.some((x) => settling.has(x.task.id)))
+  const inFocus = new Set(full && !focusDone ? full.ids : [])
+  const doneList = list.filter((x) => x.doneToday && !settling.has(x.task.id) && !inFocus.has(x.task.id))
+  // Frisch Abgehaktes aus den eingeklappten Teilen bleibt kurz dort
+  const fresh = full ? openList.filter((x) => x.doneToday && !inFocus.has(x.task.id)) : []
+  const dayRows = full ? [...full.later, ...fresh.filter((x) => !isUndated(x, todayKey))] : openList
+  const undatedRows = full ? [...full.undated, ...fresh.filter((x) => isUndated(x, todayKey))] : []
+  const personal = dayRows.filter((x) => !x.task.group_id)
   const groupSections = (groups.data ?? [])
-    .map((g) => ({ group: g, items: openList.filter((x) => x.task.group_id === g.id) }))
+    .map((g) => ({ group: g, items: dayRows.filter((x) => x.task.group_id === g.id) }))
     .filter((s) => s.items.length > 0)
 
   const radar = radarPoints(categories.data ?? [], completions.data ?? [], uid)
@@ -138,15 +162,15 @@ export default function TodayPage() {
     : near && near.current / near.threshold >= 0.8 ? 'milestone'
     : areaHint ? 'area' : null
 
-  const loading = tasks.isPending || categories.isPending || profile.isPending
-
   // Sonntags und montags: Einladung zum Rückblick, solange es keinen gibt
   const week = reviewWeek(today)
   const weekCount = week ? (completions.data ?? []).filter((c) => c.user_id === uid && c.completed_on >= week && c.completed_on <= toDateKey(addDays(fromDateKey(week), 6))).length : 0
   const showReview = Boolean(week && weekCount && reviews.data && !reviews.data.some((r) => r.week === week) && !reviewDismissed(week))
 
-  function renderRow({ task, doneToday, missed, slot }: (typeof list)[number]) {
+  /** place: außerhalb des Gruppen-Abschnitts steht die Gruppe in der Zeile */
+  function renderRow({ task, doneToday, missed, slot }: (typeof list)[number], place = false) {
     const cat = task.category_id ? catById.get(task.category_id) : null
+    const groupName = place && task.group_id ? (groups.data ?? []).find((g) => g.id === task.group_id)?.name : undefined
     const doneByMe = doneToday?.user_id === uid
     const elsewhere = doneToday ? null : slotElsewhere(slots, task, todayKey, todayKey)
     const routine = task.routine_id ? routineById.get(task.routine_id) : undefined
@@ -160,11 +184,11 @@ export default function TodayPage() {
         missed={missed}
         time={slot ? formatTime(slot.start_min!) : elsewhere ? `${formatDueDate(elsewhere.day!)}, ${formatTime(elsewhere.start_min!)}` : null}
         doneBy={doneToday && !doneByMe ? nameById.get(doneToday.user_id) : null}
-        context={task.step_order != null && goalById.has(task.goal_id!) ? { label: `Ziel: ${goalById.get(task.goal_id!)!.title}`, color: cat?.color ?? 'var(--accent)' } : cat ? { label: cat.name, color: cat.color } : null}
+        context={task.step_order != null && goalById.has(task.goal_id!) ? { label: `Ziel: ${goalById.get(task.goal_id!)!.title}`, color: cat?.color ?? 'var(--accent)' } : groupName ? { label: groupName, color: cat?.color } : cat ? { label: cat.name, color: cat.color } : null}
         disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
         onToggle={async () => {
           if (!doneByMe) settle(task.id)
-          const lastOne = !doneToday && open === 1 && list.length > 1
+          const lastOne = !doneToday && (full ? finishesDay(list, task, todayKey) : open === 1 && list.length > 1)
           return toggler.toggle(task, todayKey, doneByMe, lastOne ? {
             completesDay: { tasks: list.filter((x) => x.doneToday?.user_id === uid).length + 1, xp: xpToday + XP_BY_DIFFICULTY[task.difficulty] },
           } : {})
@@ -173,6 +197,37 @@ export default function TodayPage() {
       />
     )
   }
+
+  // Die Routine auf der großen Karte steht nicht noch einmal darunter
+  const focusRows = (full?.items ?? []).filter((x) => x.task.id !== nextRoutine?.task.id)
+
+  const routineCard = nextRoutine?.task.routine_id ? (
+    <NextRoutineCard
+      routine={routineById.get(nextRoutine.task.routine_id)!}
+      category={nextRoutine.task.category_id ? catById.get(nextRoutine.task.category_id) : undefined}
+      onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
+    />
+  ) : null
+
+  const dayLists = (
+    <>
+      {personal.length > 0 && (
+        <Section small={Boolean(full)} title={full && !groupSections.length ? null : 'Für dich'} aside={full ? undefined : `${personal.filter((x) => !x.doneToday).length} offen`}>
+          <TaskList>{personal.map((x) => renderRow(x))}</TaskList>
+        </Section>
+      )}
+      {groupSections.map(({ group, items }) => (
+        <Section
+          key={group.id}
+          small={Boolean(full)}
+          title={<Link to={`/gruppen/${group.id}`} className="inline-flex items-center gap-0.5">{group.name}<ChevronRight size={18} className="text-muted" /></Link>}
+          aside={othersLine(todayCompletions, group.id, uid, nameById) ?? (full ? undefined : `${items.filter((x) => !x.doneToday).length} offen`)}
+        >
+          <TaskList>{items.map((x) => renderRow(x))}</TaskList>
+        </Section>
+      ))}
+    </>
+  )
 
   const dateLabel = today.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -197,14 +252,8 @@ export default function TodayPage() {
       <ThanksCard />
       {showReview && week && <ReviewCard week={week} count={weekCount} />}
 
-      {!loading && nextRoutine?.task.routine_id && (
-        <NextRoutineCard
-          routine={routineById.get(nextRoutine.task.routine_id)!}
-          category={nextRoutine.task.category_id ? catById.get(nextRoutine.task.category_id) : undefined}
-          onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
-        />
-      )}
-      {!loading && !nextRoutine && bigRock && (timedNow || bigRock.task.difficulty !== 'easy') && open > 1 && (
+      {!loading && !full && routineCard}
+      {!loading && !full && !nextRoutine && bigRock && (timedNow || bigRock.task.difficulty !== 'easy') && open > 1 && (
         <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
           <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
@@ -226,20 +275,29 @@ export default function TodayPage() {
           </div>
         ) : (
           <div className="space-y-5">
-            {personal.length > 0 && (
-              <Section title="Für dich" aside={`${personal.filter((x) => !x.doneToday).length} offen`}>
-                <TaskList>{personal.map(renderRow)}</TaskList>
-              </Section>
-            )}
-            {groupSections.map(({ group, items }) => (
-              <Section
-                key={group.id}
-                title={<Link to={`/gruppen/${group.id}`} className="inline-flex items-center gap-0.5">{group.name}<ChevronRight size={18} className="text-muted" /></Link>}
-                aside={othersLine(todayCompletions, group.id, uid, nameById) ?? `${items.filter((x) => !x.doneToday).length} offen`}
-              >
-                <TaskList>{items.map(renderRow)}</TaskList>
-              </Section>
-            ))}
+            {full ? (
+              <>
+                {focusDone ? open > 0 && (
+                  <FocusDone count={full.items.length} later={full.later} undated={full.undated.length} now={now}
+                    next={pickFocus([...full.later, ...full.undated], todayKey, now).length}
+                    onNext={() => saveFocus(pickFocus([...full.later, ...full.undated], todayKey, now))} />
+                ) : (
+                  <section>
+                    <div className="mb-2 flex items-center gap-3 px-1">
+                      <h2 className="section-title">Jetzt dran</h2>
+                      <FocusDots total={full.items.length} done={full.items.filter((x) => x.doneToday).length} />
+                      <button className="-my-2 ml-auto shrink-0 py-2 text-[15px] font-semibold text-accent" onClick={() => setSorting(true)}>Anpassen</button>
+                    </div>
+                    <div className="space-y-3">
+                      {routineCard}
+                      {focusRows.length > 0 && <TaskList>{focusRows.map((x) => renderRow(x, true))}</TaskList>}
+                    </div>
+                  </section>
+                )}
+                {dayRows.length > 0 && <Fold title="Später heute" items={dayRows}><div className="space-y-5">{dayLists}</div></Fold>}
+                {undatedRows.length > 0 && <Fold title="Ohne Termin" items={undatedRows}><TaskList>{undatedRows.map((x) => renderRow(x, true))}</TaskList></Fold>}
+              </>
+            ) : dayLists}
             {open === 0 && (
               <div className="card py-5 text-center">
                 <p className="font-display text-[20px] font-semibold">Alles erledigt.</p>
@@ -251,7 +309,7 @@ export default function TodayPage() {
                 <button onClick={() => setShowDone((v) => !v)} aria-expanded={showDone} className="flex w-full items-center gap-1.5 px-1 py-1 text-[15px] font-semibold text-muted">
                   <ChevronDown size={18} className={`transition ${showDone ? '' : '-rotate-90'}`} />{doneList.length} erledigt
                 </button>
-                {showDone && <div className="mt-2"><TaskList>{doneList.map(renderRow)}</TaskList></div>}
+                {showDone && <div className="mt-2"><TaskList>{doneList.map((x) => renderRow(x, Boolean(full)))}</TaskList></div>}
               </div>
             )}
           </div>
@@ -291,19 +349,29 @@ export default function TodayPage() {
           onDone={() => { setCreating(false); setEditing(null) }}
         />
       </Sheet>
+      {full && (
+        <Sheet open={sorting} onClose={() => setSorting(false)} title="Dein Tag">
+          <SortDaySheet items={[...full.items, ...full.later, ...full.undated].filter((x) => !x.doneToday)} focusIds={full.ids} today={today}
+            groupName={(id) => (groups.data ?? []).find((g) => g.id === id)?.name}
+            onSave={(ids, later) => { saveFocus([...full.items.filter((x) => x.doneToday).map((x) => x.task.id), ...ids], later); setSorting(false) }} />
+        </Sheet>
+      )}
       <BackfillSheet open={backfill} onClose={() => setBackfill(false)} today={today} uid={uid} tasks={tasks.data ?? []} completions={completions.data ?? []}
         doneOneOff={doneIds} categories={catById} groups={groups.data ?? []} />
     </div>
   )
 }
 
-function Section({ title, aside, children }: { title: React.ReactNode; aside?: string; children: React.ReactNode }) {
+/** small: Unterabschnitt in einem aufgeklappten Teil des Tages */
+function Section({ title, aside, small, children }: { title: React.ReactNode; aside?: string; small?: boolean; children: React.ReactNode }) {
   return (
     <section>
-      <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-        <h2 className="section-title min-w-0 truncate">{title}</h2>
-        {aside && <p className="shrink-0 text-[13px] text-muted">{aside}</p>}
-      </div>
+      {title && (
+        <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
+          {small ? <h3 className="min-w-0 truncate text-[15px] font-semibold text-muted">{title}</h3> : <h2 className="section-title min-w-0 truncate">{title}</h2>}
+          {aside && <p className="shrink-0 text-[13px] text-muted">{aside}</p>}
+        </div>
+      )}
       {children}
     </section>
   )
