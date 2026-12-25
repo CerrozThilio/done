@@ -27,6 +27,9 @@ const FortschrittPage = lazy(() => import('./pages/FortschrittPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const AreaPage = lazy(() => import('./pages/AreaPage'))
 const GoalPage = lazy(() => import('./pages/GoalPage'))
+const StreakPage = lazy(() => import('./pages/StreakPage'))
+const LevelPage = lazy(() => import('./pages/LevelPage'))
+const BalancePage = lazy(() => import('./pages/BalancePage'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
 const CalendarCallbackPage = lazy(() => import('./pages/CalendarCallbackPage'))
@@ -102,6 +105,9 @@ function Onboarded({ onInvite }: { onInvite: (code: string) => void }) {
         <Route element={<Layout />}>
           <Route index element={<TodayPage />} />
           <Route path="fortschritt" element={<FortschrittPage />} />
+          <Route path="fortschritt/serie" element={<StreakPage />} />
+          <Route path="fortschritt/level" element={<LevelPage />} />
+          <Route path="fortschritt/rad" element={<BalancePage />} />
           <Route path="fortschritt/bereich/:id" element={<AreaPage />} />
           <Route path="statistik" element={<Navigate to="/fortschritt?ansicht=statistik" replace />} />
           <Route path="ziele/:id" element={<GoalPage />} />

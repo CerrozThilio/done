@@ -79,7 +79,7 @@ function MeView({ onManage, onFeelings }: { onManage: () => void; onFeelings: ()
         <div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">Wochenrückblick</p><p className="text-[13px] text-muted">Was war, was bleibt</p></div>
         <ChevronRight size={18} className="shrink-0 text-muted" />
       </Link>
-      <LevelCard totalXP={totalXP.data ?? 0} xpToday={xpToday} />
+      <Link to="/fortschritt/level" aria-label="Level im Detail" className="block transition active:scale-[0.99]"><LevelCard totalXP={totalXP.data ?? 0} xpToday={xpToday} /></Link>
       <StreakCard progress={progress.data} />
       <Milestones />
     </div>

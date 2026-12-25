@@ -1,24 +1,27 @@
 import { Link } from 'react-router-dom'
 import { Check, ChevronRight, Flame, Moon } from 'lucide-react'
-import { closestNext, KIND_STYLE, nextLabel, streakWeekDays, type Progress } from '../lib/progress'
-import { toDateKey } from '../lib/schedule'
+import { closestNext, KIND_STYLE, nextLabel, streakWeekDays, type Progress, type StreakInfo } from '../lib/progress'
+import { addDays, toDateKey } from '../lib/schedule'
+
+/** Ein Satz zum Stand der Serie. Ohne Druck: kein Countdown, kein "verloren". */
+export function streakLine(s: StreakInfo | undefined): string {
+  if (!s) return '\u00a0'
+  const yesterday = toDateKey(addDays(new Date(), -1))
+  if (s.current === 0) return 'Mit der ersten Aufgabe heute startet eine neue Serie.'
+  if (s.rest_days.includes(yesterday) && !s.active_today) return 'Gestern war Ruhetag. Deine Serie läuft weiter.'
+  if (!s.active_today) return 'Eine Aufgabe heute, und sie wächst weiter.'
+  if (s.current >= s.longest && s.current > 2) return 'Persönlicher Rekord. Schön drangeblieben.'
+  return `Rekord: ${s.longest} ${s.longest === 1 ? 'Tag' : 'Tage'}`
+}
 
 /** Serie + Woche auf einen Blick. Ohne Druck: kein Countdown, kein "verloren". */
 export function StreakCard({ progress }: { progress: Progress | undefined }) {
   const s = progress?.streak
   const days = s ? streakWeekDays(s) : []
   const current = s?.current ?? 0
-  const yesterday = (() => { const n = new Date(); return toDateKey(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)) })()
-
-  const line = !s ? ' '
-    : current === 0 ? 'Mit der ersten Aufgabe heute startet eine neue Serie.'
-    : s.rest_days.includes(yesterday) && !s.active_today ? 'Gestern war Ruhetag. Deine Serie läuft weiter.'
-    : !s.active_today ? 'Eine Aufgabe heute, und sie wächst weiter.'
-    : current >= s.longest && current > 2 ? 'Persönlicher Rekord. Schön drangeblieben.'
-    : `Rekord: ${s.longest} ${s.longest === 1 ? 'Tag' : 'Tage'}`
 
   return (
-    <section className="card">
+    <Link to="/fortschritt/serie" aria-label="Serie mit Kalender öffnen" className="card block transition active:scale-[0.99]">
       <div className="flex items-center gap-3">
         <span
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors"
@@ -30,8 +33,9 @@ export function StreakCard({ progress }: { progress: Progress | undefined }) {
           <p className="text-[17px] font-semibold leading-tight">
             <span className="tabular-nums">{current}</span> {current === 1 ? 'Tag' : 'Tage'} Serie
           </p>
-          <p className="mt-0.5 text-[13px] text-muted">{line}</p>
+          <p className="mt-0.5 text-[13px] text-muted">{streakLine(s)}</p>
         </div>
+        <ChevronRight size={18} className="shrink-0 text-muted" />
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1" aria-label="Diese Woche">
         {days.map((d) => (
@@ -50,7 +54,7 @@ export function StreakCard({ progress }: { progress: Progress | undefined }) {
         ))}
       </div>
       <p className="mt-3 text-[12px] text-muted">Ein Ruhetag innerhalb von 7 Tagen unterbricht deine Serie nicht.</p>
-    </section>
+    </Link>
   )
 }
 
