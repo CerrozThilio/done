@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { BackLink } from '../components/BackLink'
 import { LevelCard } from '../components/LevelCard'
 import { DayEntries } from '../components/StreakCalendar'
@@ -15,7 +14,6 @@ export default function LevelPage() {
   const days = useActiveDays()
   const { today, todayKey } = useToday()
   const entries = useDayEntries(todayKey)
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [])
 
   const totalXP = total.data ?? 0
   const { level } = levelFromXP(totalXP)
