@@ -11,6 +11,8 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
 
 - Beim Runterscrollen wird die Navigation kompakt (nur Symbole), beim Hochscrollen und ganz oben wieder groß. Logik in `src/lib/useCompactNav.ts`
 
+- **Ein Lebensrad (v1.8.1):** Fortschritt beginnt mit demselben Rad wie Heute (Aktivität der letzten 30 Tage), Stufe und Gefühl liegen daneben. Ohne Aktivität bleibt auch das kleine Rad leer
+
 ## v1.6: Level, Serie und Rad mit eigener Ansicht
 
 - **Streifen auf Heute:** Level, Serie und Rad öffnen jetzt je eine eigene Seite statt alle Fortschritt

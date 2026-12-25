@@ -57,7 +57,7 @@ function MiniRadar({ points }: { points: RadarPoint[] }) {
   return (
     <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
       <polygon points={frame} fill="none" strokeWidth="1.2" style={{ stroke: 'var(--hairline)' }} />
-      {points.length >= 3 && <polygon points={shape} strokeWidth="1.8" strokeLinejoin="round" style={{ stroke: 'var(--accent)', fill: 'color-mix(in srgb, var(--accent) 20%, transparent)' }} />}
+      {points.length >= 3 && points.some((p) => p.xp > 0) && <polygon points={shape} strokeWidth="1.8" strokeLinejoin="round" style={{ stroke: 'var(--accent)', fill: 'color-mix(in srgb, var(--accent) 20%, transparent)' }} />}
     </svg>
   )
 }

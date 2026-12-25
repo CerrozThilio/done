@@ -3,22 +3,30 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { feelingFromScore, quietArea, type AreaState, type Feeling } from '../lib/areas'
 import type { Category, Completion } from '../lib/types'
+import { radarPoints } from '../lib/plan'
+import { useToday } from '../lib/useToday'
+import { ActivityRadar } from './ActivityRadar'
 import { LevelBadge, WeekRing } from './AreaBits'
 
-type Mode = 'level' | 'feeling' | 'both'
-const MODES: { id: Mode; label: string }[] = [
+export type WheelMode = 'active' | 'level' | 'feeling' | 'both'
+const MODES: { id: WheelMode; label: string }[] = [
+  { id: 'active', label: 'Aktivität' },
   { id: 'level', label: 'Stufe' },
   { id: 'feeling', label: 'Gefühl' },
   { id: 'both', label: 'Beides' },
 ]
 const FEELING_COLOR = '#b45309'
 
-/** Lebensrad auf der Stufen-Skala 1 … 5. Nicht eingestufte Bereiche bleiben grau („noch offen“). */
-export function AreaWheel({ categories, levels, feelings, completions, userId, onManage, onFeelings }: {
+/**
+ * Lebensrad. Beginnt mit der Aktivität, also genau dem, was das kleine Rad auf Heute zeigt.
+ * Stufe und Gefühl sind eigene Einschätzungen auf der Skala 1 … 5, nicht eingestufte Bereiche bleiben grau („noch offen“).
+ */
+export function AreaWheel({ categories, levels, feelings, completions, userId, start = 'active', onManage, onFeelings }: {
   categories: Category[]; levels: AreaState[]; feelings: Map<string, Feeling>; completions: Completion[]
-  userId: string; onManage: () => void; onFeelings: () => void
+  userId: string; start?: WheelMode; onManage: () => void; onFeelings: () => void
 }) {
-  const [mode, setMode] = useState<Mode>('level')
+  const [mode, setMode] = useState<WheelMode>(start)
+  const today = useToday().today
   const visible = categories.filter((c) => c.show_in_radar)
   const byId = new Map(levels.map((l) => [l.category_id, l]))
   const rows = visible.map((c) => {
@@ -30,21 +38,21 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, o
   // Sanfte Einladung: ein Bereich, in dem die letzten 30 Tage nichts passiert ist (keine Empfehlung, nur ein Blick)
   const quiet = quietArea(visible, completions, userId)
 
+  const points = radarPoints(visible, completions, userId, 30, today)
+  const moving = points.some((p) => p.xp > 0)
   const rated = rows.filter((r) => r.level != null).length
   const felt = rows.filter((r) => r.feeling != null).length
 
   return (
     <section className="card">
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="section-title">Lebensrad</h2>
-          <button onClick={onManage} className="text-[14px] font-semibold text-accent">Bereiche anpassen</button>
-        </div>
-        <div className="segmented w-[11.5rem] grid-cols-3" role="tablist" aria-label="Rad zeigt">
-          {MODES.map((m) => (
-            <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className={`segment ${mode === m.id ? 'segment-on' : ''}`}>{m.label}</button>
-          ))}
-        </div>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="section-title">Lebensrad</h2>
+        <button onClick={onManage} className="text-[14px] font-semibold text-accent">Bereiche anpassen</button>
+      </div>
+      <div className="segmented mb-2 grid-cols-4" role="tablist" aria-label="Rad zeigt">
+        {MODES.map((m) => (
+          <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className={`segment ${mode === m.id ? 'segment-on' : ''}`}>{m.label}</button>
+        ))}
       </div>
 
       {rows.length < 3 ? (
@@ -52,6 +60,14 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, o
           Wähle mindestens drei Bereiche fürs Rad aus.{' '}
           <button className="font-semibold text-accent" onClick={onManage}>Bereiche anpassen</button>
         </p>
+      ) : mode === 'active' ? (
+        <>
+          <ActivityRadar points={points} colorOf={new Map(visible.map((c) => [c.id, c.color]))} />
+          <p className="px-2 text-center text-[13px] leading-snug text-muted">
+            {moving ? 'Wo du in den letzten 30 Tagen aktiv warst.' : 'Noch leer. Das Rad füllt sich mit jeder erledigten Aufgabe, die zu einem Bereich gehört.'}
+          </p>
+          {moving && <Link to="/fortschritt/rad" className="btn-ghost mt-3 w-full py-2.5">Genauer ansehen</Link>}
+        </>
       ) : (
         <>
           <Wheel rows={rows} mode={mode} />
@@ -93,7 +109,7 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, o
   )
 }
 
-function Wheel({ rows, mode }: { rows: { cat: Category; level: number | null; feeling: number | null }[]; mode: Mode }) {
+function Wheel({ rows, mode }: { rows: { cat: Category; level: number | null; feeling: number | null }[]; mode: WheelMode }) {
   const n = rows.length
   const C = 150, R = 92
   const at = (i: number, v: number) => {

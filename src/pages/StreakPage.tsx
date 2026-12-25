@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Flame, Star } from 'lucide-react'
 import { BackLink } from '../components/BackLink'
@@ -16,7 +15,6 @@ export default function StreakPage() {
   const progress = useProgress()
   const days = useActiveDays()
   const { todayKey } = useToday()
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [])
 
   const s = progress.data?.streak
   const current = s?.current ?? 0

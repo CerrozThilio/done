@@ -5,7 +5,7 @@ import { useCategories, useCompletionsSince, useTotalXP } from '../lib/queries'
 import { useProgress } from '../lib/progress'
 import { toDateKey } from '../lib/schedule'
 import { LevelCard } from '../components/LevelCard'
-import { AreaWheel } from '../components/AreaWheel'
+import { AreaWheel, type WheelMode } from '../components/AreaWheel'
 import { FeelingCheck } from '../components/FeelingCheck'
 import { useAreaLevels, useFeelings } from '../lib/areas'
 import { ChevronRight, Sofa } from 'lucide-react'
@@ -42,7 +42,7 @@ export default function FortschrittPage() {
         <button role="tab" aria-selected={view === 'stats'} onClick={() => set('ansicht', 'statistik')} className={`segment py-2 ${view === 'stats' ? 'segment-on' : ''}`}>Statistik</button>
       </div>
 
-      {view === 'me' ? <MeView onManage={() => set('bereiche', '1')} onFeelings={() => set('gefuehl', '1')} /> : view === 'goals' ? <GoalsView /> : <StatsView />}
+      {view === 'me' ? <MeView wheel={params.get('rad') === 'stufe' ? 'level' : 'active'} onManage={() => set('bereiche', '1')} onFeelings={() => set('gefuehl', '1')} /> : view === 'goals' ? <GoalsView /> : <StatsView />}
 
       <Sheet open={areasOpen} onClose={() => set('bereiche', null)} title="Lebensbereiche">
         <AreasEditor />
@@ -54,7 +54,7 @@ export default function FortschrittPage() {
   )
 }
 
-function MeView({ onManage, onFeelings }: { onManage: () => void; onFeelings: () => void }) {
+function MeView({ wheel, onManage, onFeelings }: { wheel: WheelMode; onManage: () => void; onFeelings: () => void }) {
   const uid = useAuth().session!.user.id
   const todayKey = toDateKey(new Date())
   const from = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
@@ -73,7 +73,7 @@ function MeView({ onManage, onFeelings }: { onManage: () => void; onFeelings: ()
 
   return (
     <div className="space-y-5">
-      <AreaWheel categories={categories.data ?? []} levels={levels.data ?? []} feelings={feelings.data ?? new Map()} completions={completions.data ?? []} userId={uid} onManage={onManage} onFeelings={onFeelings} />
+      <AreaWheel start={wheel} categories={categories.data ?? []} levels={levels.data ?? []} feelings={feelings.data ?? new Map()} completions={completions.data ?? []} userId={uid} onManage={onManage} onFeelings={onFeelings} />
       <Link to="/rueckblick" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
         <Sofa size={22} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">Wochenrückblick</p><p className="text-[13px] text-muted">Was war, was bleibt</p></div>
