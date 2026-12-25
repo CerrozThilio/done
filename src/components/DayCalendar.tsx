@@ -6,6 +6,7 @@ import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, us
 import { canChangeDay, DAY_END, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, planDay, slotOn, snapStart, STEP, type TimedItem } from '../lib/dayplan'
 import { addDays, formatDueDate, fromDateKey, isoWeekday, toDateKey, WEEKDAY_SHORT } from '../lib/schedule'
 import { useDragPlan, type DragSource, type DropTarget } from '../lib/useDragPlan'
+import { useSwipeDay } from '../lib/useSwipeDay'
 import { useNow, useToday } from '../lib/useToday'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { KIND_STYLE } from '../lib/groupStyle'
@@ -129,6 +130,22 @@ export function DayCalendar() {
   const preview = drag?.target?.type === 'time' ? { start: drag.target.start, minutes: drag.source.minutes }
     : drag?.target?.type === 'length' && drag.source.start !== null ? { start: drag.source.start, minutes: drag.target.minutes } : null
 
+  const showDay = (key: string) => { setPicked(key); setEarly(false) }
+  const index = strip.findIndex((d) => d.key === day)
+  const swipe = useSwipeDay({
+    canGo: (step) => Boolean(strip[index + step]),
+    onGo: (step) => showDay(strip[index + step].key),
+  })
+  // Der gewählte Tag bleibt in der Leiste sichtbar, auch wenn man weit wischt
+  const days = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = days.current
+    const button = bar?.querySelector<HTMLElement>(`[data-day="${day}"]`)
+    if (!bar || !button) return
+    const b = button.getBoundingClientRect(), box = bar.getBoundingClientRect()
+    if (b.left < box.left + 16 || b.right > box.right - 16) bar.scrollBy({ left: b.left + b.width / 2 - box.left - box.width / 2, behavior: 'smooth' })
+  }, [day])
+
   // Heute direkt bei jetzt einsteigen, falls der Morgen darüber liegt
   const scrolled = useRef(false)
   useEffect(() => {
@@ -156,14 +173,14 @@ export function DayCalendar() {
     <div>
       <div ref={sentinel} aria-hidden className="h-px" />
       <div ref={header} className={`sticky top-0 z-30 -mx-4 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.25rem)] ${stuck ? 'bg-bg/90 shadow-[0_8px_16px_-14px_rgb(0_0_0/0.5)] backdrop-blur-xl' : ''}`}>
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" role="group" aria-label="Tag wählen">
+        <div ref={days} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" role="group" aria-label="Tag wählen">
           {strip.map(({ key, date, busy }) => {
             const on = key === day
             const over = drag?.target?.type === 'day' && drag.target.key === key
             const locked = dragged && key !== day && !canChangeDay(dragged, slotOn(slots, dragged, day))
             return (
               <button key={key} data-day={key} aria-pressed={on} aria-label={date.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}
-                onClick={() => { setPicked(key); setEarly(false) }}
+                onClick={() => showDay(key)}
                 className={`relative flex h-[54px] w-[44px] shrink-0 flex-col items-center justify-center rounded-2xl transition ${over ? 'scale-110 bg-positive text-white' : on ? 'bg-accent text-white' : 'bg-fill'} ${locked ? 'opacity-35' : ''}`}>
                 <span className={`text-[11px] font-semibold ${on || over ? '' : 'text-muted'}`}>{WEEKDAY_SHORT[isoWeekday(date) - 1]}</span>
                 <span className="text-[17px] font-semibold leading-tight tabular-nums">{date.getDate()}</span>
@@ -195,84 +212,89 @@ export function DayCalendar() {
         </div>
       </div>
 
-      {firstHour > 0 && (
-        <button onClick={() => setEarly(true)} className="mt-1 flex w-full items-center justify-center gap-1 py-1.5 text-[13px] font-medium text-muted"><ChevronUp size={15} />Früher</button>
-      )}
-
-      <div ref={timeline} className="relative mt-1 select-none" style={{ height: (DAY_END - first) * PX + TOP * 2 }}
-        onClick={(e) => {
-          if (loading || e.target !== e.currentTarget) return
-          const min = first + (e.clientY - e.currentTarget.getBoundingClientRect().top - TOP) / PX
-          setCreatingAt(Math.max(0, Math.min(DAY_END - 30, Math.floor(min / 30) * 30)))
-        }}>
-        {hours.map((h) => (
-          <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60) - 8, height: 16 }}>
-            <span className={`w-10 shrink-0 text-right text-[12px] tabular-nums text-muted ${isToday && Math.abs(h * 60 - now) < 9 ? 'opacity-0' : ''}`}>{formatTime(h * 60)}</span>
-            <span className="h-px flex-1 bg-hairline" />
-          </div>
-        ))}
-
-        <div className="pointer-events-none absolute inset-y-0 left-12 right-0">
-          {plan.timed.map((item) => {
-            const { task, slot, doneToday } = item
-            const { lane, lanes: count } = lanes.get(task.id)!
-            const minutes = Math.min(Math.max(STEP, slot.minutes), DAY_END - slot.start_min)
-            const height = Math.max(STEP, minutes) * PX - 2
-            const color = colorOf(task)
-            const small = height < 40
-            // Ab drei nebeneinander ist es zu schmal für Titel und Haken in einer Reihe
-            const narrow = count > 2 && !small
-            const routine = task.routine_id && routineById.has(task.routine_id)
-            const byOther = doneToday && doneToday.user_id !== uid
-            return (
-              <div key={task.id} onPointerDown={doneToday ? undefined : (e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min })}
-                className={`pointer-events-auto absolute flex overflow-hidden rounded-[10px] ${narrow ? 'flex-col' : 'gap-1'} ${doneToday ? 'opacity-55' : 'grab'} ${drag?.source.id === task.id ? 'opacity-30' : ''}`}
-                style={{ top: yOf(slot.start_min) + 1, height, left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)`, background: `color-mix(in srgb, ${color} 20%, var(--paper))`, borderLeft: `4px solid ${color}` }}>
-                <button onClick={clicked(() => (doneToday ? setEditing(task) : setPlanning(task)))} aria-label={`${task.title}, ${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`}
-                  className={`min-h-0 min-w-0 flex-1 text-left ${narrow ? 'px-1' : 'px-2'} ${small ? 'flex items-center gap-1.5' : 'flex flex-col justify-start py-1'}`}>
-                  <span className={`font-semibold leading-tight ${narrow ? 'line-clamp-3 w-full break-words text-[11px]' : small ? 'truncate text-[13px]' : 'w-full truncate text-[15px]'} ${doneToday ? 'line-through' : ''}`}>{task.title}</span>
-                  <span className={`truncate text-[12px] leading-tight tabular-nums text-muted ${small ? 'shrink-0' : 'mt-0.5 w-full'} ${(small && count > 1) || narrow ? 'hidden' : ''}`}>
-                    {small ? formatTime(slot.start_min) : count > 1 ? [formatTime(slot.start_min)] : [`${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`, contextOf(task)].filter(Boolean).join(' · ')}
-                  </span>
-                </button>
-                {isToday && (!narrow || height > 60) && (routine && !doneToday ? (
-                  <button data-nodrag onClick={() => navigate(`/spielen/${task.routine_id}`)} aria-label={`${task.title} starten`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
-                    <span className="grid h-[22px] w-[22px] place-items-center rounded-full text-white" style={{ background: color }}><Play size={10} fill="currentColor" strokeWidth={0} className="ml-px" /></span>
-                  </button>
-                ) : (
-                  <button data-nodrag disabled={toggler.pending || Boolean(byOther)} onClick={() => complete(item)} aria-pressed={Boolean(doneToday)} aria-label={doneToday ? `${task.title} wieder öffnen` : `${task.title} erledigen`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
-                    <span className={`grid h-5 w-5 place-items-center rounded-full ${doneToday ? 'animate-pop bg-positive' : 'border-[1.5px] border-muted/60'}`}>
-                      {doneToday && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="white" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )
-          })}
-
-          {plan.timed.filter((x) => !x.doneToday).map(({ task, slot }) => {
-            const { lane, lanes: count } = lanes.get(task.id)!
-            const end = Math.min(DAY_END, slot.start_min + Math.max(STEP, slot.minutes))
-            return (
-              <div key={task.id} data-resize={task.id} aria-hidden onPointerDown={(e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min }, true)} onClick={clicked(() => setPlanning(task))}
-                className={`grab pointer-events-auto absolute flex h-4 w-11 -translate-x-1/2 items-center justify-center ${drag ? 'opacity-0' : ''}`}
-                style={{ top: yOf(end) - 11, left: `${((lane + (count > 2 ? 0.5 : 0.7)) / count) * 100}%`, maxWidth: `${60 / count}%` }}>
-                <span className="h-[3px] w-5 max-w-full rounded-full" style={{ background: `color-mix(in srgb, ${colorOf(task)} 65%, transparent)` }} />
-              </div>
-            )
-          })}
-
-          {preview && dragged && (
-            <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(preview.start) + 1, height: Math.max(STEP, Math.min(preview.minutes, DAY_END - preview.start)) * PX - 2, borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
+      <div className="-mx-4 overflow-x-clip px-4">
+        <div ref={swipe} className="touch-[pan-y_pinch-zoom]">
+          {firstHour > 0 && (
+            <button onClick={() => setEarly(true)} className="mt-1 flex w-full items-center justify-center gap-1 py-1.5 text-[13px] font-medium text-muted"><ChevronUp size={15} />Früher</button>
           )}
-        </div>
 
-        {isToday && (
-          <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center gap-1" style={{ top: yOf(now) - 8, height: 16 }}>
-            <span className="w-11 shrink-0 rounded-full bg-danger text-center text-[11px] font-bold leading-4 tabular-nums text-white">{formatTime(now)}</span>
-            <span className="h-[1.5px] flex-1 bg-danger" />
+          <div ref={timeline} className="relative mt-1 select-none" style={{ height: (DAY_END - first) * PX + TOP * 2 }}
+            onClick={(e) => {
+              if (loading || e.target !== e.currentTarget) return
+              const min = first + (e.clientY - e.currentTarget.getBoundingClientRect().top - TOP) / PX
+              setCreatingAt(Math.max(0, Math.min(DAY_END - 30, Math.floor(min / 30) * 30)))
+            }}>
+            {hours.map((h) => (
+              <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60) - 8, height: 16 }}>
+                <span className={`w-10 shrink-0 text-right text-[12px] tabular-nums text-muted ${isToday && Math.abs(h * 60 - now) < 9 ? 'opacity-0' : ''}`}>{formatTime(h * 60)}</span>
+                <span className="h-px flex-1 bg-hairline" />
+              </div>
+            ))}
+
+            <div className="pointer-events-none absolute inset-y-0 left-12 right-0">
+              {plan.timed.map((item) => {
+                const { task, slot, doneToday } = item
+                const { lane, lanes: count } = lanes.get(task.id)!
+                const minutes = Math.min(Math.max(STEP, slot.minutes), DAY_END - slot.start_min)
+                const height = Math.max(STEP, minutes) * PX - 2
+                const color = colorOf(task)
+                const small = height < 40
+                // Ab drei nebeneinander ist es zu schmal für Titel und Haken in einer Reihe
+                const narrow = count > 2 && !small
+                const routine = task.routine_id && routineById.has(task.routine_id)
+                const byOther = doneToday && doneToday.user_id !== uid
+                return (
+                  <div key={task.id} onPointerDown={doneToday ? undefined : (e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min })}
+                    className={`pointer-events-auto absolute flex overflow-hidden rounded-[10px] ${narrow ? 'flex-col' : 'gap-1'} ${doneToday ? 'opacity-55' : 'grab'} ${drag?.source.id === task.id ? 'opacity-30' : ''}`}
+                    style={{ top: yOf(slot.start_min) + 1, height, left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)`, background: `color-mix(in srgb, ${color} 20%, var(--paper))`, borderLeft: `4px solid ${color}` }}>
+                    <button onClick={clicked(() => (doneToday ? setEditing(task) : setPlanning(task)))} aria-label={`${task.title}, ${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`}
+                      className={`min-h-0 min-w-0 flex-1 text-left ${narrow ? 'px-1' : 'px-2'} ${small ? 'flex items-center gap-1.5' : 'flex flex-col justify-start py-1'}`}>
+                      <span className={`font-semibold leading-tight ${narrow ? 'line-clamp-3 w-full break-words text-[11px]' : small ? 'truncate text-[13px]' : 'w-full truncate text-[15px]'} ${doneToday ? 'line-through' : ''}`}>{task.title}</span>
+                      <span className={`truncate text-[12px] leading-tight tabular-nums text-muted ${small ? 'shrink-0' : 'mt-0.5 w-full'} ${(small && count > 1) || narrow ? 'hidden' : ''}`}>
+                        {small ? formatTime(slot.start_min) : count > 1 ? [formatTime(slot.start_min)] : [`${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`, contextOf(task)].filter(Boolean).join(' · ')}
+                      </span>
+                    </button>
+                    {isToday && (!narrow || height > 60) && (routine && !doneToday ? (
+                      <button data-nodrag onClick={() => navigate(`/spielen/${task.routine_id}`)} aria-label={`${task.title} starten`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
+                        <span className="grid h-[22px] w-[22px] place-items-center rounded-full text-white" style={{ background: color }}><Play size={10} fill="currentColor" strokeWidth={0} className="ml-px" /></span>
+                      </button>
+                    ) : (
+                      <button data-nodrag disabled={toggler.pending || Boolean(byOther)} onClick={() => complete(item)} aria-pressed={Boolean(doneToday)} aria-label={doneToday ? `${task.title} wieder öffnen` : `${task.title} erledigen`} className={`grid shrink-0 place-items-center ${narrow ? 'h-8 w-full' : small ? `w-10 ${count > 2 ? 'hidden' : ''}` : 'h-10 w-10'}`}>
+                        <span className={`grid h-5 w-5 place-items-center rounded-full ${doneToday ? 'animate-pop bg-positive' : 'border-[1.5px] border-muted/60'}`}>
+                          {doneToday && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="white" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )
+              })}
+
+              {plan.timed.filter((x) => !x.doneToday).map(({ task, slot }) => {
+                const { lane, lanes: count } = lanes.get(task.id)!
+                const end = Math.min(DAY_END, slot.start_min + Math.max(STEP, slot.minutes))
+                return (
+                  <div key={task.id} data-resize={task.id} aria-hidden onPointerDown={(e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min }, true)} onClick={clicked(() => setPlanning(task))}
+                    className={`grab pointer-events-auto absolute flex h-4 w-11 -translate-x-1/2 items-center justify-center ${drag ? 'opacity-0' : ''}`}
+                    style={{ top: yOf(end) - 11, left: `${((lane + (count > 2 ? 0.5 : 0.7)) / count) * 100}%`, maxWidth: `${60 / count}%` }}>
+                    <span className="h-[3px] w-5 max-w-full rounded-full" style={{ background: `color-mix(in srgb, ${colorOf(task)} 65%, transparent)` }} />
+                  </div>
+                )
+              })}
+
+              {preview && dragged && (
+                <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(preview.start) + 1, height: Math.max(STEP, Math.min(preview.minutes, DAY_END - preview.start)) * PX - 2, borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
+              )}
+            </div>
+
+            {isToday && (
+              <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center gap-1" style={{ top: yOf(now) - 8, height: 16 }}>
+                <span className="w-11 shrink-0 rounded-full bg-danger text-center text-[11px] font-bold leading-4 tabular-nums text-white">{formatTime(now)}</span>
+                <span className="h-[1.5px] flex-1 bg-danger" />
+              </div>
+            )}
           </div>
-        )}
+
+        </div>
       </div>
 
       <button onClick={() => setCreatingAt(nextFree)} className="mx-auto mt-3 flex items-center gap-1.5 text-[15px] font-semibold text-accent"><Plus size={16} strokeWidth={2.5} />Aufgabe mit Uhrzeit</button>
