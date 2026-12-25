@@ -7,6 +7,10 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.9.1: Im Kalender wischen
+
+- **Planen → Kalender:** nach links wischen zeigt den nächsten Tag, nach rechts den vorherigen (`src/lib/useSwipeDay.ts`). Scrollen und Halten-und-Ziehen bleiben unverändert
+
 ## v1.9: Voller Tag, ruhige Seite
 
 - **Jetzt dran:** Ab sechs Sachen am Tag zeigt Heute zuerst drei: was laut Uhrzeit dran ist, sonst eine Mischung aus Routine, etwas Schnellem und dem größten Brocken (`src/lib/focus.ts`). Sind sie geschafft, gibt es einen Abschluss, und die nächsten drei kommen erst auf Tippen

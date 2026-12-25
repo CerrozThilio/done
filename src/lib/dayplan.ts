@@ -138,3 +138,10 @@ export function dueDateFor(task: Task, key: string, today: string): string | und
 
 export const minutesNow = (d = new Date()) => d.getHours() * 60 + d.getMinutes()
 export const keyToday = () => toDateKey(new Date())
+
+/** Reicht das Wischen für einen Tageswechsel? Ein Viertel der Breite oder ein kurzer Schwung. Nach links kommt der nächste Tag. */
+export function swipeStep(dx: number, ms: number, width: number): 1 | -1 | null {
+  const far = Math.abs(dx) > width * 0.25
+  const quick = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, ms) > 0.4
+  return far || quick ? (dx < 0 ? 1 : -1) : null
+}

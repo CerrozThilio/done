@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPlan, canChangeDay, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapLength, snapStart } from './dayplan'
+import { applyPlan, canChangeDay, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapLength, snapStart, swipeStep } from './dayplan'
 import { quickParse } from './quickParse'
 import type { Task, TaskSlot } from './types'
 
@@ -115,5 +115,17 @@ describe('Dauer an der Unterkante ziehen', () => {
   it('bleibt mindestens 15 Minuten lang und endet spätestens um Mitternacht', () => {
     expect(snapLength(600, 500)).toBe(15)
     expect(snapLength(1380, 1600)).toBe(60)
+  })
+})
+
+describe('Tag wechseln durch Wischen', () => {
+  it('nimmt ein Viertel der Breite oder einen kurzen Schwung, links ist der nächste Tag', () => {
+    expect(swipeStep(-120, 900, 390)).toBe(1)
+    expect(swipeStep(120, 900, 390)).toBe(-1)
+    expect(swipeStep(-50, 90, 390)).toBe(1)
+  })
+  it('lässt kleine und zögerliche Bewegungen liegen', () => {
+    expect(swipeStep(-60, 900, 390)).toBeNull()
+    expect(swipeStep(20, 20, 390)).toBeNull()
   })
 })
