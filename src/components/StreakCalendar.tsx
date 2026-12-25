@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Moon } from 'lucide-react'
-import { monthWeeks, shiftDay, shiftMonth, streakChains, useDayEntries, type ActiveDay } from '../lib/history'
+import { ChevronLeft, ChevronRight, Moon, Star } from 'lucide-react'
+import { isPerfectWeek, monthWeeks, perfectWeeks, shiftMonth, streakChains, useDayEntries, weekRuns, type ActiveDay } from '../lib/history'
+import { GoldStar, StreakBand } from './StreakBand'
 import { fromDateKey, WEEKDAY_SHORT } from '../lib/schedule'
 
 const longDate = (key: string) => fromDateKey(key).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
-/** Monatskalender der Serie: aktive Tage leuchten, zusammenhängende Tage bilden ein Band */
+/** Monatskalender der Serie: die Serie als durchgehendes Band, perfekte Wochen in Gold */
 export function StreakCalendar({ days, todayKey }: { days: ActiveDay[]; todayKey: string }) {
   const thisMonth = todayKey.slice(0, 7)
   const firstMonth = days[0]?.day.slice(0, 7) ?? thisMonth
@@ -14,6 +15,7 @@ export function StreakCalendar({ days, todayKey }: { days: ActiveDay[]; todayKey
   const touch = useRef<{ x: number; y: number } | null>(null)
   const byDay = useMemo(() => new Map(days.map((d) => [d.day, d])), [days])
   const { chain, rest } = useMemo(() => streakChains(days.map((d) => d.day), todayKey), [days, todayKey])
+  const perfect = useMemo(() => perfectWeeks(days.map((d) => d.day)), [days])
 
   const go = (n: number) => {
     const next = shiftMonth(month, n)
@@ -46,44 +48,48 @@ export function StreakCalendar({ days, todayKey }: { days: ActiveDay[]; todayKey
       <div className="mt-4 grid grid-cols-7 text-center text-[12px] font-semibold text-muted" aria-hidden>
         {WEEKDAY_SHORT.map((d) => <span key={d}>{d}</span>)}
       </div>
-      <div key={month} className="animate-fade mt-1.5 space-y-1">
-        {monthWeeks(month).map((week, w) => (
-          <div key={w} className="grid grid-cols-7">
-            {week.map((key, i) => {
-              if (!key) return <span key={i} />
-              const active = byDay.has(key)
-              const n = chain.get(key)
-              const joins = (by: number) => n !== undefined && chain.get(shiftDay(key, by)) === n
-              const left = joins(-1), right = joins(1)
-              const isToday = key === todayKey
-              return (
-                <div key={key} className="relative grid place-items-center py-0.5">
-                  {(left || right) && (
-                    <span aria-hidden className="absolute inset-y-0.5 bg-xp/20" style={{ left: left ? 0 : '50%', right: right ? 0 : '50%' }} />
-                  )}
+      <div key={month} className="animate-fade mt-1.5 space-y-1.5">
+        {monthWeeks(month).map((week, w) => {
+          const gold = isPerfectWeek(week, perfect)
+          return (
+            <div key={w} className="relative grid grid-cols-7">
+              {weekRuns(week, chain).map((r) => <StreakBand key={r.from} from={r.from} to={r.to} gold={gold} delay={w * 0.06} />)}
+              {week.map((key, i) => {
+                if (!key) return <span key={i} />
+                const active = byDay.has(key), resting = rest.has(key), isToday = key === todayKey
+                return (
                   <button
+                    key={key}
                     disabled={!active}
                     aria-pressed={active ? picked === key : undefined}
-                    aria-label={`${longDate(key)}${active ? `, ${byDay.get(key)!.count} erledigt` : rest.has(key) ? ', Ruhetag' : ''}${isToday ? ', heute' : ''}`}
+                    aria-label={`${longDate(key)}${active ? `, ${byDay.get(key)!.count} erledigt` : resting ? ', Ruhetag' : ''}${isToday ? ', heute' : ''}${gold ? ', perfekte Woche' : ''}`}
                     onClick={() => setPicked(picked === key ? null : key)}
-                    className={`relative grid aspect-square w-full max-w-10 place-items-center rounded-full text-[15px] tabular-nums transition ${
-                      active ? 'animate-dot bg-xp font-bold text-[#1c1b19] active:scale-90' : rest.has(key) ? 'text-xp' : isToday ? 'border-2 border-dashed border-xp font-semibold' : key > todayKey ? 'text-muted/50' : 'text-muted'
-                    } ${picked === key ? 'outline-2 outline-offset-2 outline-fg' : active && isToday ? 'outline-2 outline-offset-2 outline-xp' : ''}`}
-                    style={active ? { animationDelay: `${(w * 7 + i) * 0.012}s` } : undefined}
+                    style={{ gridColumn: i + 1, gridRow: 1 }}
+                    className={`relative grid h-10 place-items-center text-[15px] tabular-nums ${
+                      active ? 'font-bold text-[#1c1b19] active:opacity-60' : resting ? 'text-[#1c1b19]/60' : isToday ? 'font-semibold' : key > todayKey ? 'text-muted/50' : 'text-muted'
+                    }`}
                   >
-                    {rest.has(key) ? <Moon size={16} fill="currentColor" /> : Number(key.slice(8))}
+                    {picked === key ? <span aria-hidden className="absolute h-8 w-8 rounded-full bg-white/75" />
+                      : isToday && <span aria-hidden className={`absolute h-8 w-8 rounded-full border-2 ${active ? 'border-[#1c1b19]/70' : 'border-dashed border-xp'}`} />}
+                    <span className="relative">{resting ? <Moon size={16} fill="currentColor" /> : Number(key.slice(8))}</span>
                   </button>
-                </div>
-              )
-            })}
-          </div>
-        ))}
+                )
+              })}
+              {gold && week[6] && <GoldStar />}
+            </div>
+          )
+        })}
       </div>
 
       {picked ? <DayDetail day={picked} />
         : inMonth > 0 && <p className="mt-3 text-center text-[13px] text-muted">Tipp auf einen Tag und sieh, was du geschafft hast.</p>}
-      {rest.size > 0 && (
+      {perfect.size > 0 && (
         <p className="mt-3 flex items-start gap-2 border-t border-hairline pt-3 text-[13px] text-muted">
+          <Star size={14} fill="currentColor" className="mt-0.5 shrink-0 text-[#e0a100]" />Perfekte Woche: von Montag bis Sonntag jeden Tag etwas geschafft.
+        </p>
+      )}
+      {rest.size > 0 && (
+        <p className={`mt-2 flex items-start gap-2 text-[13px] text-muted ${perfect.size ? '' : 'border-t border-hairline pt-3'}`}>
           <Moon size={14} fill="currentColor" className="mt-0.5 shrink-0 text-xp" />Ruhetag: Ein freier Tag innerhalb von 7 Tagen gehört dazu, deine Serie läuft weiter.
         </p>
       )}
