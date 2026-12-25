@@ -7,6 +7,10 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.8: Navigation macht Platz
+
+- Beim Runterscrollen wird die Navigation kompakt (nur Symbole), beim Hochscrollen und ganz oben wieder groß. Logik in `src/lib/useCompactNav.ts`
+
 ## v1.6: Level, Serie und Rad mit eigener Ansicht
 
 - **Streifen auf Heute:** Level, Serie und Rad öffnen jetzt je eine eigene Seite statt alle Fortschritt
