@@ -84,6 +84,33 @@ export function monthWeeks(month: string): (string | null)[][] {
   return weeks
 }
 
+/** Zusammenhängende Stücke einer Kalenderzeile als Band: erste und letzte Spalte, ab 0 */
+export function weekRuns(week: (string | null)[], chain: Map<string, number>): { from: number; to: number }[] {
+  const runs: { from: number; to: number }[] = []
+  week.forEach((key, i) => {
+    const n = key ? chain.get(key) : undefined
+    if (n === undefined) return
+    const before = i > 0 ? week[i - 1] : null
+    if (before && chain.get(before) === n) runs.at(-1)!.to = i
+    else runs.push({ from: i, to: i })
+  })
+  return runs
+}
+
+const mondayKey = (day: string) => toDateKey(startOfWeek(fromDateKey(day)))
+
+/** Perfekte Wochen: von Montag bis Sonntag jeden Tag aktiv, ohne Ruhetag. Enthält die Montage. */
+export function perfectWeeks(days: string[]): Set<string> {
+  const count = new Map<string, number>()
+  for (const d of new Set(days)) count.set(mondayKey(d), (count.get(mondayKey(d)) ?? 0) + 1)
+  return new Set([...count].filter(([, n]) => n === 7).map(([monday]) => monday))
+}
+
+export const isPerfectWeek = (week: (string | null)[], perfect: Set<string>) => {
+  const day = week.find(Boolean)
+  return Boolean(day && perfect.has(mondayKey(day)))
+}
+
 export function shiftMonth(month: string, n: number): string {
   const [y, m] = month.split('-').map(Number)
   return toDateKey(new Date(y, m - 1 + n, 1)).slice(0, 7)

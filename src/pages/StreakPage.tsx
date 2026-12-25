@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Flame } from 'lucide-react'
+import { Check, Flame, Star } from 'lucide-react'
 import { BackLink } from '../components/BackLink'
 import { StreakCalendar } from '../components/StreakCalendar'
 import { streakLine } from '../components/StreakCard'
-import { useActiveDays } from '../lib/history'
+import { perfectWeeks, useActiveDays } from '../lib/history'
 import { useProgress } from '../lib/progress'
 import { useToday } from '../lib/useToday'
 
@@ -21,6 +21,7 @@ export default function StreakPage() {
   const s = progress.data?.streak
   const current = s?.current ?? 0
   const longest = s?.longest ?? 0
+  const perfect = perfectWeeks((days.data ?? []).map((d) => d.day)).size
   const next = STEPS.find((t) => t > Math.max(current, longest))
 
   return (
@@ -44,9 +45,10 @@ export default function StreakPage() {
         : days.data ? <StreakCalendar days={days.data} todayKey={todayKey} />
         : <div className="glass h-96 animate-pulse rounded-[22px]" />}
 
-      <section className="grid grid-cols-2 gap-3">
-        <Fact label="Dein Rekord" value={longest} />
-        <Fact label="Aktiv insgesamt" value={progress.data?.counters.active_days ?? 0} />
+      <section className="grid grid-cols-3 gap-3">
+        <Fact label="Rekord" value={longest} />
+        <Fact label="Perfekt" value={perfect} unit={perfect === 1 ? 'Woche' : 'Wochen'} gold={perfect > 0} />
+        <Fact label="Aktiv" value={progress.data?.counters.active_days ?? 0} />
       </section>
 
       <section className="card">
@@ -76,11 +78,12 @@ export default function StreakPage() {
   )
 }
 
-function Fact({ label, value }: { label: string; value: number }) {
+function Fact({ label, value, unit = value === 1 ? 'Tag' : 'Tage', gold }: { label: string; value: number; unit?: string; gold?: boolean }) {
   return (
-    <div className="card">
-      <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="mt-0.5 text-[15px]"><span className="font-display text-[28px] font-semibold tabular-nums">{value.toLocaleString('de-DE')}</span> {value === 1 ? 'Tag' : 'Tage'}</p>
+    <div className="card px-3.5">
+      <p className="flex items-center gap-1 text-[13px] font-medium text-muted">{gold && <Star aria-hidden size={13} fill="currentColor" className="text-[#e0a100]" />}{label}</p>
+      <p className="font-display mt-0.5 text-[28px] font-semibold leading-tight tabular-nums">{value.toLocaleString('de-DE')}</p>
+      <p className="text-[13px]">{unit}</p>
     </div>
   )
 }
