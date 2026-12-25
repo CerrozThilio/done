@@ -4,6 +4,7 @@ import { ChartNoAxesColumn, CircleCheckBig, Compass, Plus, UsersRound } from 'lu
 import { Sheet } from './Sheet'
 import { TaskForm } from './TaskForm'
 import { useAllMembers, useCategories, useGroups } from '../lib/queries'
+import { useCompactNav } from '../lib/useCompactNav'
 import { useCalendarStatus } from '../lib/calendarSync'
 
 const LEFT = [
@@ -25,11 +26,11 @@ function Tab({ to, label, icon: Icon, end }: (typeof LEFT)[number]) {
       to={to}
       end={end}
       className={({ isActive }) =>
-        `flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-semibold transition ${isActive ? 'bg-fill text-accent' : 'text-fg/70'}`
+        `tab flex flex-1 flex-col items-center justify-center rounded-full text-[10px] font-semibold ${isActive ? 'bg-fill text-accent' : 'text-fg/70'}`
       }
     >
       <Icon size={22} strokeWidth={2} />
-      {label}
+      <span className="tab-label">{label}</span>
     </NavLink>
   )
 }
@@ -39,6 +40,7 @@ export function Layout() {
   const { pathname } = useLocation()
   // Von Anfang an bekannt, damit Änderungen gleich in einen verbundenen Kalender gehen
   useCalendarStatus()
+  const compact = useCompactNav(pathname)
   const groupId = pathname.match(/^\/gruppen\/([^/]+)/)?.[1] ?? null
 
   return (
@@ -46,14 +48,15 @@ export function Layout() {
       <Ambient />
       <main id="main"><Outlet /></main>
       <nav
-        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-md"
+        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto"
+        data-compact={compact || undefined}
         aria-label="Hauptnavigation"
       >
-        <div className="glass-strong flex items-center gap-1 rounded-full p-1.5">
+        <div className="nav-bar glass-strong flex items-center gap-1 rounded-full">
           {LEFT.map((t) => <Tab key={t.to} {...t} />)}
           <button
             onClick={() => setAdding(true)}
-            className="mx-1 grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_8px_20px_-6px_rgb(0_122_255/0.6)] transition active:scale-95"
+            className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_8px_20px_-6px_rgb(0_122_255/0.6)] active:scale-95"
             aria-label="Neue Aufgabe"
           >
             <Plus size={26} strokeWidth={2.5} />

@@ -200,7 +200,17 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 /* Kalender: gedrückt halten soll greifen, nicht Text markieren oder das Kontextmenü öffnen */
 .grab { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Beim Ziehen ist die Zeitleiste bis zum unteren Rand frei */
-nav { transition: opacity .2s; }
+nav { --nav-ease: .32s cubic-bezier(.3,.9,.3,1); width: min(100% - 1.5rem, 28rem); transition: opacity .2s, width var(--nav-ease); }
+/* Beim Runterscrollen macht die Navigation Platz: schmaler, flacher, nur Symbole (Tippfläche bleibt 44 px hoch) */
+nav[data-compact] { width: min(100% - 1.5rem, 18.5rem); }
+.nav-bar { padding: 6px; transition: padding var(--nav-ease); }
+[data-compact] > .nav-bar { padding: 4px; }
+.tab { height: 52px; transition: height var(--nav-ease), background-color .2s, color .2s; }
+[data-compact] .tab { height: 44px; }
+.tab-label { height: 15px; margin-top: 2px; line-height: 15px; white-space: nowrap; transition: height var(--nav-ease), margin var(--nav-ease), opacity .18s; }
+[data-compact] .tab-label { height: 0; margin-top: 0; opacity: 0; }
+.nav-plus { height: 52px; width: 52px; transition: height var(--nav-ease), width var(--nav-ease), transform .15s; }
+[data-compact] .nav-plus { height: 44px; width: 44px; }
 .is-dragging nav { opacity: 0; pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 
