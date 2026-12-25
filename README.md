@@ -7,6 +7,14 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.5: Auswahl für fast alles
+
+- **Bibliothek:** 144 Routinen, 155 Zielpläne, 8 Pakete, sortiert nach 70 Anliegen. Ausgesucht nach dem, was viele Menschen ohnehin suchen, geschrieben nach `content/REDAKTION.md`
+- **Einfach regelmäßig:** Rhythmen ohne Ziel (Studio, Verein, Lauftreff, Kursabend). Beim Übernehmen jeder wiederkehrenden Routine wählbar: wie oft pro Woche und an welchen Tagen
+- **Viel gesucht:** eigene Reihe in Entdecken, nur mit nachgelesenem Beleg (`! gefragt:` in `content/bibliothek.txt`, Spalte `trend`)
+- **Entdecken:** im Bereich nach Anliegen, Art und Dauer filtern, lange Listen eingeklappt, jede Woche andere Auswahl in der Übersicht, Suche versteht mehr Wörter
+- Migrationen `20261229000001` und `20261229000002`, danach erst die App deployen
+
 ## v1.4: Done im eigenen Kalender
 
 Was in Done eine Uhrzeit hat, steht auch im normalen Kalender. Nur in eine Richtung: geändert und abgehakt wird in Done.
@@ -43,7 +51,7 @@ Was in Done eine Uhrzeit hat, steht auch im normalen Kalender. Nur in eine Richt
 
 - **Ziele in Schritten:** Umzug, neuer Job, Reise. Schritte sind normale Einmal-Aufgaben (`tasks.step_order`), auf Heute steht immer nur der nächste.
 - **Ziele auf Heute** und passende Routinen direkt am Ziel (`routinesForGoal`)
-- **Entdecken:** Suche nach Wunsch, Filter nach Dauer, 37 Routinen, 34 Zielpläne, 5 Pakete mit Begründung, Quellen und Hinweis je Schritt (Regeln: `content/REDAKTION.md`), geschätzte Dauer auch ohne Timer (`~300` in `content/bibliothek.txt`)
+- **Entdecken:** Suche nach Wunsch, Filter nach Dauer, Vorlagen mit Begründung, Quellen und Hinweis je Schritt (Regeln: `content/REDAKTION.md`), geschätzte Dauer auch ohne Timer (`~300` in `content/bibliothek.txt`)
 - **Start:** erstes Ziel und eine geführte Routine statt der Einstufung (die geht weiter im Lebensbereich)
 - Migrationen `20261225000001` und `20261225000002`, danach erst die App deployen
 

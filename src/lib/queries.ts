@@ -331,11 +331,22 @@ export interface AdoptResult { kind: 'routine' | 'pack'; count: number; routine_
 export function useAdoptTemplate() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: ({ templateId, categoryId, groupId }: { templateId: string; categoryId: string | null; groupId?: string | null }) =>
-      unwrap<AdoptResult>(supabase.rpc('adopt_template', {
+    mutationFn: async ({ templateId, categoryId, groupId, weekdays }: {
+      templateId: string; categoryId: string | null; groupId?: string | null
+      /** Eigene Tage statt der vorgeschlagenen, nur bei Routinen. Alle sieben bedeutet täglich. */
+      weekdays?: number[]
+    }) => {
+      const res = await unwrap<AdoptResult>(supabase.rpc('adopt_template', {
         p_template_id: templateId, p_category_id: categoryId, p_group_id: groupId ?? null,
-      })),
-    onSuccess: () => invalidate('tasks', 'routines'),
+      }))
+      if (weekdays?.length && res.task_id) {
+        const daily = weekdays.length === 7
+        await unwrap(supabase.from('tasks').update({ recurrence: daily ? 'daily' : 'weekly', weekdays: daily ? [] : weekdays }).eq('id', res.task_id))
+      }
+      return res
+    },
+    // Auch nach einem Fehler: Die Routine kann schon angelegt sein, nur die Tage fehlen
+    onSettled: () => invalidate('tasks', 'routines'),
   })
 }
 

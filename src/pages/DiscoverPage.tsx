@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ChevronRight, ExternalLink, Clock, ListPlus, Play, Repeat, Search, Target, Users, X } from 'lucide-react'
+import { Check, ChevronRight, ExternalLink, Clock, ListPlus, Play, Repeat, Search, Target, TrendingUp, Users, X } from 'lucide-react'
 import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
-import { AREAS, areaColor, byConcern, formatMinutes, iconFor, isPlan, searchTemplates } from '../lib/library'
+import { AREAS, areaColor, byConcern, formatMinutes, iconFor, isPlan, mix, searchTemplates } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
 import { routineXP } from '../lib/library'
@@ -13,7 +13,8 @@ import { friendlyError } from '../lib/errors'
 import type { RoutineTemplate } from '../lib/types'
 import { useAuth } from '../lib/auth'
 import { radarPoints } from '../lib/plan'
-import { fromDateKey, toDateKey } from '../lib/schedule'
+import { daysForFrequency, fromDateKey, toDateKey } from '../lib/schedule'
+import { WeekdayPicker } from '../components/RhythmPicker'
 
 type Kind = 'routine' | 'plan' | 'pack'
 const KINDS: { key: Kind; label: string; hint: string | null }[] = [
@@ -23,9 +24,12 @@ const KINDS: { key: Kind; label: string; hint: string | null }[] = [
 ]
 const kindOf = (t: RoutineTemplate): Kind => (t.kind === 'routine' ? 'routine' : isPlan(t) ? 'plan' : 'pack')
 const TIMES = [5, 15, 30]
+/** So viele Karten je Reihe in der Übersicht, so viele Zeilen je Anliegen, bevor eingeklappt wird */
+const ROW = 8
+const FOLD = 4
 
 /** Kalenderwoche als Index: jede Woche eine andere Routine im Rampenlicht */
-function weekIndex(n: number) {
+function weekIndex(n = Infinity) {
   const d = new Date()
   const start = new Date(d.getFullYear(), 0, 1)
   return Math.floor((d.getTime() - start.getTime()) / (7 * 864e5)) % Math.max(1, n)
@@ -40,7 +44,12 @@ export default function DiscoverPage() {
   const [kind, setKind] = useState<Kind>(() => (params.get('art') === 'plan' ? 'plan' : 'routine'))
   const [query, setQuery] = useState('')
   const [maxMin, setMaxMin] = useState<number | null>(null)
-  const [area, setArea] = useState<string | null>(() => params.get('bereich'))
+  const [area, setAreaOnly] = useState<string | null>(() => params.get('bereich'))
+  // Innerhalb eines Bereichs: Art und Anliegen eingrenzen
+  const [areaKind, setAreaKind] = useState<Kind | null>(null)
+  const [concern, setConcern] = useState<string | null>(null)
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set())
+  const setArea = (a: string | null) => { setAreaOnly(a); setAreaKind(null); setConcern(null); setUnfolded(new Set()) }
   const uid = useAuth().session!.user.id
   const categories = useCategories()
   const since = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
@@ -61,11 +70,15 @@ export default function DiscoverPage() {
   const searching = query.trim().length > 1
   const ofKind = all.filter((t) => kindOf(t) === kind)
   // Suche und Bereich zeigen alles zusammen: Routinen, Zielpläne und Pakete
+  const inTime = (t: RoutineTemplate) => !maxMin || (t.kind === 'routine' && (t.duration_min ?? 5) <= maxMin)
+  const inArea = all.filter((t) => t.suggested_category === area)
+  const areaList = inArea.filter((t) => (!areaKind || kindOf(t) === areaKind) && inTime(t))
   const list = searching ? searchTemplates(all, query)
-    : area ? all.filter((t) => t.suggested_category === area)
-    : ofKind.filter((t) => !maxMin || (t.duration_min ?? 5) <= maxMin)
+    : area ? areaList.filter((t) => !concern || t.goal === concern)
+    : ofKind.filter(inTime)
   const overview = !searching && !area && !maxMin
   const featured = kind === 'routine' && overview && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
+  const wanted = overview && kind !== 'pack' ? mix(ofKind.filter((t) => t.trend && t !== featured), 'suggested_category', 10, weekIndex()) : []
   const card = (t: RoutineTemplate) => <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
 
   // Passt zu deinem Rad: der leiseste Bereich der letzten 30 Tage, für den es Routinen gibt
@@ -107,14 +120,26 @@ export default function DiscoverPage() {
               <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
             ))}
           </div>
-          {!area && (
+          {!area ? (
             <div className="segmented grid-cols-3" role="tablist">
               {KINDS.map((k) => (
                 <button key={k.key} role="tab" aria-selected={kind === k.key} onClick={() => { setKind(k.key); setMaxMin(null) }} className={`segment py-2 ${kind === k.key ? 'segment-on' : ''}`}>{k.label}</button>
               ))}
             </div>
+          ) : (
+            <>
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label="Anliegen">
+                {byConcern(inArea).map(([c, items]) => <FilterChip key={c} label={c} count={items.length} active={concern === c} onClick={() => setConcern(concern === c ? null : c)} />)}
+              </div>
+              <div className="segmented" style={{ gridTemplateColumns: `repeat(${1 + KINDS.filter((k) => inArea.some((t) => kindOf(t) === k.key)).length}, 1fr)` }} role="group" aria-label="Art">
+                <button aria-pressed={!areaKind} onClick={() => setAreaKind(null)} className={`segment py-2 ${!areaKind ? 'segment-on' : ''}`}>Alles</button>
+                {KINDS.filter((k) => inArea.some((t) => kindOf(t) === k.key)).map((k) => (
+                  <button key={k.key} aria-pressed={areaKind === k.key} onClick={() => { setAreaKind(k.key); if (k.key !== 'routine') setMaxMin(null) }} className={`segment py-2 ${areaKind === k.key ? 'segment-on' : ''}`}>{k.label}</button>
+                ))}
+              </div>
+            </>
           )}
-          {kind === 'routine' && !area && (
+          {(area ? areaKind === 'routine' || maxMin : kind === 'routine') && (
             <div className="flex items-center gap-2 px-1 text-[13px] text-muted" role="group" aria-label="Dauer">
               <Clock size={14} />
               {TIMES.map((m) => (
@@ -135,21 +160,34 @@ export default function DiscoverPage() {
             <FeaturedCard t={featured} owned={ownedByTemplate.get(featured.id)} onOpen={() => setSelected(featured)}
               onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
           )}
-          {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'Hier gibt es noch nichts.'}</p>}
-          {area && !searching ? byConcern(list).map(([concern, items]) => (
-            <section key={concern}>
-              <h2 className="section-title mb-2 px-1">{concern}</h2>
-              <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">{items.map((t) => <TemplateRow key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />)}</div>
+          {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'Dazu passt gerade nichts. Nimm einen Filter heraus.'}</p>}
+          {wanted.length > 0 && (
+            <section>
+              <h2 className="section-title mb-2 flex items-center gap-2 px-1"><TrendingUp size={19} className="text-accent" />Viel gesucht</h2>
+              <CardRow>{wanted.map(card)}</CardRow>
             </section>
-          )) : kind !== 'pack' && overview ? AREAS.map((a) => {
-            const items = list.filter((t) => t.suggested_category === a.name && t !== featured)
+          )}
+          {area && !searching ? byConcern(list).map(([name, items]) => {
+            // Eine einzelne Zeile hinter „anzeigen“ zu verstecken lohnt sich nicht
+            const folded = !concern && !unfolded.has(name) && items.length > FOLD + 1
+            return (
+              <section key={name}>
+                <h2 className="section-title mb-2 px-1">{name}</h2>
+                <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+                  {(folded ? items.slice(0, FOLD) : items).map((t) => <TemplateRow key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />)}
+                  {folded && <button className="w-full px-4 py-3.5 text-left text-[15px] font-semibold text-accent transition active:bg-fill" onClick={() => setUnfolded(new Set([...unfolded, name]))}>{items.length - FOLD} weitere anzeigen</button>}
+                </div>
+              </section>
+            )
+          }) : kind !== 'pack' && !searching ? AREAS.map((a) => {
+            const items = mix(list.filter((t) => t.suggested_category === a.name && t !== featured), 'goal', ROW, weekIndex())
             return items.length > 0 && (
               <section key={a.name}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <h2 className="section-title">{a.name}</h2>
-                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alles für ${a.name}`} onClick={() => { setArea(a.name); window.scrollTo({ top: 0 }) }}>Alle</button>
+                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alles für ${a.name}`} onClick={() => { setArea(a.name); if (maxMin) setAreaKind('routine'); window.scrollTo({ top: 0 }) }}>Alle {all.filter((t) => t.suggested_category === a.name && inTime(t)).length}</button>
                 </div>
-                <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&>*]:w-[168px] [&>*]:shrink-0 [&>*]:snap-start">{items.map(card)}</div>
+                <CardRow>{items.map(card)}</CardRow>
               </section>
             )
           }) : <div className="grid grid-cols-2 gap-3">{list.map(card)}</div>}
@@ -177,6 +215,20 @@ function AreaChip({ label, color, active, onClick }: { label: string; color?: st
       {color && <span className="h-2 w-2 rounded-full" style={{ background: color }} />}{label}
     </button>
   )
+}
+
+function FilterChip({ label, count, active, onClick }: { label: string; count: number; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-pressed={active}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold transition active:scale-95 ${active ? 'bg-accent text-white' : 'bg-fill text-fg'}`}>
+      {label} <span className={active ? 'text-white/80' : 'text-muted'}>{count}</span>
+    </button>
+  )
+}
+
+/** Waagerecht wischbare Reihe aus Karten */
+function CardRow({ children }: { children: ReactNode }) {
+  return <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&>*]:w-[168px] [&>*]:shrink-0 [&>*]:snap-start">{children}</div>
 }
 
 function meta(t: RoutineTemplate) {
@@ -260,6 +312,10 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   const isRoutine = t.kind === 'routine'
   const plan = isPlan(t)
   const { createSteps } = useGoalMutations()
+  // Wie oft pro Woche: die Vorlage schlägt vor, die Person entscheidet
+  const suggestedDays = t.recurrence === 'daily' ? [1, 2, 3, 4, 5, 6, 7] : t.weekdays
+  const repeats = isRoutine && t.recurrence !== 'none'
+  const [days, setDays] = useState(suggestedDays)
 
   /** Zielplan: ein Ziel in Schritten, die sich danach frei ändern lassen */
   async function onAdoptPlan() {
@@ -279,7 +335,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         const existing = new Set((tasks.data ?? []).filter((x) => (x.group_id ?? null) === groupId).map((x) => x.title.trim().toLowerCase()))
         if (items.length > 0 && items.every((i) => existing.has(i.title.trim().toLowerCase())) && !window.confirm('Das Paket hast du schon. Nochmal hinzufügen?')) return
       }
-      const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId })
+      const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId, weekdays: repeats && days !== suggestedDays ? [...days].sort() : undefined })
       if (res.kind === 'routine') {
         toast('Routine übernommen. Sie steht ab jetzt in deinem Tag.')
       } else {
@@ -299,7 +355,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{t.suggested_category}</span>
           {isRoutine && <span className="inline-flex items-center gap-1"><Clock size={12} />ca. {formatMinutes(t.duration_min ?? 5)}</span>}
-          {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(t)}</span>}
+          {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(repeats && !ownedRoutineId && days.length ? { ...t, recurrence: days.length === 7 ? 'daily' : 'weekly', weekdays: [...days].sort() } : t)}</span>}
           {isRoutine && <span className="font-semibold text-xp">bis zu {routineXP(items.length, items.length)} XP</span>}
         </div>
       </div>
@@ -344,6 +400,18 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
               </select>
             </div>
           )}
+          {repeats && (
+            <div role="group" aria-labelledby="rfreq">
+              <span className="label" id="rfreq">Wie oft pro Woche?</span>
+              <div className="segmented grid-cols-5">
+                {[1, 2, 3, 4, 7].map((n) => (
+                  <button type="button" key={n} aria-pressed={days.length === n} onClick={() => setDays(daysForFrequency(n, suggestedDays))}
+                    className={`segment px-1 ${days.length === n ? 'segment-on' : ''}`}>{n === 7 ? 'Täglich' : `${n}×`}</button>
+                ))}
+              </div>
+              <WeekdayPicker value={days} onChange={setDays} />
+            </div>
+          )}
           {(isRoutine || target === 'me') && (
             <div>
               <label className="label" htmlFor="rcat">Zählt für</label>
@@ -358,7 +426,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
             )}
             {plan ? (
               <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdoptPlan} disabled={createSteps.isPending || (!categoryId && target === 'me')}><Target size={16} />Als Ziel setzen</button>
-            ) : <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (!categoryId && target === 'me')}>
+            ) : <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (repeats && !days.length) || (!categoryId && target === 'me')}>
               {!isRoutine && target !== 'me' ? <><Users size={16} />Für Gruppe übernehmen</> : 'Übernehmen'}
             </button>}
           </div>
@@ -376,6 +444,9 @@ function Background({ t }: { t: RoutineTemplate }) {
     <div className="space-y-4 px-1 text-[14px] leading-snug">
       {t.short_version && (
         <div><h4 className="text-[15px] font-semibold">Wenn es knapp ist</h4><p className="mt-0.5 text-muted">{t.short_version}</p></div>
+      )}
+      {t.trend && (
+        <div><h4 className="flex items-center gap-1.5 text-[15px] font-semibold"><TrendingUp size={15} className="text-accent" />Viel gesucht</h4><p className="mt-0.5 text-muted">{t.trend}</p></div>
       )}
       {t.why && (
         <div>

@@ -106,6 +106,14 @@ export function snoozeOptions(task: Schedulable, day: Date): SnoozeOption[] {
   ]
 }
 
+/** Sinnvoll verteilte Wochentage für „so oft pro Woche“, zwischen den Terminen möglichst ein freier Tag */
+const SPREAD: Record<number, number[]> = { 1: [3], 2: [2, 5], 3: [1, 3, 5], 4: [1, 3, 5, 7], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] }
+
+/** Tage für eine neue Häufigkeit. Passt der Vorschlag der Vorlage schon, bleibt er stehen. */
+export function daysForFrequency(n: number, suggested: number[]): number[] {
+  return suggested.length === n ? suggested : SPREAD[n] ?? [1, 2, 3, 4, 5, 6, 7]
+}
+
 export const WEEKDAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
 const UNIT_LABEL: Record<IntervalUnit, [string, string]> = {
