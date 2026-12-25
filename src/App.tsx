@@ -14,6 +14,7 @@ import { useProfile } from './lib/queries'
 import { ONBOARDING_FLAG } from './lib/onboarding'
 import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
 import { GoalWatcher } from './components/GoalWatcher'
+import { ScrollToTop } from './components/ScrollToTop'
 import { codeFromPath, forgetInvite, readInvite, rememberInvite } from './lib/invite'
 import { createCalendarPusher } from './lib/calendarSync'
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPage'
@@ -135,6 +136,7 @@ export default function App() {
         <ToastProvider>
           <CelebrationProvider>
             <BrowserRouter>
+              <ScrollToTop />
               <ConnectionBanner />
               <Gate />
             </BrowserRouter>
