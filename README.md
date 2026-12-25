@@ -9,7 +9,8 @@ Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese W
 
 ## v1.5: Auswahl für fast alles
 
-- **Bibliothek:** 128 Routinen, 144 Zielpläne, 8 Pakete, sortiert nach 69 Anliegen. Ausgesucht nach dem, was viele Menschen ohnehin suchen, geschrieben nach `content/REDAKTION.md`
+- **Bibliothek:** 144 Routinen, 155 Zielpläne, 8 Pakete, sortiert nach 70 Anliegen. Ausgesucht nach dem, was viele Menschen ohnehin suchen, geschrieben nach `content/REDAKTION.md`
+- **Einfach regelmäßig:** Rhythmen ohne Ziel (Studio, Verein, Lauftreff, Kursabend). Beim Übernehmen jeder wiederkehrenden Routine wählbar: wie oft pro Woche und an welchen Tagen
 - **Viel gesucht:** eigene Reihe in Entdecken, nur mit nachgelesenem Beleg (`! gefragt:` in `content/bibliothek.txt`, Spalte `trend`)
 - **Entdecken:** im Bereich nach Anliegen, Art und Dauer filtern, lange Listen eingeklappt, jede Woche andere Auswahl in der Übersicht, Suche versteht mehr Wörter
 - Migrationen `20261229000001` und `20261229000002`, danach erst die App deployen

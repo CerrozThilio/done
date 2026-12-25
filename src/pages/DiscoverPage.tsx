@@ -13,7 +13,8 @@ import { friendlyError } from '../lib/errors'
 import type { RoutineTemplate } from '../lib/types'
 import { useAuth } from '../lib/auth'
 import { radarPoints } from '../lib/plan'
-import { fromDateKey, toDateKey } from '../lib/schedule'
+import { daysForFrequency, fromDateKey, toDateKey } from '../lib/schedule'
+import { WeekdayPicker } from '../components/RhythmPicker'
 
 type Kind = 'routine' | 'plan' | 'pack'
 const KINDS: { key: Kind; label: string; hint: string | null }[] = [
@@ -311,6 +312,10 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
   const isRoutine = t.kind === 'routine'
   const plan = isPlan(t)
   const { createSteps } = useGoalMutations()
+  // Wie oft pro Woche: die Vorlage schlägt vor, die Person entscheidet
+  const suggestedDays = t.recurrence === 'daily' ? [1, 2, 3, 4, 5, 6, 7] : t.weekdays
+  const repeats = isRoutine && t.recurrence !== 'none'
+  const [days, setDays] = useState(suggestedDays)
 
   /** Zielplan: ein Ziel in Schritten, die sich danach frei ändern lassen */
   async function onAdoptPlan() {
@@ -330,7 +335,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         const existing = new Set((tasks.data ?? []).filter((x) => (x.group_id ?? null) === groupId).map((x) => x.title.trim().toLowerCase()))
         if (items.length > 0 && items.every((i) => existing.has(i.title.trim().toLowerCase())) && !window.confirm('Das Paket hast du schon. Nochmal hinzufügen?')) return
       }
-      const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId })
+      const res = await adopt.mutateAsync({ templateId: t.id, categoryId: groupId ? null : categoryId, groupId, weekdays: repeats && days !== suggestedDays ? [...days].sort() : undefined })
       if (res.kind === 'routine') {
         toast('Routine übernommen. Sie steht ab jetzt in deinem Tag.')
       } else {
@@ -350,7 +355,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
         <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{t.suggested_category}</span>
           {isRoutine && <span className="inline-flex items-center gap-1"><Clock size={12} />ca. {formatMinutes(t.duration_min ?? 5)}</span>}
-          {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(t)}</span>}
+          {isRoutine && <span className="inline-flex items-center gap-1"><Repeat size={12} />{describeRecurrence(repeats && !ownedRoutineId && days.length ? { ...t, recurrence: days.length === 7 ? 'daily' : 'weekly', weekdays: [...days].sort() } : t)}</span>}
           {isRoutine && <span className="font-semibold text-xp">bis zu {routineXP(items.length, items.length)} XP</span>}
         </div>
       </div>
@@ -395,6 +400,18 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
               </select>
             </div>
           )}
+          {repeats && (
+            <div role="group" aria-labelledby="rfreq">
+              <span className="label" id="rfreq">Wie oft pro Woche?</span>
+              <div className="segmented grid-cols-5">
+                {[1, 2, 3, 4, 7].map((n) => (
+                  <button type="button" key={n} aria-pressed={days.length === n} onClick={() => setDays(daysForFrequency(n, suggestedDays))}
+                    className={`segment px-1 ${days.length === n ? 'segment-on' : ''}`}>{n === 7 ? 'Täglich' : `${n}×`}</button>
+                ))}
+              </div>
+              <WeekdayPicker value={days} onChange={setDays} />
+            </div>
+          )}
           {(isRoutine || target === 'me') && (
             <div>
               <label className="label" htmlFor="rcat">Zählt für</label>
@@ -409,7 +426,7 @@ function TemplateDetail({ t, ownedRoutineId, onDone }: { t: RoutineTemplate; own
             )}
             {plan ? (
               <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdoptPlan} disabled={createSteps.isPending || (!categoryId && target === 'me')}><Target size={16} />Als Ziel setzen</button>
-            ) : <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (!categoryId && target === 'me')}>
+            ) : <button className="btn flex-1 py-3.5 text-white" style={{ background: color }} onClick={onAdopt} disabled={adopt.isPending || (repeats && !days.length) || (!categoryId && target === 'me')}>
               {!isRoutine && target !== 'me' ? <><Users size={16} />Für Gruppe übernehmen</> : 'Übernehmen'}
             </button>}
           </div>

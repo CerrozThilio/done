@@ -12,11 +12,11 @@
 # Wiederholung: daily, weekly:1,3,5, none. Aufwand: easy, medium, hard.
 
 A Gesundheit | Besser schlafen ; Rücken und Nacken ; Weniger sitzen ; Besser essen ; Weniger Zucker und Alkohol ; Vorsorge ; Rauchfrei werden
-A Sport | Kraft aufbauen ; Bauch, Beine, Po ; Kurz und intensiv ; Laufen ; Gehen, Rad und Wasser ; Yoga ; Beweglich bleiben ; Im Team
+A Sport | Regelmäßig hingehen ; Kraft aufbauen ; Bauch, Beine, Po ; Kurz und intensiv ; Laufen ; Gehen, Rad und Wasser ; Yoga ; Beweglich bleiben ; Verein und Team
 A Arbeit | Fokus ; Überblick ; Abschalten ; Lernen ; Weiterkommen ; Neuer Job ; Eigenes Projekt
 A Finanzen | Überblick gewinnen ; Rücklage aufbauen ; Kosten senken ; Geld anlegen ; Steuer ; Absichern ; Schulden abbauen
 A Partner | Im Gespräch bleiben ; Zeit zu zweit ; Kleine Gesten ; Haushalt fair teilen ; Große Schritte
-A Freunde & Familie | In Kontakt bleiben ; Zeit mit Kindern ; Zusammen feiern ; Zusammen unterwegs ; Neue Leute finden ; Für Eltern und Großeltern ; Familie absichern
+A Freunde & Familie | In Kontakt bleiben ; Neue Leute finden ; Zeit mit Kindern ; Zusammen feiern ; Zusammen unterwegs ; Für Eltern und Großeltern ; Familie absichern
 A Hobbys | Mehr lesen ; Backen und Kochen ; Kreativ sein ; Instrument spielen ; Sprache lernen ; Draußen sein ; Pflanzen ; Handarbeit und Werken ; Spielen und Knobeln ; Reisen
 A Self-Care | Gut in den Tag ; Stress abbauen ; Gedanken sortieren ; Weniger Handy ; Zeit für dich ; Hautpflege ; Haare und Nägel ; Hilfe holen
 A Zuhause | Ordnung halten ; Gründlich putzen ; Gemeinsam putzen ; Ausmisten ; Digital aufräumen ; Energie sparen ; Reparieren und verschönern ; Umziehen ; Tiere ; Für den Notfall
@@ -350,6 +350,66 @@ P rauchfrei | Rauchfrei in zehn Tagen starten | Gesundheit | Rauchfrei werden | 
 - Einen Monat rauchfrei | hard | none | | Doch eine geraucht? Rest wegwerfen, Auslöser notieren, sofort weitermachen. Rechne aus, was du gespart hast.
 
 ## Sport
+R gym-gehen | Ins Fitnessstudio gehen | Sport | Regelmäßig hingehen | weekly:2,5 | medium | dumbbell | Ein-, zwei- oder dreimal pro Woche. Kein Zielgewicht, kein Plan. Es zählt, dass du da warst.
+! passt: Du willst einfach regelmäßig trainieren und brauchst dafür kein großes Ziel. Was du im Studio machst, entscheidest du dort.
+! warum: Einmal pro Woche ist ein guter Anfang. Ab zwei Tagen erreichst du die offizielle Empfehlung für Krafttraining. Drei Tage lohnen sich, wenn du Lust auf mehr hast oder die Muskelgruppen aufteilen willst.
+! kurz: Zwanzig Minuten, drei Geräte, wieder raus. Der Termin bleibt damit stehen.
+! quelle: gesund.bund.de, Gesund durch Bewegung | https://gesund.bund.de/gesund-durch-bewegung
+! stand: 2026-12-25
+- Tasche greifen | Am besten steht sie seit gestern Abend an der Tür: Schuhe, Handtuch, Schloss, Flasche. | ~60
+- Hingehen und trainieren | Geräte, Kurs oder Laufband, ganz nach Tag. Wer eine Vorlage will, nimmt „Studio: Ganzkörper“. | ~3600
+- Nächsten Tag festlegen | Fällt einer aus, such dir gleich einen Ersatztag in derselben Woche. | ~30
+
+R laufen-gehen | Laufen gehen | Sport | Regelmäßig hingehen | weekly:2,6 | medium | footprints | Schuhe an, raus, wieder da. Strecke und Tempo sind egal.
+! passt: Du willst laufen, ohne auf einen Wettkampf oder eine Zeit zu trainieren.
+! warum: Empfohlen werden 150 Minuten Bewegung pro Woche oder 75 anstrengende. Zwei bis drei Läufe bringen dich schon weit. Zwischen zwei Läufen tut am Anfang ein freier Tag gut.
+! kurz: Zehn Minuten um den Block. Umziehen zählt als halber Lauf.
+! quelle: gesund.bund.de, Gesund durch Bewegung | https://gesund.bund.de/gesund-durch-bewegung
+! stand: 2026-12-25
+- Umziehen | Direkt nach der Arbeit oder nach dem Aufstehen, bevor das Sofa ins Spiel kommt. | ~300
+- Loslaufen | So langsam, dass du noch reden könntest. Gehpausen sind erlaubt. | ~1800
+- Auslaufen und trinken | Die letzten Minuten gehen, dann ein großes Glas Wasser. | ~300
+
+R schwimmen-gehen | Schwimmen gehen | Sport | Regelmäßig hingehen | weekly:6 | medium | waves | Ein fester Badetag pro Woche. Bahnen zählen musst du nicht.
+! passt: Du magst Wasser oder suchst etwas, das die Gelenke schont.
+! warum: Beim Schwimmen scheitert es selten am Können und oft am Aufwand davor. Ein fester Tag und eine gepackte Tasche nehmen ihn dir ab.
+! kurz: Zehn Bahnen und warm duschen.
+! erfahrung: Alltagspraxis von Leuten, die seit Jahren ihren festen Badetag haben.
+! stand: 2026-12-25
+- Belegung prüfen | Viele Bäder zeigen online, wann Schulen und Vereine Bahnen belegen. | ~60
+- Schwimmen | Eine halbe Stunde im eigenen Tempo, mit Pausen am Beckenrand. | ~1800
+- Tasche neu packen | Badesachen aufhängen, frisches Handtuch rein, Münze oder Chip für den Spind dazu. | ~180
+
+R kurs-gehen | Zum Sportkurs gehen | Sport | Regelmäßig hingehen | weekly:3 | medium | calendar-check | Yoga, Rücken, Spinning oder Tanzen: Uhrzeit und Ablauf stehen fest, du musst nur kommen.
+! passt: Du trainierst lieber angeleitet und willst dir nichts ausdenken.
+! warum: Im Kurs sind Termin, Ablauf und Ende schon entschieden. Wer immer denselben Kurs nimmt, kennt nach ein paar Wochen auch die Gesichter.
+! kurz: Hingehen und bei der Hälfte der Wiederholungen mitmachen.
+! erfahrung: Alltagserfahrung aus Kursen in Studios, Vereinen und Volkshochschulen.
+! stand: 2026-12-25
+- Platz buchen | Beliebte Abendkurse sind oft Tage vorher voll. Buch gleich den der nächsten Woche mit. | ~60
+- Zehn Minuten früher da sein | Beim ersten Mal der Leitung kurz sagen, dass du neu bist und was dir weh tut. | ~600
+- Mitmachen | In deinem Tempo. Die leichtere Variante ist genauso gemeint wie die schwere. | ~3600
+
+R bouldern-gehen | Bouldern gehen | Sport | Regelmäßig hingehen | weekly:4 | medium | target | Klettern in Absprunghöhe, ohne Seil. Geht allein und führt trotzdem oft ins Gespräch.
+! passt: Geräte langweilen dich und du tüftelst gern. Mit Problemen an Schultern, Fingern oder Knien vorher ärztlich fragen.
+! warum: Zwischen zwei Versuchen machst du Pause, und alle schauen auf dieselbe Wand. Deshalb kommt man hier leichter ins Reden als an der Hantelbank.
+! kurz: Fünf leichte Routen, dann Schluss.
+! erfahrung: Übliche Abläufe und Hinweise in Boulderhallen.
+! stand: 2026-12-25
+- Aufwärmen | Schultern kreisen, Finger lockern, dann zwei ganz leichte Routen hoch und wieder herunter. | ~600
+- Bouldern | Die Farben zeigen die Schwierigkeit. Nach jedem Versuch ein paar Minuten Pause, und nie unter jemandem stehen. | ~3600
+- Schwere Route merken | Ein Foto genügt. Beim nächsten Mal fängst du damit an, solange die Finger frisch sind. | ~60
+
+R sport-daheim | Zu Hause Sport machen | Sport | Regelmäßig hingehen | weekly:1,4 | easy | home | Eine halbe Stunde, zwei- oder dreimal pro Woche. Was genau, entscheidest du am Tag selbst.
+! passt: Der Weg ins Studio ist zu weit, zu teuer oder gerade nicht drin.
+! warum: Zu Hause fehlt die Tür, durch die man geht. Ein fester Tag, ein fester Platz und Sportkleidung ersetzen sie.
+! kurz: Zehn Minuten, irgendeine Bewegung.
+! erfahrung: Alltagspraxis aus dem Training zu Hause.
+! stand: 2026-12-25
+- Umziehen und Platz schaffen | Matte hinlegen, Handy auf lautlos. In Jeans wird es meistens nichts. | ~180
+- Dreißig Minuten bewegen | Kraft, Yoga, Video oder Tanzen. Wenn dir nichts einfällt: such in Entdecken nach „Zirkel“. | ~1800
+- Tag abhaken | Kurz merken, was gut war. Beim nächsten Mal einfach wieder dasselbe. | ~30
+
 R kraft-einstieg | Kraft für den Einstieg | Sport | Kraft aufbauen | weekly:1,4 | easy | dumbbell | Fünf Übungen, zwei Sätze, eine Viertelstunde. Mit Stuhl, Tisch und Rucksack.
 ! passt: Du fängst neu an oder nach langer Pause wieder.
 ! warum: Für Einsteiger*innen bringt schon eine Einheit pro Woche über acht bis zwölf Wochen messbar Kraft. Empfohlen sind auf Dauer zwei Tage. Die Übungen decken Beine, Drücken, Ziehen und Rumpf ab.
@@ -951,7 +1011,64 @@ P spagat | Dem Spagat näher kommen | Sport | Beweglich bleiben | - | - | target
 - Woche 9 bis 12: längere Haltezeiten | medium | none | | Bis zwei Minuten pro Seite. Stechen in Leiste oder Knie heißt sofort raus.
 - Zum dritten Mal messen und entscheiden | easy | none | | Weiter Richtung Boden oder den Stand mit zweimal pro Woche halten.
 
-P team-saison | Dienste für die Mannschaft | Sport | Im Team | - | - | users | Was rund um Training und Spieltag anfällt, sichtbar für alle. Zum Verteilen in eurer Gruppe.
+P sportverein-beitreten | Einem Sportverein beitreten | Sport | Verein und Team | - | - | users | Von der Suche bis zur Anmeldung in etwa vier Wochen. Mit Probetraining, bevor du unterschreibst.
+! passt: Du willst mit anderen Sport machen und nicht jedes Mal neu verabreden. Auch für Wiedereinsteiger*innen nach langer Pause.
+! warum: In einem Verein kommen Termin, Anleitung und Gruppe zusammen. Es gibt rund 85.000 Sportvereine, oft auch mit Gruppen für Erwachsene ohne Vorkenntnisse. Probetraining ist üblich, meist ein bis zwei Einheiten.
+! quelle: DFB, Bestandserhebung des DOSB 2026 | https://www.dfb.de/news/30-millionen-mitgliedschaften-dosb-verzeichnet-dritten-rekordwert-in-folge
+! quelle: ARAG Sportversicherung, Probetraining im Verein | https://www.arag.de/vereinsversicherung/probetraining-im-verein
+! gefragt: Über 30 Millionen Mitgliedschaften zählen die deutschen Sportvereine 2026, so viele wie nie.
+! stand: 2026-12-25
+- Zwei Sportarten auswählen | easy | none | | Eine, die du kennst, und eine, die dich reizt. Badminton, Volleyball, Rudern, Judo, Tischtennis, Tanzen.
+- Drei Vereine in der Nähe heraussuchen | easy | none | | Such nach Sportart und Stadtteil. Unter zwanzig Minuten Weg, sonst scheitert es im November.
+- Nachricht an die Abteilung schreiben | easy | none | | „Ich bin 34, habe lange nicht gespielt. Welche Gruppe passt, und wann kann ich zur Probe kommen?“
+- Erstes Probetraining | medium | none | | Vorher fragen, was du mitbringen sollst und ob du als Gast versichert bist.
+- Zweites Probetraining, gern woanders | medium | none | | Achte darauf, ob dich jemand anspricht. Das sagt mehr als die Halle.
+- Beitrag und Kündigung lesen | easy | none | | Oft gibt es Aufnahmegebühr und Zusatzbeitrag der Abteilung. Viele Vereine lassen nur zum Halbjahr oder Jahresende kündigen.
+- Anmelden und feste Tage eintragen | easy | none | | Einmal oder zweimal pro Woche, was realistisch ist. Danach übernimmst du „Zum Vereinstraining gehen“.
+
+R vereinstraining | Zum Vereinstraining gehen | Sport | Verein und Team | weekly:2,4 | medium | calendar-check | Ein-, zwei- oder dreimal pro Woche zur selben Zeit in dieselbe Halle.
+! passt: Du bist in einem Verein oder gerade zur Probe da und willst wirklich hingehen.
+! warum: Die Gruppe lernt dich nur kennen, wenn du kommst. Auch an mittelmäßigen Tagen hinzugehen zählt hier mehr als eine gute Leistung.
+! kurz: Hingehen und nach der Hälfte aufhören. Vorher kurz Bescheid sagen.
+! erfahrung: Bewährte Gewohnheit aus dem Vereinssport.
+! stand: 2026-12-25
+- Zusagen oder absagen | Bis mittags in der Gruppe. Eine Absage hilft den anderen beim Planen, Schweigen nicht. | ~30
+- Training | Zehn Minuten früher da sein und beim Aufbauen helfen. Dabei lernst du Namen am schnellsten. | ~5400
+- Kurz bleiben | Abbauen, umziehen, fragen, wer noch etwas trinken geht. | ~600
+
+R lauftreff | Zum Lauftreff gehen | Sport | Verein und Team | weekly:3 | medium | footprints | Einmal pro Woche mit anderen laufen, meist ohne Mitgliedschaft.
+! passt: Allein kommst du nicht los, oder dir ist beim Laufen langweilig. Wer ganz neu anfängt, sucht besser eine Anfängergruppe.
+! warum: Bei vielen Lauftreffs darfst du ohne Mitgliedschaft mitlaufen, oft gibt es mehrere Tempogruppen. Frag vorher nach, denn eingespielte Gruppen laufen meist lange am Stück.
+! kurz: Mitkommen und nach der halben Strecke umdrehen.
+! quelle: Runner's World, Lauftreffs in Deutschland | https://www.runnersworld.de/lauftraining/lauftreff/
+! stand: 2026-12-25
+- Treffpunkt und Tempo prüfen | Beim ersten Mal anrufen: Wie weit, wie schnell, wartet jemand auf die Letzten? | ~60
+- Mitlaufen | In der langsameren Gruppe starten. Wechseln kannst du immer noch. | ~3000
+- Eine Person nach dem Namen fragen | Und beim nächsten Mal mit diesem Namen begrüßen. | ~60
+
+R samstagslauf | Fünf Kilometer am Samstag | Sport | Verein und Team | weekly:6 | medium | trophy | Ein kostenloser Lauf im Park, bei dem auch Gehen erlaubt ist.
+! passt: Du magst feste Termine ohne Vertrag. Auch für Spaziergänger*innen.
+! warum: Die parkruns finden jeden Samstag um 9 Uhr statt, in Deutschland an rund 70 Orten. Du meldest dich einmal kostenlos an und kommst, wann du willst.
+! kurz: Eine Runde gehen und danach beim Tee stehen bleiben.
+! quelle: Stuttgarter Zeitung, parkrun in Esslingen | https://www.stuttgarter-zeitung.de/lokales/esslingen/laufen-in-gemeinschaft-man-muss-es-selbst-erleben-parkrun-in-esslingen-am-neckarufer-78978573.html
+! stand: 2026-12-25
+- Um Viertel vor neun da sein | Dann gibt es eine kurze Einweisung für Neue. Den Code aus der Anmeldung mitbringen. | ~900
+- Laufen oder gehen | Fünf Kilometer in deinem Tempo. | ~2400
+- Noch bleiben | Danach stehen viele zusammen. Frag, wer schon länger dabei ist. | ~900
+
+P freizeitteam | In eine Freizeitmannschaft einsteigen | Sport | Verein und Team | - | - | trophy | Fußball, Volleyball oder Basketball ohne Ligadruck. In drei Wochen zum ersten Spiel.
+! passt: Du hast früher gespielt oder willst es jetzt lernen, aber nicht jedes Wochenende auswärts verbringen.
+! warum: Hobbyrunden suchen fast immer jemanden, weil ständig jemand fehlt. Wer als Ersatz anfängt, gehört oft nach wenigen Wochen dazu.
+! erfahrung: Übliche Praxis in Hobbyrunden und Betriebssportgruppen.
+! stand: 2026-12-25
+- Umhören, wo gespielt wird | easy | none | | Kolleg*innen fragen, Aushang in der Halle, Betriebssport, Hochschulsport, Gruppen in der Nachbarschaft.
+- Ehrlich schreiben, was du kannst | easy | none | | „Zehn Jahre nicht gespielt, laufe viel, treffe wenig.“ Das erspart beiden Seiten Überraschungen.
+- Als Ersatz anbieten | easy | none | | Sag, an welchen Abenden du kurzfristig kannst. So kommst du am schnellsten rein.
+- Zum ersten Spiel gehen | medium | none | | Helles und dunkles Trikot einpacken, dann passt es immer.
+- Dreimal hintereinander kommen | medium | none | | Danach kennst du die Namen und weißt, ob die Stimmung passt.
+- Fest zusagen | easy | none | | Wochentag eintragen und fragen, wie ihr Hallenmiete und Getränke teilt.
+
+P team-saison | Dienste für die Mannschaft | Sport | Verein und Team | - | - | users | Was rund um Training und Spieltag anfällt, sichtbar für alle. Zum Verteilen in eurer Gruppe.
 ! passt: Bei euch hängt alles an ein oder zwei Leuten.
 ! warum: Jede Aufgabe hat einen festen Tag und beschreibt, wann sie erledigt ist. Das erspart Nachfragen im Chat. Tage an euren Trainingsplan anpassen.
 ! erfahrung: Typische Aufgaben im Amateursport.
@@ -961,7 +1078,7 @@ P team-saison | Dienste für die Mannschaft | Sport | Im Team | - | - | users | 
 - Bälle, Leibchen und Erste-Hilfe-Tasche prüfen | easy | weekly | 5 | Kühlpacks und Tape nachfüllen, Bälle aufpumpen.
 - Trikots waschen | medium | weekly | 1 | Fertig, wenn der Satz vollständig und trocken in der Tasche liegt.
 
-R zusammen-trainieren | Fester Termin zu zweit | Sport | Im Team | weekly:4 | easy | users | Verabredetes Training. Absagen musst du nicht dir, sondern jemand anderem.
+R zusammen-trainieren | Fester Termin zu zweit | Sport | Verein und Team | weekly:4 | easy | users | Verabredetes Training. Absagen musst du nicht dir, sondern jemand anderem.
 ! passt: Allein lässt du es zu oft ausfallen.
 ! warum: Wer verabredet ist, geht eher. Wichtig ist, dass beide sich beim Tempo unterhalten können, sonst wird einer zum Zugpferd.
 ! kurz: Zwanzig Minuten zusammen spazieren.
@@ -972,7 +1089,7 @@ R zusammen-trainieren | Fester Termin zu zweit | Sport | Im Team | weekly:4 | ea
 - Training | Das schwächere Tempo gilt. Abwechselnd entscheiden, was dran ist. | ~2100
 - Nächsten Termin festmachen | Noch bevor ihr auseinandergeht. | ~30
 
-P hobbyturnier | Ein kleines Turnier organisieren | Sport | Im Team | - | - | trophy | Tischtennis, Boule oder Kickern mit acht bis sechzehn Leuten.
+P hobbyturnier | Ein kleines Turnier organisieren | Sport | Verein und Team | - | - | trophy | Tischtennis, Boule oder Kickern mit acht bis sechzehn Leuten.
 ! passt: Du hast eine Gruppe, der ein Anlass fehlt: Verein, Büro oder Nachbarschaft.
 ! warum: Gruppenphase vor K.-o.-Runde, damit niemand nach zehn Minuten fertig ist. Die Zeit pro Spiel legst du vorher fest, daran scheitern die meisten Turniere.
 ! erfahrung: Üblicher Ablauf von Freizeitturnieren.
@@ -2043,6 +2160,145 @@ P alte-freundschaft | Eine alte Freundschaft aufwecken | Freunde & Familie | In 
 - Treffen ausmachen | easy | none | | Etwas mit Bewegung oder Essen. Drei Stunden, nicht gleich ein Wochenende.
 - Nächsten Kontakt notieren | easy | none | | In acht Wochen, als Erinnerung nur für dich.
 
+R unter-leute | Einmal die Woche unter Leute | Freunde & Familie | Neue Leute finden | weekly:3 | easy | users | Ein fester Abend an einem Ort, an dem du immer wieder dieselben Menschen triffst.
+! passt: Du willst neue Leute kennenlernen, ohne daraus ein Projekt zu machen.
+! warum: In einer US-Studie dauerte es im Schnitt etwa 50 gemeinsame Stunden bis zu einer lockeren Freundschaft und über 200 bis zu einer engen. Bei zwei Stunden pro Woche ist das erste halbe Jahr also normaler Anlauf.
+! kurz: Eine Stunde reicht. Kommen zählt.
+! quelle: University of Kansas, Studie zu Freundschaft und Zeit | https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend
+! stand: 2026-12-25
+- Hingehen | Verein, Chor, Spieletreff, Kurs oder Stammtisch. Hauptsache derselbe Ort wie letzte Woche. | ~5400
+- Eine Frage stellen | „Wie bist du hier gelandet?“ passt fast überall. | ~300
+- Einen Namen notieren | Mit Stichwort: „Jana, Hund, zieht um“. Nächste Woche fragst du nach dem Umzug. | ~60
+
+P verein-freunde | Über einen Verein Leute finden | Freunde & Familie | Neue Leute finden | - | - | handshake | Drei Monate vom ersten Besuch bis zu den ersten Verabredungen außerhalb.
+! passt: Neu in der Stadt, neue Lebensphase oder einfach Lust auf einen größeren Kreis.
+! warum: Vereine lösen das schwerste Problem: Man sieht sich wieder, ohne es zu planen. Laut einer US-Studie zählt vor allem gemeinsame Freizeit, Arbeitsstunden deutlich weniger. Deshalb gehört das Danach zum Plan.
+! quelle: University of Kansas, Studie zu Freundschaft und Zeit | https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend
+! quelle: Apotheken Umschau, neue Freunde finden | https://www.apotheken-umschau.de/gesund-bleiben/psyche/als-erwachsener-neue-freunde-finden-718401.html
+! stand: 2026-12-25
+- Verein nach Gesprächszeit aussuchen | easy | none | | Volleyball, Chor, Theater, Garten oder Feuerwehr: Dort redet man nebenbei. Beim Bahnenschwimmen eher nicht.
+- Zwei Vereine zur Probe besuchen | medium | none | | Frag vorher, ob es einen Stammtisch oder ein Essen nach dem Training gibt.
+- Sechs Wochen am selben Tag kommen | medium | none | | Immer dieselbe Gruppe. Wer zwischen Terminen springt, bleibt länger fremd.
+- Eine kleine Aufgabe übernehmen | easy | none | | Kuchen, Aufbau, Fahrdienst. Wer mithilft, wird angesprochen.
+- Beim Danach dabei sein | easy | none | | Dreimal mitgehen, auch wenn du nur eine Schorle trinkst.
+- Zwei Leute außerhalb treffen | medium | none | | Mit Tag und Ort fragen: „Samstag auf den Flohmarkt, kommst du mit?“
+- Entscheiden, ob es dein Verein ist | easy | none | | Freust du dich auf den Abend? Wenn nicht, wechsle ohne schlechtes Gewissen.
+
+R danach-bleiben | Nach dem Training noch bleiben | Freunde & Familie | Neue Leute finden | weekly:4 | easy | coffee | Eine halbe Stunde nach Kurs, Probe oder Training. Dort entstehen die Gespräche.
+! passt: Du gehst schon irgendwo regelmäßig hin, kennst aber kaum jemanden.
+! warum: Während des Trainings ist wenig Zeit zum Reden. In der Studie zu Freundschaft und Zeit zählten Stunden, in denen man zusammen herumhängt und Witze macht, besonders viel.
+! kurz: Fünf Minuten beim Abbauen helfen.
+! quelle: University of Kansas, Studie zu Freundschaft und Zeit | https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend
+! stand: 2026-12-25
+- Nicht als Erste*r gehen | Jacke langsam anziehen, Handy in der Tasche lassen. | ~300
+- Dazustellen | „Hallo“ und eine Frage reichen. Den anderen geht es am Anfang meist genauso. | ~1200
+- Nächstes Mal ankündigen | „Bis Donnerstag“ macht aus Zufall eine Verabredung. | ~30
+
+R jemanden-einladen | Eine Einladung pro Woche | Freunde & Familie | Neue Leute finden | weekly:4 | easy | message-square | Jede Woche fragst du einen Menschen, ob er bei etwas mitkommt, das du ohnehin machst.
+! passt: Du kennst genug Leute vom Sehen, aber daraus wird nie ein Treffen.
+! warum: Fachleute raten, selbst die Initiative zu ergreifen und Treffen fest einzutragen, weil lose Absprachen sich verlaufen. Ein Nein heißt meistens nur, dass der Tag nicht passt.
+! kurz: Eine Nachricht mit Tag, Uhrzeit und Ort.
+! quelle: Apotheken Umschau, neue Freunde finden | https://www.apotheken-umschau.de/gesund-bleiben/psyche/als-erwachsener-neue-freunde-finden-718401.html
+! stand: 2026-12-25
+- Etwas nehmen, das schon feststeht | Markt, Sport, Kino, Hunderunde. Dann findet es auch bei einer Absage statt. | ~60
+- Eine Person fragen | „Ich gehe Sonntag um elf auf den Markt, magst du mit?“ Mit Tag, sonst wird es ein Irgendwann. | ~120
+- Termin eintragen | Sofort, für beide sichtbar. Bei einem Nein in drei Wochen noch einmal fragen. | ~60
+
+P neu-in-der-stadt | Neu in der Stadt ankommen | Freunde & Familie | Neue Leute finden | - | - | map | Die ersten acht Wochen, in denen aus Straßennamen ein paar bekannte Gesichter werden.
+! passt: Umzug für Job, Studium oder Liebe, und abends ist es still.
+! warum: Am Anfang helfen viele kleine Kontakte mehr als die Suche nach dem einen Menschen. Zwei feste Termine pro Woche geben dir Wiederholung, der Rest ist Ausprobieren.
+! erfahrung: Verbreitete Empfehlungen für Zugezogene, unter anderem aus Beratungsstellen und Hochschulen.
+! stand: 2026-12-25
+- Ein Stammlokal wählen | easy | none | | Immer dasselbe Café oder derselbe Marktstand. Nach vier Besuchen wirst du erkannt.
+- Alle anschreiben, die jemanden dort kennen | easy | none | | „Kennst du jemanden in Leipzig, den ich mal auf einen Kaffee treffen kann?“
+- Einen Sport- oder Kursabend belegen | medium | none | | Derselbe Tag jede Woche, möglichst nah an der Wohnung.
+- Ein offenes Treffen besuchen | medium | none | | Spieletreff, Sprachcafé, Nachbarschaftshaus. Dorthin kommen viele allein.
+- Bei den Nachbar*innen klingeln | easy | none | | Kurz vorstellen, zwei Minuten. Am besten in der ersten Woche.
+- Zweiten festen Termin suchen | easy | none | | Etwas ganz anderes als der erste, damit du zwei verschiedene Kreise kennenlernst.
+- Selbst einladen | medium | none | | Nach acht Wochen vier Leute zu Pizza. Sie müssen sich nicht kennen.
+
+P spieletreff | Zu einem offenen Spieletreff gehen | Freunde & Familie | Neue Leute finden | - | - | dices | Brettspiele mit Fremden. Man hat sofort etwas zu tun und muss nicht plaudern können.
+! passt: Smalltalk liegt dir nicht, Spiele schon.
+! warum: Ein Spiel gibt Rollen, Regeln und Gesprächsstoff vor. Die meisten offenen Treffs finden regelmäßig statt, so siehst du dieselben Leute wieder.
+! erfahrung: Übliche Abläufe offener Spieletreffs in Cafés, Bibliotheken und Gemeindehäusern.
+! stand: 2026-12-25
+- Treff in der Nähe finden | easy | none | | Such nach „Spieletreff“ und deiner Stadt. Auch Bibliotheken und Spieleläden fragen.
+- Kurz anmelden | easy | none | | „Ich komme allein und kenne wenig, passt das?“ Die Antwort sagt dir viel über die Runde.
+- Ersten Abend mitspielen | medium | none | | Pünktlich zum Anfang, da bilden sich die Tische. Sag, dass du Regeln erklärt brauchst.
+- Noch zweimal hingehen | easy | none | | Beim dritten Mal wirst du mit Namen begrüßt.
+- Ein eigenes Spiel mitbringen | easy | none | | Eins, das du in fünf Minuten erklären kannst.
+- Tischrunde zu dir einladen | medium | none | | Drei Leute, ein Abend, ein Spiel, das beim Treff zu lange dauert.
+
+R sprachcafe | Ins Sprachcafé gehen | Freunde & Familie | Neue Leute finden | weekly:2 | easy | languages | Ein offener Tisch, an dem Menschen Sprachen üben und nebenbei ins Gespräch kommen.
+! passt: Du lernst eine Sprache oder willst mit Deutsch als deiner Stärke helfen.
+! warum: Alle kommen, um zu reden, deshalb musst du niemanden erst ansprechen. Fehler gehören dazu und machen es locker.
+! kurz: Eine halbe Stunde zuhören.
+! erfahrung: Übliche Abläufe in Sprachcafés von Bibliotheken, Vereinen und Hochschulen.
+! stand: 2026-12-25
+- Drei Fragen vorbereiten | In der Sprache, die du übst. „Was hat dich hierhergebracht?“ trägt lange. | ~300
+- Mitreden | Die Hälfte der Zeit in deiner, die Hälfte in der anderen Sprache. | ~4500
+- Fürs nächste Mal verabreden | „Nächsten Dienstag wieder?“ Schon hast du ein bekanntes Gesicht. | ~60
+
+R mithelfen | Regelmäßig mithelfen | Freunde & Familie | Neue Leute finden | weekly:6 | medium | heart | Ein fester Einsatz bei Tafel, Tierheim, Feuerwehr oder im Verein.
+! passt: Du hast ein Ehrenamt gefunden oder hilfst schon ab und zu. Noch nichts gefunden? Dann passt „Ein Ehrenamt finden“.
+! warum: Wer zusammen etwas trägt, kocht oder repariert, hat sofort ein Thema. Ein fester Dienst sorgt dafür, dass ihr euch wiederseht.
+! kurz: Eine Stunde statt drei, vorher angekündigt.
+! erfahrung: Alltagserfahrung aus Ehrenamt und Vereinsarbeit.
+! stand: 2026-12-25
+- Dienst bestätigen | Am Vortag kurz melden, dass du kommst. | ~60
+- Mithelfen | Such dir eine Aufgabe zu zweit, dabei redet es sich am besten. | ~7200
+- Nächsten Einsatz eintragen | Direkt vor Ort in den Plan, solange noch passende Zeiten frei sind. | ~60
+
+P eltern-kennenlernen | Andere Eltern kennenlernen | Freunde & Familie | Neue Leute finden | - | - | baby | Vom Nicken an der Kita-Tür zum gemeinsamen Nachmittag auf dem Spielplatz.
+! passt: Mit Kind hat sich dein Alltag geändert und der alte Freundeskreis hat andere Zeiten.
+! warum: Eltern haben denselben Takt und oft dieselben Fragen. Krabbelgruppe, Babyschwimmen und Spielplatz nennen auch Fachleute als gute Orte für den Anfang.
+! quelle: Apotheken Umschau, neue Freunde finden | https://www.apotheken-umschau.de/gesund-bleiben/psyche/als-erwachsener-neue-freunde-finden-718401.html
+! stand: 2026-12-25
+- Einen festen Termin mit Kind wählen | easy | none | | Krabbelgruppe, Turnen, Schwimmen. Familienzentren haben oft kostenlose Angebote.
+- Viermal hingehen | medium | none | | Das erste Mal ist meist Chaos. Ab dem dritten Mal kennst du die Kinder und damit die Eltern.
+- Nummern austauschen | easy | none | | „Wir gehen Freitag auf den Spielplatz, soll ich dir schreiben?“
+- Zu zweit verabreden | easy | none | | Spielplatz mit Kaffee, höchstens zwei Stunden, vor dem Mittagsschlaf fertig.
+- Einmal ohne Kinder treffen | medium | none | | Mit Verabredung für einen Abend. Regel: Mindestens die halbe Zeit geht es nicht um Schlaf.
+- Gegenseitig aufpassen | medium | none | | Ein Nachmittag im Monat im Wechsel. Vorher Allergien, Notfallnummer und Abholzeit klären.
+
+P leute-kennenlernen | Neue Leute kennenlernen | Freunde & Familie | Neue Leute finden | - | - | users | Drei Monate, ein fester Termin pro Woche. Freundschaft braucht Wiederholung.
+! passt: Neue Stadt, neue Lebensphase, oder der alte Kreis hat sich verlaufen.
+! warum: Aus Bekannten werden Freund*innen, wenn man sich oft sieht, ohne sich jedes Mal zu verabreden. Deshalb zählt der wöchentliche Kurs mehr als das eine große Event.
+! erfahrung: Verbreitete Empfehlungen aus der Sozialpsychologie.
+! stand: 2026-12-24
+- Drei Interessen aufschreiben | easy | none | | Dinge, die du auch allein gern machst.
+- Zwei wöchentliche Angebote testen | easy | none | | Sportverein, Chor, Sprachcafé, Töpfern, Ehrenamt. Hauptsache, dieselben Leute kommen wieder.
+- Für eins entscheiden und sechsmal hingehen | medium | none | | Die ersten drei Male fühlen sich fast immer fremd an.
+- Namen merken | easy | none | | Nach jedem Treffen zwei Namen mit Stichwort ins Handy.
+- Erste Einladung aussprechen | medium | none | | Klein und konkret: „Ich hole mir danach noch was zu essen, kommst du mit?“
+- Zwei Leute zusammenbringen | easy | none | | Wer andere verbindet, ist schnell mittendrin.
+- Etwas Eigenes anbieten | medium | none | | Spieleabend, Suppe, Spaziergang. Fünf einladen, drei kommen.
+
+P nachbarschaft | Die Nachbarschaft kennenlernen | Freunde & Familie | Neue Leute finden | - | - | home | Vom Nicken im Treppenhaus zum geliehenen Akkuschrauber.
+! passt: Du wohnst seit Jahren da und kennst die Namen nur vom Klingelschild.
+! warum: Um einen kleinen Gefallen zu bitten bricht das Eis schneller, als einen anzubieten.
+! erfahrung: Alltagserfahrung aus Hausgemeinschaften.
+! stand: 2026-12-24
+- Drei Klingelnamen lernen | easy | none | | Beim nächsten Treffen mit Namen grüßen.
+- Um etwas Kleines bitten | easy | none | | Ein Ei, eine Leiter, eine Empfehlung für eine Ärztin.
+- Paket annehmen und kurz reden | easy | none | | Zwei Minuten an der Tür reichen.
+- Aushang machen | easy | none | | „Sonntag 16 Uhr, Kaffee im Hof, jede*r bringt eine Tasse mit.“
+- Treffen im Hof oder Flur | medium | none | | Eine Stunde. Namensschilder klingen albern und helfen enorm.
+- Hausgruppe anlegen | easy | none | | Mit Regel: Ausleihen, Hilfe, Warnungen. Keine Kettenbriefe.
+
+P ehrenamt | Ein Ehrenamt finden | Freunde & Familie | Neue Leute finden | - | - | heart | In vier Wochen von „müsste man mal“ zum ersten Einsatz.
+! passt: Du hast regelmäßig oder nur ab und zu ein paar Stunden.
+! warum: Die meisten hören auf, weil Aufgabe und Zeit nicht passen, nicht weil ihnen das Thema egal wird. Deshalb klärst du zuerst deinen Rahmen.
+! erfahrung: Verbreitete Empfehlungen von Freiwilligenagenturen.
+! gefragt: Ehrenamt gehört zu den dreißig beliebtesten Hobbys in Deutschland.
+! stand: 2026-12-24
+- Zeit ehrlich festlegen | easy | none | | Wie viele Stunden im Monat, welche Tage? Einmalige Einsätze zählen auch.
+- Mit Menschen, Tieren, Natur oder Papier | easy | none | | Was gibt dir Energie, was kostet sie?
+- Freiwilligenagentur ansprechen | easy | none | | Gibt es in den meisten größeren Städten, Beratung kostenlos.
+- Zwei Orte ansehen | easy | none | | Fragen: Wer leitet an? Bin ich versichert? Wie steige ich wieder aus?
+- Drei Einsätze zur Probe | medium | none | | Danach offen sagen, ob es passt.
+- Rahmen vereinbaren | easy | none | | Bei Arbeit mit Kindern brauchst du ein erweitertes Führungszeugnis, fürs Ehrenamt meist kostenlos.
+
 R kind-zeit | Zehn Minuten spielen, das Kind führt | Freunde & Familie | Zeit mit Kindern | daily | easy | baby | Du folgst, kommentierst und fragst nichts. Klingt leicht, ist es am Anfang nicht.
 ! passt: Für Kinder von etwa zwei bis vier Jahren, gern auch älter. Mit Geschwistern bekommt jedes Kind eigene zehn Minuten.
 ! warum: Die US-Gesundheitsbehörde CDC empfiehlt Eltern täglich 5 bis 15 Minuten, in denen das Kind bestimmt. Beschreiben und loben statt fragen und lenken.
@@ -2300,44 +2556,6 @@ P familienausflug | Ein Ausflug, der allen gefällt | Freunde & Familie | Zusamm
 - Einen Höhepunkt machen | easy | none | | Danach nur noch Wiese, Bach oder Eis.
 - Auf der Rückfahrt sammeln | easy | none | | Jede Person nennt das Beste und das Komischste.
 
-P leute-kennenlernen | Neue Leute kennenlernen | Freunde & Familie | Neue Leute finden | - | - | users | Drei Monate, ein fester Termin pro Woche. Freundschaft braucht Wiederholung.
-! passt: Neue Stadt, neue Lebensphase, oder der alte Kreis hat sich verlaufen.
-! warum: Aus Bekannten werden Freund*innen, wenn man sich oft sieht, ohne sich jedes Mal zu verabreden. Deshalb zählt der wöchentliche Kurs mehr als das eine große Event.
-! erfahrung: Verbreitete Empfehlungen aus der Sozialpsychologie.
-! stand: 2026-12-24
-- Drei Interessen aufschreiben | easy | none | | Dinge, die du auch allein gern machst.
-- Zwei wöchentliche Angebote testen | easy | none | | Sportverein, Chor, Sprachcafé, Töpfern, Ehrenamt. Hauptsache, dieselben Leute kommen wieder.
-- Für eins entscheiden und sechsmal hingehen | medium | none | | Die ersten drei Male fühlen sich fast immer fremd an.
-- Namen merken | easy | none | | Nach jedem Treffen zwei Namen mit Stichwort ins Handy.
-- Erste Einladung aussprechen | medium | none | | Klein und konkret: „Ich hole mir danach noch was zu essen, kommst du mit?“
-- Zwei Leute zusammenbringen | easy | none | | Wer andere verbindet, ist schnell mittendrin.
-- Etwas Eigenes anbieten | medium | none | | Spieleabend, Suppe, Spaziergang. Fünf einladen, drei kommen.
-
-P nachbarschaft | Die Nachbarschaft kennenlernen | Freunde & Familie | Neue Leute finden | - | - | home | Vom Nicken im Treppenhaus zum geliehenen Akkuschrauber.
-! passt: Du wohnst seit Jahren da und kennst die Namen nur vom Klingelschild.
-! warum: Um einen kleinen Gefallen zu bitten bricht das Eis schneller, als einen anzubieten.
-! erfahrung: Alltagserfahrung aus Hausgemeinschaften.
-! stand: 2026-12-24
-- Drei Klingelnamen lernen | easy | none | | Beim nächsten Treffen mit Namen grüßen.
-- Um etwas Kleines bitten | easy | none | | Ein Ei, eine Leiter, eine Empfehlung für eine Ärztin.
-- Paket annehmen und kurz reden | easy | none | | Zwei Minuten an der Tür reichen.
-- Aushang machen | easy | none | | „Sonntag 16 Uhr, Kaffee im Hof, jede*r bringt eine Tasse mit.“
-- Treffen im Hof oder Flur | medium | none | | Eine Stunde. Namensschilder klingen albern und helfen enorm.
-- Hausgruppe anlegen | easy | none | | Mit Regel: Ausleihen, Hilfe, Warnungen. Keine Kettenbriefe.
-
-P ehrenamt | Ein Ehrenamt finden | Freunde & Familie | Neue Leute finden | - | - | heart | In vier Wochen von „müsste man mal“ zum ersten Einsatz.
-! passt: Du hast regelmäßig oder nur ab und zu ein paar Stunden.
-! warum: Die meisten hören auf, weil Aufgabe und Zeit nicht passen, nicht weil ihnen das Thema egal wird. Deshalb klärst du zuerst deinen Rahmen.
-! erfahrung: Verbreitete Empfehlungen von Freiwilligenagenturen.
-! gefragt: Ehrenamt gehört zu den dreißig beliebtesten Hobbys in Deutschland.
-! stand: 2026-12-24
-- Zeit ehrlich festlegen | easy | none | | Wie viele Stunden im Monat, welche Tage? Einmalige Einsätze zählen auch.
-- Mit Menschen, Tieren, Natur oder Papier | easy | none | | Was gibt dir Energie, was kostet sie?
-- Freiwilligenagentur ansprechen | easy | none | | Gibt es in den meisten größeren Städten, Beratung kostenlos.
-- Zwei Orte ansehen | easy | none | | Fragen: Wer leitet an? Bin ich versichert? Wie steige ich wieder aus?
-- Drei Einsätze zur Probe | medium | none | | Danach offen sagen, ob es passt.
-- Rahmen vereinbaren | easy | none | | Bei Arbeit mit Kindern brauchst du ein erweitertes Führungszeugnis, fürs Ehrenamt meist kostenlos.
-
 P familiengeschichten | Die Geschichten der Großeltern | Freunde & Familie | Für Eltern und Großeltern | - | - | book-open | Fünf Gespräche aufnehmen und bewahren, bevor es zu spät ist.
 ! passt: Es gibt noch jemanden, der erzählen kann, wie es früher war.
 ! warum: Kleine Fragen öffnen mehr als große. „Wie sah eure Küche aus?“ bringt eine Stunde, „Erzähl mal von früher“ oft nur ein Achselzucken.
@@ -2577,6 +2795,28 @@ P kurzgeschichte | Eine Kurzgeschichte schreiben | Hobbys | Kreativ sein | - | -
 - Zwei Menschen zeigen | easy | none | | Frage: Wo hast du dich gelangweilt?
 - Titel und Schlussfassung | easy | none | | Danach vorlesen, einreichen oder verschenken.
 
+P kurs-belegen | Einen Kurs belegen | Hobbys | Kreativ sein | - | - | graduation-cap | Töpfern, Malen, Fotografie oder Holz: von der Idee bis zum ersten Abend.
+! passt: Du willst etwas Neues ausprobieren und lernst lieber mit anderen als mit Videos.
+! warum: Volkshochschulen boten 2019 über eine halbe Million Kurse an, von Sprachen bis Gestalten. Ein bezahlter Platz mit festem Tag zieht dich auch in müden Wochen hin.
+! quelle: Bundeszentrale für politische Bildung, Volkshochschulen | https://www.bpb.de/kurz-knapp/zahlen-und-fakten/soziale-situation-in-deutschland/61675/volkshochschulen-vhs/
+! stand: 2026-12-25
+- Drei Kurse ansehen, die dich reizen | easy | none | | Volkshochschule, Kulturzentrum, Werkstatt. Viele Programme starten im Februar und im September.
+- Umfang prüfen | easy | none | | Ein Schnuppertag zeigt, ob dir das Handwerk liegt. Für neue Leute sind acht Abende besser.
+- Ermäßigung erfragen | easy | none | | Für Studierende, Rentner*innen oder bei wenig Einkommen oft möglich. Material kostet manchmal extra.
+- Anmelden | easy | none | | Töpfern und Nähen sind oft schnell voll. Setz dich sonst auf die Warteliste, es springt fast immer jemand ab.
+- Zum ersten Abend gehen | medium | none | | Zehn Minuten früher, dann kannst du dir den Platz aussuchen und bist schon im Gespräch.
+- Bis zum letzten Termin dranbleiben | medium | none | | Beim letzten Mal fragen, wer Lust hat, sich weiter zu treffen.
+
+R kursabend | Zum Kursabend gehen | Hobbys | Kreativ sein | weekly:2 | easy | palette | Ein Abend pro Woche, an dem du etwas mit den Händen oder dem Kopf lernst.
+! passt: Du hast einen Kurs gebucht oder gehst in eine offene Werkstatt.
+! warum: Zwischen zwei Abenden vergisst man viel. Ein kurzer Blick auf das letzte Mal und ein Foto am Ende halten den Faden.
+! kurz: Hingehen und zusehen.
+! erfahrung: Alltagserfahrung aus Kursen für Erwachsene.
+! stand: 2026-12-25
+- Material einpacken | Liste vom letzten Mal prüfen, dazu alte Kleidung, wenn es schmutzig wird. | ~300
+- Mitmachen | Eine Frage stellen, die dich seit dem letzten Mal beschäftigt. | ~5400
+- Stand fotografieren | Vom Stück und von den Notizen an der Tafel. | ~60
+
 R instrument-ueben | Drei Stellen im Wechsel üben | Hobbys | Instrument spielen | weekly:1,3,5 | medium | music | 40 Minuten, in denen du nicht von vorn bis hinten durchspielst.
 ! passt: Du spielst Stücke immer wieder durch und dieselben Takte haken.
 ! warum: Wer zwischen mehreren Stellen wechselt, behält sie besser, als wer eine so lange wiederholt, bis sie sitzt. Es fühlt sich zuerst holpriger an.
@@ -2628,6 +2868,28 @@ R singen | Zehn Minuten singen | Hobbys | Instrument spielen | weekly:2,4,7 | ea
 - Summen | Bequeme Tonhöhe, langsam auf und ab. | 90
 - Lippen flattern | Wie ein Pferd, dabei die Tonleiter hoch und runter. | 60
 - Ein Lied | Zweimal: erst leise, dann so, wie du es meinst. | 420
+
+P chor-finden | Einen Chor finden | Hobbys | Instrument spielen | - | - | mic | Vier Wochen bis zur ersten festen Probe. Noten lesen ist oft keine Bedingung.
+! passt: Du singst gern, bisher vor allem allein.
+! warum: Ein Chor probt meist jede Woche und braucht jede Stimme. Bei der Woche der offenen Chöre im Herbst öffnen bundesweit viele Chöre ihre Proben zum Mitsingen, 2024 waren es rund 1.200.
+! quelle: evangelisch.de, Woche der offenen Chöre | https://www.evangelisch.de/inhalte/235570/30-10-2024/choere-laden-zum-probe-singen-ein
+! stand: 2026-12-25
+- Musik eingrenzen | easy | none | | Pop, Klassik, Gospel, Kirchenchor oder Kneipenchor. Das ist wichtiger als die Größe.
+- Drei Chöre anschreiben | easy | none | | Fragen: Gibt es ein Vorsingen? Muss ich Noten lesen? Welche Stimmen fehlen gerade?
+- Bei zwei Proben mitsingen | medium | none | | Stell dich neben jemanden mit sicherer Stimme und sing leise mit.
+- Stimmlage klären | easy | none | | Die Chorleitung hört das in zwei Minuten. Du musst es nicht vorher wissen.
+- Beitrag und Termine prüfen | easy | none | | Wie viele Wochenenden und Auftritte gibt es im Jahr?
+- Zusagen und Probentag eintragen | easy | none | | Danach übernimmst du „Zur Probe gehen“.
+
+R probe-gehen | Zur Probe gehen | Hobbys | Instrument spielen | weekly:3 | medium | music | Chor, Band, Orchester oder Theater: ein fester Abend pro Woche.
+! passt: Du spielst, singst oder stehst mit anderen auf der Bühne, oder fängst gerade damit an.
+! warum: In einer Gruppe fällt auf, wenn jemand fehlt. Das hilft über die Abende hinweg, an denen das Sofa gewinnt.
+! kurz: Nur zur ersten Hälfte kommen und vorher Bescheid geben.
+! erfahrung: Bewährte Gewohnheit aus Chören, Bands und Theatergruppen.
+! stand: 2026-12-25
+- Schwere Stelle ansehen | Zehn Minuten davor, nur die eine Stelle vom letzten Mal. | 600
+- Proben | Bleistift mitnehmen und Absprachen sofort in die Noten oder den Text schreiben. | ~5400
+- Hausaufgabe notieren | Welche Stelle, welches Tempo, bis wann. | ~60
 
 R sprache-lernen | Eine Viertelstunde Sprache | Hobbys | Sprache lernen | daily | easy | languages | Abfragen, hören, sprechen. Von jedem etwas, damit es nicht bei Vokabeln bleibt.
 ! passt: Deine App-Serie ist lang, aber einen Satz sagen fällt schwer.
@@ -2717,6 +2979,18 @@ R voegel | Zehn Minuten Vögel beobachten | Hobbys | Draußen sein | weekly:6,7 
 - Eine Art bestimmen | Größe im Vergleich zum Spatz, Farbe, Schnabel, Verhalten. | 180
 - Notieren | Datum, Ort, Art. Die Liste wird mit den Jahren schön. | 60
 
+P wandergruppe | Mit einer Gruppe wandern gehen | Hobbys | Draußen sein | - | - | compass | In vier Wochen zur ersten geführten Tour, ohne selbst zu planen.
+! passt: Du gehst gern raus, aber ungern allein, oder traust dir die Planung noch nicht zu.
+! warum: Beim Gehen redet es sich leicht, und jemand anderes kennt den Weg. Wandervereine und Alpenvereine haben eigene Gruppen nach Alter, Tempo und Interesse.
+! erfahrung: Übliche Angebote von Wander- und Alpenvereinen.
+! stand: 2026-12-25
+- Gruppe in der Nähe suchen | easy | none | | Alpenverein, örtlicher Wanderverein, Naturfreunde. Auch Städte ohne Berge haben welche.
+- Tour nach Zahlen auswählen | easy | none | | Für den Anfang bis zwölf Kilometer und 300 Höhenmeter.
+- Bei der Tourenleitung melden | easy | none | | Sag ehrlich, wie fit du bist, und frag, ob Gäste mitdürfen.
+- Schuhe und Rucksack prüfen | easy | none | | Eingelaufene Schuhe, Regenjacke, anderthalb Liter Wasser, Brot, Blasenpflaster.
+- Erste Tour mitgehen | medium | none | | Lauf nicht nur neben einer Person. Nach jeder Pause wechseln.
+- Nächste Tour eintragen | easy | none | | Noch auf dem Rückweg. Nach zwei Touren entscheiden, ob du Mitglied wirst.
+
 P balkon-gemuese | Gemüse vom eigenen Balkon | Hobbys | Pflanzen | - | - | sprout | Radieschen, Pflücksalat und eine Tomate. Von März bis August.
 ! passt: Du hast mindestens ein paar Stunden Sonne auf dem Balkon. Bei Schatten lieber Mangold, Rucola und Schnittlauch.
 ! warum: Radieschen sind nach rund vier Wochen fertig, das hält bei Laune. Tomaten dürfen erst nach den Eisheiligen Mitte Mai raus, darum die Reihenfolge.
@@ -2769,6 +3043,18 @@ P kraeuter | Kräuter auf der Fensterbank | Hobbys | Pflanzen | - | - | leaf | D
 - Richtig ernten | easy | none | | Ganze Triebspitze über einem Blattpaar abschneiden, nicht einzelne Blätter. Dann wird die Pflanze buschig.
 - Überschuss einfrieren | easy | none | | Gehackt mit etwas Öl in der Eiswürfelform.
 
+P gemeinschaftsgarten | Im Gemeinschaftsgarten mitmachen | Hobbys | Pflanzen | - | - | sprout | Gärtnern ohne eigenen Garten und mit Leuten, die wissen, wie es geht.
+! passt: Du hast keinen Garten oder willst erst lernen, bevor du einen pachtest.
+! warum: Beete, Werkzeug und Wissen sind schon da. An offenen Gartentagen arbeitet man nebeneinander, das macht den Einstieg leicht.
+! erfahrung: Übliche Abläufe in Gemeinschaftsgärten.
+! stand: 2026-12-25
+- Garten in der Nähe finden | easy | none | | Such nach „Gemeinschaftsgarten“ oder „Urban Gardening“ und deinem Stadtteil.
+- Offenen Gartentag besuchen | easy | none | | Alte Schuhe an, Handschuhe mit. Frag, was heute dran ist.
+- Regeln klären | easy | none | | Eigenes Beet oder alles gemeinsam? Wer gießt, wer erntet, was kostet es im Jahr?
+- Dreimal mithelfen | medium | none | | Unkraut und Kompost sind die besten Plätze zum Reden.
+- Feste Aufgabe übernehmen | easy | none | | Zum Beispiel jeden Donnerstag gießen, von Mai bis September.
+- Etwas Eigenes pflanzen | easy | none | | Radieschen sind nach etwa vier Wochen fertig und verzeihen viel.
+
 P haekeln | Eine Mütze häkeln | Hobbys | Handarbeit und Werken | - | - | scissors | Das erste Stück, das du wirklich trägst. Etwa vier Abende.
 ! passt: Du willst abends etwas mit den Händen tun, das kein Bildschirm ist.
 ! warum: Dicke Wolle und eine große Nadel verzeihen Fehler und sind schnell fertig. Eine Mütze ist klein genug, um nicht als Projektleiche zu enden.
@@ -2808,6 +3094,18 @@ P moebel-aufarbeiten | Ein altes Möbelstück aufarbeiten | Hobbys | Handarbeit 
 - Erste Schicht dünn auftragen | medium | none | | Zwei dünne schlagen eine dicke. Trocknungszeit auf der Dose einhalten.
 - Zwischenschliff und zweite Schicht | medium | none | | 240er Papier, Staub abwischen.
 - Zusammenbauen | easy | none | | Neue Griffe wirken am meisten. Ölgetränkte Lappen ausgebreitet trocknen, sie können sich selbst entzünden.
+
+P offene-werkstatt | In einer offenen Werkstatt anfangen | Hobbys | Handarbeit und Werken | - | - | hammer | Holz, Fahrrad, Nähen oder Elektronik, mit Maschinen, die du nicht kaufen musst.
+! passt: Du willst etwas bauen oder reparieren, hast aber weder Platz noch Werkzeug.
+! warum: Neben dir steht jemand, der den Fehler schon einmal gemacht hat. Auch Repair-Cafés suchen Leute, die mithelfen oder es lernen wollen.
+! erfahrung: Übliche Abläufe in offenen Werkstätten und Repair-Cafés.
+! stand: 2026-12-25
+- Werkstatt in der Nähe finden | easy | none | | Such nach „offene Werkstatt“, „Makerspace“ oder „Repair-Café“ und deiner Stadt.
+- Zum offenen Abend gehen | easy | none | | Erst umsehen, dann fragen, was Material und Nutzung kosten.
+- Einweisung machen | medium | none | | An Säge und Fräse ist sie Pflicht. Lange Haare zusammen, Schmuck ab, keine Handschuhe an drehenden Maschinen.
+- Kleines Projekt wählen | easy | none | | Ein Schneidebrett oder eine kaputte Lampe. Etwas, das an zwei Abenden fertig wird.
+- Fertig bauen | medium | none | | Lass vor dem ersten Schnitt jemanden auf deine Maße schauen.
+- Jemand anderem helfen | easy | none | | Sobald du eine Maschine kennst. Damit gehörst du dazu.
 
 P schach | Schach lernen | Hobbys | Spielen und Knobeln | - | - | puzzle | In sechs Wochen von den Regeln zur ersten Partie mit Plan.
 ! passt: Du kannst die Figuren ziehen oder nicht einmal das.

@@ -80,6 +80,7 @@ const STOP = new Set(['ich', 'will', 'und', 'der', 'die', 'das', 'mein', 'meine'
 /** Was Menschen tippen, wofür in den Vorlagen aber andere Wörter stehen */
 const ALSO: Record<string, string[]> = {
   abnehmen: ['schritte', 'zucker', 'gehen'], angst: ['grübeln', 'atmen', 'therapieplatz'], aktien: ['etf'], investieren: ['etf'], backen: ['brot', 'plätzchen'],
+  community: ['leute', 'gemeinschaftsgarten'], gemeinschaft: ['leute', 'verein'], freunde: ['leute', 'freundschaft'], einsam: ['leute'], kennenlernen: ['leute'], hobbykurs: ['kurs'],
   detox: ['smartphone', 'handy'], fitness: ['kraft', 'studio'], fitnessstudio: ['studio'], gym: ['studio'], hiit: ['intervalle'], joggen: ['laufen'], journaling: ['schreiben'],
   garten: ['pflanzen', 'gemüse'], meditation: ['atem', 'bodyscan'], meditieren: ['atem', 'bodyscan'], muskelaufbau: ['kraft'], muskeln: ['kraft'], oma: ['pflegegrad', 'geschichten'], opa: ['pflegegrad', 'geschichten'], therapie: ['therapieplatz'], urlaub: ['reise'], workout: ['kraft', 'zirkel', 'intervalle'],
 }

@@ -10,6 +10,7 @@ Nachfrage entscheidet, was hineinkommt. Qualität entscheidet, ob es drinbleibt:
 3. **Möglichkeiten:** Was hilft dabei nachweislich oder erprobt? Mindestens eine unabhängige Quelle lesen, nicht nur verlinken.
 4. **Form wählen:**
    - *Routine:* wird wiederholt, dauert höchstens etwa eine Stunde (Date-Abend und Ähnliches ausgenommen).
+   - *Einfacher Rhythmus:* eine Routine ohne Ziel, zum Beispiel „Ins Fitnessstudio gehen“. Hier zählt das Hingehen. Wie oft pro Woche, entscheidet die Person beim Übernehmen. Zu jedem Bereich, in dem Menschen irgendwo hingehen, gehört so ein Angebot vor die Pläne.
    - *Zielplan:* hat ein Ende. Reihenfolge folgt aus Fristen oder Aufbau, nicht aus dem Bauch.
    - *Paket:* laufende Aufgaben, die man aufteilen kann.
 5. **Ausgestalten und gegenlesen** mit den Fragen unten.
