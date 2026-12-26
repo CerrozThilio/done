@@ -1,7 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ChartNoAxesColumn, CircleCheckBig, Compass, Plus, UsersRound } from 'lucide-react'
-import { LiquidGlass } from './LiquidGlass'
 import { Sheet } from './Sheet'
 import { TaskForm } from './TaskForm'
 import { useAllMembers, useCategories, useGroups } from '../lib/queries'
@@ -68,7 +67,6 @@ export function Layout() {
         aria-label="Hauptnavigation"
       >
         <div className="nav-bar liquid flex items-center gap-1 rounded-full">
-          <LiquidGlass />
           <span className="nav-lens" data-tab={active} aria-hidden>
             {/* Neuer key je Tab: Die Linse dehnt sich beim Wandern jedes Mal kurz */}
             <span key={active} className="nav-lens-glass" />

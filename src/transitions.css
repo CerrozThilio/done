@@ -35,7 +35,8 @@
 
 /* Die Navigation bleibt vorn liegen, während die Seiten darunter wechseln */
 :root:active-view-transition-type(detail-open, detail-close) .nav-bar { view-transition-name: nav-bar; }
-::view-transition-group(nav-bar) { z-index: 2; border-radius: 999px; }
+/* Gleicher Weichzeichner wie .liquid: In der Aufnahme fehlt der eigene Hintergrund der Leiste */
+::view-transition-group(nav-bar) { z-index: 2; border-radius: 999px; -webkit-backdrop-filter: blur(7px) saturate(180%); backdrop-filter: blur(7px) saturate(180%); }
 
 /* Nach der Landung: Karten unter der ersten steigen nacheinander nach oben */
 .cascade > .card ~ * { animation: cascade .5s .1s var(--glide) backwards; }
