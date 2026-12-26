@@ -14,8 +14,10 @@ import { useProfile } from './lib/queries'
 import { ONBOARDING_FLAG } from './lib/onboarding'
 import { ConnectionBanner, ErrorBoundary, LOAD_FAILED_EVENT, NewPasswordPage } from './components/AppGuards'
 import { GoalWatcher } from './components/GoalWatcher'
+import { PageMotion } from './components/Morph'
 import { ScrollToTop } from './components/ScrollToTop'
 import { codeFromPath, forgetInvite, readInvite, rememberInvite } from './lib/invite'
+import { statusPages } from './lib/statusPages'
 import { createCalendarPusher } from './lib/calendarSync'
 import { DatenschutzPage, ImpressumPage } from './pages/LegalPage'
 
@@ -28,9 +30,9 @@ const FortschrittPage = lazy(() => import('./pages/FortschrittPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const AreaPage = lazy(() => import('./pages/AreaPage'))
 const GoalPage = lazy(() => import('./pages/GoalPage'))
-const StreakPage = lazy(() => import('./pages/StreakPage'))
-const LevelPage = lazy(() => import('./pages/LevelPage'))
-const BalancePage = lazy(() => import('./pages/BalancePage'))
+const StreakPage = lazy(statusPages.streak)
+const LevelPage = lazy(statusPages.level)
+const BalancePage = lazy(statusPages.wheel)
 const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
 const CalendarCallbackPage = lazy(() => import('./pages/CalendarCallbackPage'))
@@ -104,11 +106,11 @@ function Onboarded({ onInvite }: { onInvite: (code: string) => void }) {
         <Route path="spielen/:routineId" element={<PlayerPage />} />
         <Route path="probieren/:slug" element={<PlayerPage />} />
         <Route element={<Layout />}>
-          <Route index element={<TodayPage />} />
+          <Route index element={<PageMotion key="heute"><TodayPage /></PageMotion>} />
           <Route path="fortschritt" element={<FortschrittPage />} />
-          <Route path="fortschritt/serie" element={<StreakPage />} />
-          <Route path="fortschritt/level" element={<LevelPage />} />
-          <Route path="fortschritt/rad" element={<BalancePage />} />
+          <Route path="fortschritt/serie" element={<PageMotion key="serie"><StreakPage /></PageMotion>} />
+          <Route path="fortschritt/level" element={<PageMotion key="level"><LevelPage /></PageMotion>} />
+          <Route path="fortschritt/rad" element={<PageMotion key="rad"><BalancePage /></PageMotion>} />
           <Route path="fortschritt/bereich/:id" element={<AreaPage />} />
           <Route path="statistik" element={<Navigate to="/fortschritt?ansicht=statistik" replace />} />
           <Route path="ziele/:id" element={<GoalPage />} />

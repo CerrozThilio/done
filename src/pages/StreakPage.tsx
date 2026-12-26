@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Flame, Star } from 'lucide-react'
 import { BackLink } from '../components/BackLink'
+import { Shared } from '../components/Morph'
 import { StreakCalendar } from '../components/StreakCalendar'
 import { streakLine } from '../components/StreakCard'
 import { perfectWeeks, useActiveDays } from '../lib/history'
@@ -9,6 +11,9 @@ import { useToday } from '../lib/useToday'
 
 /** Wie public.milestone_thresholds('streak') */
 const STEPS = [3, 7, 14, 30, 50, 100, 200, 365]
+
+/** Funken über der Flamme: Abstand rechts, Flug in x und y, Start in Sekunden */
+const EMBERS = [[44, 16, -34, .46], [62, -8, -44, .54], [78, -24, -30, .5], [54, 6, -40, .74], [88, -14, -36, .68]] as const
 
 /** Hinter der Flamme: die Serie als Kalender, Rekord und der Weg zum nächsten Meilenstein */
 export default function StreakPage() {
@@ -23,7 +28,7 @@ export default function StreakPage() {
   const next = STEPS.find((t) => t > Math.max(current, longest))
 
   return (
-    <div className="space-y-5 pb-4">
+    <div className="cascade space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Deine Serie</h1>
@@ -31,9 +36,16 @@ export default function StreakPage() {
 
       <section className="card relative overflow-hidden px-5 py-6">
         <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-xp/15" />
-        <Flame aria-hidden size={92} strokeWidth={1.6} fill={current > 0 ? 'currentColor' : 'none'}
-          className={`animate-hero absolute right-5 top-6 ${current > 0 ? 'text-xp' : 'text-muted'}`} />
-        <p className="font-display text-[68px] font-semibold leading-none tracking-tight tabular-nums">{current}</p>
+        <Shared name="flame">
+          <span aria-hidden className={`absolute right-5 top-6 ${current > 0 ? 'text-xp' : 'text-muted'}`}>
+            <Flame size={92} strokeWidth={1.6} fill={current > 0 ? 'currentColor' : 'none'} className={current > 0 ? 'flame-land' : undefined} />
+          </span>
+        </Shared>
+        {current > 0 && EMBERS.map(([x, dx, dy, delay]) => (
+          <span key={x} aria-hidden className="ember absolute top-12 h-1.5 w-1.5 rounded-full bg-xp"
+            style={{ right: x, '--dx': `${dx}px`, '--dy': `${dy}px`, animationDelay: `${delay}s` } as CSSProperties} />
+        ))}
+        <p className="font-display text-[68px] font-semibold leading-none tracking-tight tabular-nums"><Shared name="streak"><span className="inline-block">{current}</span></Shared></p>
         <p className="mt-1 text-[17px] font-semibold">{current === 1 ? 'Tag' : 'Tage'} in Folge</p>
         <p className="mt-2 pr-24 text-[15px] text-muted">{streakLine(s)}</p>
         {s && !s.active_today && <Link to="/" className="btn-primary mt-4">Zu den Aufgaben von heute</Link>}
