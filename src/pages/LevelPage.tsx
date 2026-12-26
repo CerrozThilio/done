@@ -3,7 +3,8 @@ import { LevelCard } from '../components/LevelCard'
 import { DayEntries } from '../components/StreakCalendar'
 import { levelDates, useActiveDays, useDayEntries } from '../lib/history'
 import { nextTitle, titleForLevel } from '../lib/library'
-import { useTotalXP } from '../lib/queries'
+import { useUserId } from '../lib/auth'
+import { useRecentCompletions, useTotalXP } from '../lib/queries'
 import { addDays, fromDateKey, toDateKey } from '../lib/schedule'
 import { useToday } from '../lib/useToday'
 import { DIFFICULTY_LABEL, levelFromXP, XP_BY_DIFFICULTY, xpAtLevelStart, type Difficulty } from '../lib/xp'
@@ -18,6 +19,12 @@ export default function LevelPage() {
   const totalXP = total.data ?? 0
   const { level } = levelFromXP(totalXP)
   const xpOn = new Map((days.data ?? []).map((d) => [d.day, d.xp]))
+  const recent = useRecentCompletions(today)
+  const uid = useUserId()
+  // Bis die Tage frisch geladen sind, zählt der Stand von Heute: sonst springt die Zahl kurz nach dem Öffnen
+  const xpToday = recent && days.isFetching
+    ? recent.filter((c) => c.user_id === uid && c.completed_on === todayKey).reduce((s, c) => s + c.xp, 0)
+    : xpOn.get(todayKey) ?? 0
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(today, i - 6)
     return { key: toDateKey(d), label: d.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2), xp: xpOn.get(toDateKey(d)) ?? 0 }
@@ -27,13 +34,13 @@ export default function LevelPage() {
   const reached = levelDates(days.data ?? []).filter((l) => l.level <= level)
 
   return (
-    <div className="space-y-5 pb-4">
+    <div className="cascade space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Dein Level</h1>
       </header>
 
-      <LevelCard totalXP={totalXP} xpToday={xpOn.get(todayKey) ?? 0} />
+      <LevelCard totalXP={totalXP} xpToday={xpToday} landing />
 
       <section className="card">
         <h2 className="section-title mb-2">Heute gezählt</h2>

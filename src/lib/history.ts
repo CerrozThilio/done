@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useUserId } from './auth'
 import { fetchAll } from './queries'
@@ -10,21 +10,16 @@ export interface ActiveDay { day: string; xp: number; count: number }
 
 export interface DayEntry { id: string; xp: number; title: string }
 
-/** Meine aktiven Tage von Anfang an, der früheste zuerst */
-export function useActiveDays() {
-  const uid = useUserId()
-  return useQuery({
+const activeDaysQuery = (uid: string) =>
+  queryOptions({
     // Präfix "completions": wird nach jedem Abhaken automatisch neu geladen
     queryKey: ['completions', 'days', uid],
     queryFn: async () => groupDays(await fetchAll<{ completed_on: string; xp: number }>((from, to) =>
       supabase.from('task_completions').select('completed_on, xp').eq('user_id', uid).order('completed_on').order('id').range(from, to))),
   })
-}
 
-/** Was ich an einem Tag erledigt habe, mit Titeln (auch von inzwischen gelöschten Aufgaben) */
-export function useDayEntries(day: string) {
-  const uid = useUserId()
-  return useQuery({
+const dayEntriesQuery = (uid: string, day: string) =>
+  queryOptions({
     queryKey: ['completions', 'day', uid, day],
     queryFn: async () => {
       const { data, error } = await supabase.from('task_completions').select('id, xp, tasks(title)')
@@ -34,6 +29,21 @@ export function useDayEntries(day: string) {
         .map((r): DayEntry => ({ id: r.id, xp: r.xp, title: r.tasks?.title ?? 'Aufgabe' }))
     },
   })
+
+/** Meine aktiven Tage von Anfang an, der früheste zuerst */
+export const useActiveDays = () => useQuery(activeDaysQuery(useUserId()))
+
+/** Was ich an einem Tag erledigt habe, mit Titeln (auch von inzwischen gelöschten Aufgaben) */
+export const useDayEntries = (day: string) => useQuery(dayEntriesQuery(useUserId(), day))
+
+/**
+ * Daten für Level und Serie vorab holen. Während eines Übergangs lädt React nichts nach:
+ * Ohne Vorrat stünden dort erst Platzhalter und der Kalender käme spürbar später.
+ */
+export function prefetchHistory(client: QueryClient, uid: string, today: string) {
+  const quiet = { meta: { quiet: true }, staleTime: 30_000 }
+  void client.prefetchQuery({ ...activeDaysQuery(uid), ...quiet })
+  void client.prefetchQuery({ ...dayEntriesQuery(uid, today), ...quiet })
 }
 
 export function groupDays(rows: { completed_on: string; xp: number }[]): ActiveDay[] {

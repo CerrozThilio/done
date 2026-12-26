@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { ActivityRadar } from '../components/ActivityRadar'
 import { BackLink } from '../components/BackLink'
+import { Shared } from '../components/Morph'
 import { useAuth } from '../lib/auth'
 import { quietestArea, radarPoints } from '../lib/plan'
-import { useCategories, useCompletionsSince } from '../lib/queries'
+import { useCategories, useCompletionsSince, useRecentCompletions } from '../lib/queries'
 import { addDays, toDateKey } from '../lib/schedule'
 import { useToday } from '../lib/useToday'
 
@@ -18,20 +19,22 @@ export default function BalancePage() {
   const from = useMemo(() => toDateKey(addDays(today, -89)), [today])
   const [span, setSpan] = useState<(typeof SPANS)[number]>(30)
   const categories = useCategories()
-  const completions = useCompletionsSince(from)
+  const all = useCompletionsSince(from)
+  const recent = useRecentCompletions(today)
+  const completions = all.data ?? (span <= 30 ? recent : undefined)
 
   const cats = (categories.data ?? []).filter((c) => c.show_in_radar)
-  const points = radarPoints(cats, completions.data ?? [], uid, span, today)
+  const points = radarPoints(cats, completions ?? [], uid, span, today)
   const colorOf = new Map(cats.map((c) => [c.id, c.color]))
   const spanFrom = toDateKey(addDays(today, -(span - 1)))
-  const count = (id: string) => (completions.data ?? []).filter((c) => c.user_id === uid && c.category_id === id && c.completed_on >= spanFrom).length
+  const count = (id: string) => (completions ?? []).filter((c) => c.user_id === uid && c.category_id === id && c.completed_on >= spanFrom).length
   const total = points.reduce((s, p) => s + p.xp, 0)
   const max = Math.max(1, ...points.map((p) => p.xp))
   const quiet = quietestArea(points)
-  const loading = !categories.data || !completions.data
+  const loading = !categories.data || !completions
 
   return (
-    <div className="space-y-5 pb-4">
+    <div className="cascade space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Dein Rad</h1>
@@ -47,7 +50,7 @@ export default function BalancePage() {
           <section className="card">
             {points.length < 3 ? (
               <p className="py-8 text-center text-[15px] text-muted">Wähle mindestens drei Bereiche fürs Rad aus. <Link to="/fortschritt?bereiche=1" className="font-semibold text-accent">Bereiche anpassen</Link></p>
-            ) : <ActivityRadar points={points} colorOf={colorOf} />}
+            ) : <Shared name="wheel"><div><ActivityRadar points={points} colorOf={colorOf} landing /></div></Shared>}
             {total === 0 && points.length >= 3 && <p className="text-center text-[15px] text-muted">In diesem Zeitraum ist das Rad noch leer. Es füllt sich mit jeder Aufgabe, die einem Bereich zugeordnet ist.</p>}
           </section>
 

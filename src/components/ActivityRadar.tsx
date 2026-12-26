@@ -1,7 +1,7 @@
 import type { RadarPoint } from '../lib/plan'
 
 /** Das Lebensrad nach Aktivität (XP je Bereich), das kleine auf Heute in groß */
-export function ActivityRadar({ points, colorOf }: { points: RadarPoint[]; colorOf: Map<string, string> }) {
+export function ActivityRadar({ points, colorOf, landing }: { points: RadarPoint[]; colorOf: Map<string, string>; landing?: boolean }) {
   const C = 150, R = 96, n = points.length
   const max = Math.max(1, ...points.map((p) => p.xp))
   const at = (i: number, v: number) => {
@@ -21,7 +21,8 @@ export function ActivityRadar({ points, colorOf }: { points: RadarPoint[]; color
         const [tx, ty] = at(i, 1.18)
         return (
           <g key={p.id}>
-            {p.xp > 0 && <circle cx={x} cy={y} r={5} fill={colorOf.get(p.id)} stroke="var(--paper)" strokeWidth={1.5} />}
+            {p.xp > 0 && <circle cx={x} cy={y} r={5} fill={colorOf.get(p.id)} stroke="var(--paper)" strokeWidth={1.5}
+              className={landing ? 'wheel-dot' : undefined} style={landing ? { animationDelay: `${0.3 + i * 0.05}s` } : undefined} />}
             <text x={tx} y={ty} textAnchor={Math.abs(tx - C) < 8 ? 'middle' : tx > C ? 'start' : 'end'} dominantBaseline="middle" fontSize={12} fontWeight={p.xp ? 600 : 500} style={{ fill: p.xp ? 'var(--fg)' : 'var(--muted)' }}>{p.name}</text>
           </g>
         )

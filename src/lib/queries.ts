@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 import { useUserId } from './auth'
 import type { Category, Completion, Group, GroupKind, GroupMember, MyProfile, Profile, Routine, RoutineTemplate, Task, TaskSlot, Thanks } from './types'
 import type { Difficulty } from './xp'
-import type { IntervalUnit, Recurrence, SnoozeOption } from './schedule'
+import { addDays, toDateKey, type IntervalUnit, type Recurrence, type SnoozeOption } from './schedule'
 import { applyPlan, keyToday } from './dayplan'
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
@@ -63,6 +63,11 @@ export function useCompletionsSince(fromDate: string) {
       fetchAll<Completion>((from, to) =>
         supabase.from('task_completions').select('*').gte('completed_on', fromDate).order('id').range(from, to)),
   })
+}
+
+/** Die letzten 30 Tage, falls Heute sie schon geladen hat. Damit steht eine Ansicht sofort, bevor ihre eigenen Daten da sind. */
+export function useRecentCompletions(today: Date) {
+  return useQueryClient().getQueryData<Completion[]>(['completions', toDateKey(addDays(today, -30))])
 }
 
 /** Einmal-Aufgaben, die schon erledigt wurden (egal wann) */
