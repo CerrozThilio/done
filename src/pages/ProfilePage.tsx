@@ -118,7 +118,7 @@ export default function ProfilePage() {
         <button className="w-full px-4 py-3 text-center text-[15px] text-muted" onClick={onDelete} disabled={busy !== null}>{busy === 'delete' ? 'Wird gelöscht …' : 'Konto löschen'}</button>
       </div>
       <LegalLinks />
-      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.11.3</p>
+      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.12.1</p>
     </div>
   )
 }

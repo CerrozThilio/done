@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPlan, canChangeDay, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapLength, snapStart, swipeStep } from './dayplan'
+import { applyPlan, canChangeDay, clampHour, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, parseTime, planDay, slotOn, snapLength, snapStart, swipeStep } from './dayplan'
 import { quickParse } from './quickParse'
 import type { Task, TaskSlot } from './types'
 
@@ -127,5 +127,17 @@ describe('Tag wechseln durch Wischen', () => {
   it('lässt kleine und zögerliche Bewegungen liegen', () => {
     expect(swipeStep(-60, 900, 390)).toBeNull()
     expect(swipeStep(20, 20, 390)).toBeNull()
+  })
+})
+
+describe('Kalender zoomen', () => {
+  it('bleibt zwischen Tagesüberblick und Viertelstunden', () => {
+    expect(clampHour(100, 18)).toBe(100)
+    expect(clampHour(5, 18)).toBe(28)
+    expect(clampHour(999, 18)).toBe(240)
+  })
+  it('lässt spät am Abend genug Platz für zwei Finger, ohne die Normalgröße zu überschreiten', () => {
+    expect(clampHour(28, 4)).toBe(66)
+    expect(clampHour(28, 2)).toBe(88)
   })
 })

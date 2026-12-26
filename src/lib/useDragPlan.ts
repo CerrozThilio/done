@@ -35,8 +35,11 @@ export function useDragPlan({ pxPerMin, from, canDropOnDay, onDrop }: {
   // iOS beachtet preventDefault nur bei Listenern, die schon vor der Berührung da waren
   useEffect(() => {
     const block = (e: TouchEvent) => { if (active.current && e.cancelable) e.preventDefault() }
+    // Ein zweiter Finger heißt zoomen: dann wird aus dem Halten kein Ziehen mehr
+    const second = (e: TouchEvent) => { if (e.touches.length > 1 && !active.current) cleanup.current?.() }
     window.addEventListener('touchmove', block, { passive: false })
-    return () => { window.removeEventListener('touchmove', block); cleanup.current?.() }
+    window.addEventListener('touchstart', second, { passive: true })
+    return () => { window.removeEventListener('touchmove', block); window.removeEventListener('touchstart', second); cleanup.current?.() }
   }, [])
 
   /** resize: an der Unterkante gezogen ändert sich die Dauer, der Beginn bleibt stehen */
