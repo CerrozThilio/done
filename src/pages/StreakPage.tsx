@@ -13,7 +13,7 @@ import { useToday } from '../lib/useToday'
 const STEPS = [3, 7, 14, 30, 50, 100, 200, 365]
 
 /** Funken über der Flamme: Abstand rechts, Flug in x und y, Start in Sekunden */
-const EMBERS = [[44, 16, -34, .46], [62, -8, -44, .54], [78, -24, -30, .5], [54, 6, -40, .74], [88, -14, -36, .68]] as const
+const EMBERS = [[44, 16, -34, .06], [62, -8, -44, .14], [78, -24, -30, .1], [54, 6, -40, .34], [88, -14, -36, .28]] as const
 
 /** Hinter der Flamme: die Serie als Kalender, Rekord und der Weg zum nächsten Meilenstein */
 export default function StreakPage() {
@@ -28,7 +28,7 @@ export default function StreakPage() {
   const next = STEPS.find((t) => t > Math.max(current, longest))
 
   return (
-    <div className="cascade space-y-5 pb-4">
+    <div className="landing space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Deine Serie</h1>

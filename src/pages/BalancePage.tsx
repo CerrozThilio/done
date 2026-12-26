@@ -34,7 +34,7 @@ export default function BalancePage() {
   const loading = !categories.data || !completions
 
   return (
-    <div className="cascade space-y-5 pb-4">
+    <div className="landing space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Dein Rad</h1>

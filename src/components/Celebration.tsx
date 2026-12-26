@@ -128,7 +128,7 @@ function CelebrationOverlay({ item, onClose }: { item: CelebrationItem; onClose:
 
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center p-6" role="dialog" aria-modal="true" aria-label={title}>
-      <button className="animate-fade absolute inset-0 bg-black/30 backdrop-blur-[6px]" aria-label="Schließen" onClick={onClose} />
+      <button className="animate-fade absolute inset-0 bg-black/45" aria-label="Schließen" onClick={onClose} />
       <div className="glass-strong animate-celebrate relative w-full max-w-[340px] overflow-hidden rounded-[32px] px-6 pb-6 pt-8 text-center">
         <div className="relative mx-auto mb-4 h-[92px] w-[92px]">
           <span className="celebrate-ring absolute inset-0 rounded-full" style={{ borderColor: hero.color }} />
