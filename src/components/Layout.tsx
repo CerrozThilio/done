@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ChartNoAxesColumn, CircleCheckBig, Compass, Plus, UsersRound } from 'lucide-react'
+import { LiquidGlass } from './LiquidGlass'
 import { Sheet } from './Sheet'
 import { TaskForm } from './TaskForm'
 import { useAllMembers, useCategories, useGroups } from '../lib/queries'
@@ -16,17 +17,30 @@ const RIGHT = [
   { to: '/entdecken', label: 'Entdecken', icon: Compass },
 ]
 
+const TABS = [...LEFT, ...RIGHT]
+/** Welcher Tab gerade leuchtet (-1: keiner, z. B. im Profil). Unterseiten zählen zu ihrem Tab. */
+const tabIndex = (pathname: string) => TABS.findIndex((t) => pathname === t.to || (t.to !== '/' && pathname.startsWith(`${t.to}/`)))
+
 export function Ambient() {
   return <div className="ambient" aria-hidden />
 }
 
+/** Tipp auf den Tab, auf dem man schon ist: sanft nach oben. Den Wechsel auf eine andere Seite übernimmt ScrollToTop. */
+function toTop(e: MouseEvent, to: string, pathname: string) {
+  if (pathname !== to || e.metaKey || e.ctrlKey || e.shiftKey) return
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+}
+
 function Tab({ to, label, icon: Icon, end }: (typeof LEFT)[number]) {
+  const { pathname } = useLocation()
   return (
     <NavLink
       to={to}
       end={end}
+      onClick={(e) => toTop(e, to, pathname)}
       className={({ isActive }) =>
-        `tab flex flex-1 flex-col items-center justify-center rounded-full text-[10px] font-semibold ${isActive ? 'bg-fill text-accent' : 'text-fg/70'}`
+        `tab flex min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[10px] font-semibold ${isActive ? 'text-accent' : 'text-fg/80'}`
       }
     >
       <Icon size={22} strokeWidth={2} />
@@ -41,6 +55,7 @@ export function Layout() {
   // Von Anfang an bekannt, damit Änderungen gleich in einen verbundenen Kalender gehen
   useCalendarStatus()
   const compact = useCompactNav(pathname)
+  const active = tabIndex(pathname)
   const groupId = pathname.match(/^\/gruppen\/([^/]+)/)?.[1] ?? null
 
   return (
@@ -52,11 +67,16 @@ export function Layout() {
         data-compact={compact || undefined}
         aria-label="Hauptnavigation"
       >
-        <div className="nav-bar glass-strong flex items-center gap-1 rounded-full">
+        <div className="nav-bar liquid flex items-center gap-1 rounded-full">
+          <LiquidGlass />
+          <span className="nav-lens" data-tab={active} aria-hidden>
+            {/* Neuer key je Tab: Die Linse dehnt sich beim Wandern jedes Mal kurz */}
+            <span key={active} className="nav-lens-glass" />
+          </span>
           {LEFT.map((t) => <Tab key={t.to} {...t} />)}
           <button
             onClick={() => setAdding(true)}
-            className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_8px_20px_-6px_rgb(0_122_255/0.6)] active:scale-95"
+            className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full text-white active:scale-95"
             aria-label="Neue Aufgabe"
           >
             <Plus size={26} strokeWidth={2.5} />
