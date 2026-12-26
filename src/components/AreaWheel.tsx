@@ -6,7 +6,7 @@ import type { Category, Completion } from '../lib/types'
 import { radarPoints } from '../lib/plan'
 import { useToday } from '../lib/useToday'
 import { ActivityRadar } from './ActivityRadar'
-import { LevelBadge, WeekRing } from './AreaBits'
+import { AreaTiles } from './AreaTiles'
 
 export type WheelMode = 'active' | 'level' | 'feeling' | 'both'
 const MODES: { id: WheelMode; label: string }[] = [
@@ -32,7 +32,7 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, s
   const rows = visible.map((c) => {
     const s = byId.get(c.id)
     const f = feelings.get(c.id)
-    return { cat: c, state: s, level: s?.level ?? null, feeling: f ? feelingFromScore(f.score) : null }
+    return { cat: c, level: s?.level ?? null, feeling: f ? feelingFromScore(f.score) : null }
   })
 
   // Sanfte Einladung: ein Bereich, in dem die letzten 30 Tage nichts passiert ist (keine Empfehlung, nur ein Blick)
@@ -84,20 +84,7 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, s
         </>
       )}
 
-      <ul className="mt-4 divide-y divide-hairline">
-        {rows.map(({ cat, state }) => (
-          <li key={cat.id}>
-            <Link to={`/fortschritt/bereich/${cat.id}`} className="flex items-center gap-3 py-2.5 transition active:opacity-70">
-              <WeekRing count={state?.week_count ?? 0} target={state?.weekly_target ?? null} color={cat.color} size={38} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium">{cat.name}</p>
-                <LevelBadge level={state?.level ?? null} provisional={state?.provisional} color={cat.color} />
-              </div>
-              <ChevronRight size={18} className="shrink-0 text-muted" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <AreaTiles categories={visible} levels={levels} xp={new Map(points.map((p) => [p.id, p.xp]))} />
 
       {quiet && (
         <Link to={`/entdecken?bereich=${encodeURIComponent(quiet.name)}`} className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-xp/12 px-3.5 py-2.5 text-[14px]">
