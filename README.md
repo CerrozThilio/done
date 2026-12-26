@@ -7,6 +7,10 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.9.2: Bereiche auf einen Blick
+
+- **Fortschritt → Du:** Die Bereiche stehen als Kacheln zu zweit nebeneinander statt in einer langen Liste. Erst die mit eigenem Wochenziel samt Stand, dann alle anderen, jeweils nach Aktivität der letzten 30 Tage (`groupAreas` in `src/lib/areas.ts`). Stufenname und „vorläufig“ stehen auf der Bereichs-Seite
+
 ## v1.9.1: Im Kalender wischen
 
 - **Planen → Kalender:** nach links wischen zeigt den nächsten Tag, nach rechts den vorherigen (`src/lib/useSwipeDay.ts`). Scrollen und Halten-und-Ziehen bleiben unverändert

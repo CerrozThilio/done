@@ -175,6 +175,26 @@ export function quietArea(visible: Category[], completions: Completion[], userId
   return visible.find((c) => !active.has(c.id) && LIBRARY_AREAS.has(c.name))
 }
 
+export interface GoalArea { cat: Category; count: number; target: number }
+
+/**
+ * Ordnet die Bereiche für die Übersicht: mit selbst gesetztem Wochenziel zuerst, dann alle anderen.
+ * In beiden Gruppen steht vorn, wo zuletzt am meisten XP zusammenkam, bei Gleichstand gilt die eigene Reihenfolge.
+ */
+export function groupAreas(categories: Category[], levels: AreaState[], xp: Map<string, number>): { goals: GoalArea[]; others: Category[] } {
+  const byId = new Map(levels.map((l) => [l.category_id, l]))
+  const goals: GoalArea[] = []
+  const others: Category[] = []
+  for (const cat of [...categories].sort((a, b) => (xp.get(b.id) ?? 0) - (xp.get(a.id) ?? 0))) {
+    const state = byId.get(cat.id)
+    // Solange die Stufen laden, zählt das Ziel am Bereich selbst: So springt keine Kachel in die andere Gruppe
+    const target = (state ? state.weekly_target : cat.weekly_target) ?? null
+    if (target == null) others.push(cat)
+    else goals.push({ cat, count: state?.week_count ?? 0, target })
+  }
+  return { goals, others }
+}
+
 const LIBRARY_AREAS = new Set<string>(AREAS.map((a) => a.name))
 
 // Hinweis-Platz auf Heute: Gefühls-Check höchstens einmal im Monat, Einladung höchstens einmal pro Woche

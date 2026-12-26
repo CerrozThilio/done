@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { feelingFromScore, isNearLevelUp, isoWeekKey, levelName, nextStep, quietArea, scoreFromFeeling, type AreaContent, type AreaState } from './areas'
+import { feelingFromScore, groupAreas, isNearLevelUp, isoWeekKey, levelName, nextStep, quietArea, scoreFromFeeling, type AreaContent, type AreaState } from './areas'
 import type { Category, Completion } from './types'
 
 const content: AreaContent[] = [1, 2, 3, 4, 5].map((level) => ({
@@ -53,5 +53,26 @@ describe('Stufen pro Bereich', () => {
     expect(quietArea(cats, [done('a', '2026-12-10')], 'u', today)?.id).toBe('b')
     expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-11-01')], 'u', today)?.id).toBe('b')
     expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-12-01')], 'u', today)).toBeUndefined()
+  })
+})
+
+describe('Bereiche in Fortschritt', () => {
+  const cat = (id: string, weekly_target: number | null = null) => ({ id, name: id, weekly_target }) as Category
+  const cats = [cat('a'), cat('b', 3), cat('c'), cat('d', 2), cat('e')]
+  const xp = new Map([['c', 50], ['d', 80], ['b', 20]])
+
+  it('stellt Bereiche mit Wochenziel voran und sortiert nach Aktivität, sonst nach eigener Reihenfolge', () => {
+    const levels = [{ ...base, category_id: 'b', week_count: 1 }, { ...base, category_id: 'd', weekly_target: 2, week_count: 4 }]
+    const { goals, others } = groupAreas(cats, levels, xp)
+    expect(goals.map((g) => [g.cat.id, g.count, g.target])).toEqual([['d', 4, 2], ['b', 1, 3]])
+    expect(others.map((c) => c.id)).toEqual(['c', 'a', 'e'])
+  })
+
+  it('gruppiert schon richtig, während die Stufen noch laden', () => {
+    expect(groupAreas(cats, [], xp).goals.map((g) => g.cat.id)).toEqual(['d', 'b'])
+  })
+
+  it('nimmt ein gerade gelöschtes Wochenziel ernst', () => {
+    expect(groupAreas([cat('b', 3)], [{ ...base, category_id: 'b', weekly_target: null }], xp).goals).toEqual([])
   })
 })
