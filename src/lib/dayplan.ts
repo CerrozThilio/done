@@ -145,3 +145,24 @@ export function swipeStep(dx: number, ms: number, width: number): 1 | -1 | null 
   const quick = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, ms) > 0.4
   return far || quick ? (dx < 0 ? 1 : -1) : null
 }
+
+/** Höhe einer Stunde im Kalender, in Pixeln */
+export const HOUR = 88
+const HOUR_MIN = 28
+const HOUR_MAX = 240
+/** Weniger Höhe darf die Zeitleiste nicht haben, sonst passen abends keine zwei Finger mehr darauf */
+const TIMELINE_MIN = 264
+
+export function clampHour(px: number, hoursShown: number): number {
+  const min = Math.min(HOUR, Math.max(HOUR_MIN, TIMELINE_MIN / hoursShown))
+  return Math.min(HOUR_MAX, Math.max(min, px))
+}
+
+const ZOOM_KEY = 'done-kalender-zoom'
+/** Der Zoom gilt für alle Tage und bleibt auf dem Gerät */
+export function loadHour(): number {
+  try { return Number(localStorage.getItem(ZOOM_KEY)) || HOUR } catch { return HOUR }
+}
+export function saveHour(px: number) {
+  try { localStorage.setItem(ZOOM_KEY, String(Math.round(px))) } catch { /* gesperrt: gilt dann bis zum Schließen */ }
+}
