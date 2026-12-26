@@ -27,10 +27,12 @@
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.07);
 
   /* Liquid Glass (Navigation): klarer als die Karten, dafür mit heller Lichtkante */
-  --liquid-tint: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 253 249 / 0.26));
+  --liquid-tint: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.14));
+  --liquid-halo: rgb(255 255 255 / 0.95);
   --liquid-solid: #fffdf9;
   --liquid-rim: linear-gradient(155deg, #fff, rgb(255 255 255 / 0.25) 32%, rgb(255 255 255 / 0.15) 62%, rgb(255 255 255 / 0.95));
-  --liquid-depth: inset 0 0 0 0.5px rgb(0 0 0 / 0.05), inset 0 2px 5px rgb(255 255 255 / 0.7), inset 0 -5px 9px -4px rgb(60 60 90 / 0.14), 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -4px rgb(40 40 70 / 0.2);
+  --liquid-depth: inset 0 0 0 0.5px rgb(0 0 0 / 0.05), inset 0 2px 5px rgb(255 255 255 / 0.7), inset 0 -5px 9px -4px rgb(60 60 90 / 0.14);
+  --liquid-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -4px rgb(40 40 70 / 0.2);
   --lens-tint: linear-gradient(180deg, rgb(110 110 130 / 0.14), rgb(110 110 130 / 0.07));
   --lens-depth: inset 0 1px 2px rgb(40 40 70 / 0.12), inset 0 -1px 1px rgb(255 255 255 / 0.85);
 
@@ -64,10 +66,12 @@
     --glass-lo: rgb(255 255 255 / 0.04);
     --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 32px rgb(0 0 0 / 0.45);
 
-    --liquid-tint: linear-gradient(180deg, rgb(58 58 64 / 0.5), rgb(24 24 28 / 0.42));
+    --liquid-tint: linear-gradient(180deg, rgb(44 44 50 / 0.36), rgb(16 16 20 / 0.3));
+    --liquid-halo: rgb(10 10 12 / 0.85);
     --liquid-solid: #242426;
     --liquid-rim: linear-gradient(155deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 32%, rgb(255 255 255 / 0.05) 62%, rgb(255 255 255 / 0.38));
-    --liquid-depth: inset 0 2px 5px rgb(255 255 255 / 0.08), inset 0 -5px 9px -4px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -4px rgb(0 0 0 / 0.6);
+    --liquid-depth: inset 0 2px 5px rgb(255 255 255 / 0.08), inset 0 -5px 9px -4px rgb(0 0 0 / 0.4);
+    --liquid-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -4px rgb(0 0 0 / 0.6);
     --lens-tint: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.17));
     --lens-depth: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 2px rgb(0 0 0 / 0.2);
 
@@ -231,12 +235,21 @@ nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem)
   box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 -3px 6px -2px rgb(0 40 120 / .35), 0 6px 16px -6px rgb(0 122 255 / .6);
   transition: height var(--nav-ease), width var(--nav-ease), transform .15s; }
 
-/* Liquid Glass: klares Glas mit umlaufender Lichtkante. Safari kann den Hintergrund nicht per SVG-Filter
-   brechen (backdrop-filter: url()), deshalb entsteht die Tiefe aus Kante, Innenlicht und Sättigung. */
-.liquid {
-  position: relative; background: var(--liquid-tint); box-shadow: var(--liquid-depth);
-  -webkit-backdrop-filter: blur(9px) saturate(200%); backdrop-filter: blur(9px) saturate(200%);
-}
+/* Liquid Glass: Ganz unten liegt das gebrochene Abbild der Seite (lib/liquidGlass.ts), darüber ein Hauch
+   Tönung mit Innenlicht (::before), Linse und Tabs, zuoberst die umlaufende Lichtkante (::after). */
+.liquid { position: relative; isolation: isolate; box-shadow: var(--liquid-shadow); }
+.liquid::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--liquid-tint); box-shadow: var(--liquid-depth); }
+/* Bis das Abbild steht, ist die Leiste schlicht mattes Glas */
+.liquid-glass { position: absolute; inset: 0; z-index: -2; overflow: hidden; border-radius: inherit; pointer-events: none; -webkit-backdrop-filter: blur(9px) saturate(180%); backdrop-filter: blur(9px) saturate(180%); }
+.liquid-glass[data-ready] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.liquid-source { position: absolute; inset: 0; overflow: hidden; background: var(--bg); visibility: hidden; will-change: transform; }
+.liquid-source > * { position: absolute; top: 0; left: 0; right: auto; bottom: auto; z-index: auto; transform-origin: 0 0; }
+.liquid-source > .ambient { -webkit-mask-image: none; mask-image: none; }
+.liquid-page, .liquid-page * { animation: none !important; transition: none !important; view-transition-name: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Feiner Lichthof, damit Symbole und Beschriftung auch über Text lesbar bleiben */
+.liquid .tab-label { text-shadow: 0 0 2px var(--liquid-halo), 0 0 5px var(--liquid-halo), 0 0 9px var(--liquid-halo); }
+.liquid .tab > svg { filter: drop-shadow(0 0 3px var(--liquid-halo)) drop-shadow(0 0 5px var(--liquid-halo)); }
+.liquid-defs { position: absolute; height: 0; width: 0; }
 .liquid::after {
   content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
   background: var(--liquid-rim);
@@ -259,7 +272,7 @@ nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem)
 @keyframes lens { 35% { transform: scale(1.16, .9) } 72% { transform: scale(.97, 1.04) } }
 /* Wer in den Systemeinstellungen weniger Transparenz oder mehr Kontrast wählt, bekommt eine deckende Leiste */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .liquid { background: var(--liquid-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .liquid::before { background: var(--liquid-solid); }
 }
 .is-dragging nav { opacity: 0; pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
