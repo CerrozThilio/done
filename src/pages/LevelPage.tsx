@@ -34,7 +34,7 @@ export default function LevelPage() {
   const reached = levelDates(days.data ?? []).filter((l) => l.level <= level)
 
   return (
-    <div className="cascade space-y-5 pb-4">
+    <div className="landing space-y-5 pb-4">
       <header className="pt-2">
         <BackLink />
         <h1 className="large-title mt-2">Dein Level</h1>

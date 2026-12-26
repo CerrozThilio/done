@@ -38,14 +38,16 @@
 /* Gleicher Weichzeichner wie .liquid: In der Aufnahme fehlt der eigene Hintergrund der Leiste */
 ::view-transition-group(nav-bar) { z-index: 2; border-radius: 999px; -webkit-backdrop-filter: blur(7px) saturate(180%); backdrop-filter: blur(7px) saturate(180%); }
 
-/* Nach der Landung: Karten unter der ersten steigen nacheinander nach oben */
-.cascade > .card ~ * { animation: cascade .5s .1s var(--glide) backwards; }
-.cascade > .card ~ * ~ * { animation-delay: .17s; }
-.cascade > .card ~ * ~ * ~ * { animation-delay: .24s; }
-@keyframes cascade { from { opacity: 0; transform: translateY(26px) } }
+/* Navigation und Hintergrund sehen vorher und nachher gleich aus, Überblenden wäre nur Rechenarbeit */
+::view-transition-old(nav-bar), :root:active-view-transition-type(detail-open, detail-close)::view-transition-old(root) { display: none; }
+::view-transition-new(nav-bar) { animation: none; }
+
+/* Erst landen, dann leben: Solange die Seite fliegt, warten Balken, Ring, Flamme und Punkte auf ihrem ersten Bild.
+   Bewegt sich etwas innerhalb der fliegenden Seite, muss das iPhone sie bei jedem Bild komplett neu zeichnen. */
+:root:active-view-transition-type(detail-open) .landing * { animation-play-state: paused; }
 
 /* Die Flamme lodert beim Ankommen kurz auf und sprüht Funken */
-.flame-land { transform-origin: 50% 90%; animation: flame-land .8s .36s ease-out; }
+.flame-land { transform-origin: 50% 90%; animation: flame-land .8s ease-out; }
 @keyframes flame-land {
   0%, 100% { transform: none }
   22% { transform: scale(1.06, 1.16) rotate(-4deg) }
@@ -55,8 +57,8 @@
 .ember { opacity: 0; animation: ember .9s ease-out; }
 @keyframes ember { 0% { opacity: 0; transform: none } 20% { opacity: 1 } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3) } }
 
-/* Der Ring schickt eine Welle los, sobald er angekommen ist */
-.ring-land { opacity: 0; animation: ring-land .8s .38s var(--glide); }
+/* Der Ring schickt eine Welle los, sobald er angekommen ist. Die Mini-Verzögerung hält ihn bis dahin unsichtbar. */
+.ring-land { opacity: 0; animation: ring-land .8s .02s var(--glide); }
 @keyframes ring-land { 0% { opacity: .5; transform: scale(.9) } 100% { opacity: 0; transform: scale(1.45) } }
 
 /* Die Punkte am Rad ploppen reihum auf */
@@ -64,5 +66,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .cascade > *, .flame-land, .ember, .ring-land, .wheel-dot { animation: none !important; }
+  .flame-land, .ember, .ring-land, .wheel-dot { animation: none !important; }
 }

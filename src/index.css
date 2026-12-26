@@ -20,7 +20,7 @@
   --danger: #ff3b30;
 
   --glass-bg: rgb(255 253 249 / 0.7);
-  --glass-bg-strong: rgb(255 253 249 / 0.86);
+  --glass-bg-strong: #faf8f4;
   --glass-border: rgb(255 255 255 / 0.7);
   --glass-hi: rgb(255 255 255 / 0.9);
   --glass-lo: rgb(255 255 255 / 0.25);
@@ -60,7 +60,7 @@
     --danger: #ff453a;
 
     --glass-bg: rgb(28 28 30 / 0.55);
-    --glass-bg-strong: rgb(36 36 38 / 0.82);
+    --glass-bg-strong: #242426;
     --glass-border: rgb(255 255 255 / 0.12);
     --glass-hi: rgb(255 255 255 / 0.16);
     --glass-lo: rgb(255 255 255 / 0.04);
@@ -100,6 +100,7 @@
 
 html, body, #root { min-height: 100%; }
 body {
+  position: relative; min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
@@ -107,34 +108,36 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Weicher, farbiger Hintergrund: Glas braucht etwas, das es brechen kann */
+/* Weicher, farbiger Hintergrund. Er liegt auf der Seite und scrollt mit: Stünde er fest hinter dem Inhalt, müsste
+   der Browser beim Scrollen beides in jedem Bild neu zusammensetzen. Aus demselben Grund ohne mask und opacity.
+   Die vier Farbflecken wiederholen sich alle 84rem. Die Kachel beginnt 18rem über der Seite, so liegt jeder Fleck
+   ganz in ihr und es gibt keine Naht (Höhe in der Kachel = Höhe auf der Seite + 18rem).
+   Die oberste Schicht blendet oben in die Grundfarbe aus: Die iPhone-Statusleiste trägt theme-color (= --bg),
+   so gibt es unter der Notch keine harte Kante. */
 .ambient {
-  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  --veil: 15%;
   background:
-    radial-gradient(40rem 30rem at 0% 0%, var(--blob-1), transparent 60%),
-    radial-gradient(36rem 28rem at 100% 15%, var(--blob-3), transparent 60%),
-    radial-gradient(40rem 30rem at 10% 70%, var(--blob-2), transparent 60%),
-    radial-gradient(34rem 26rem at 95% 95%, var(--blob-4), transparent 60%),
+    linear-gradient(to bottom, var(--bg) env(safe-area-inset-top), transparent) no-repeat 0 0 / 100% calc(env(safe-area-inset-top) + 9rem),
+    radial-gradient(40rem 30rem at 0% 18rem, color-mix(in srgb, var(--bg) var(--veil), var(--blob-1)), transparent 60%) 0 -18rem / 100% 84rem,
+    radial-gradient(36rem 28rem at 100% 26rem, color-mix(in srgb, var(--bg) var(--veil), var(--blob-3)), transparent 60%) 0 -18rem / 100% 84rem,
+    radial-gradient(40rem 30rem at 10% 55rem, color-mix(in srgb, var(--bg) var(--veil), var(--blob-2)), transparent 60%) 0 -18rem / 100% 84rem,
+    radial-gradient(34rem 26rem at 95% 68rem, color-mix(in srgb, var(--bg) var(--veil), var(--blob-4)), transparent 60%) 0 -18rem / 100% 84rem,
     var(--bg);
-  opacity: 0.85;
-  /* Oben weich in die Grundfarbe auslaufen: Die iPhone-Statusleiste trägt theme-color (= --bg),
-     so gibt es unter der Notch keine harte Kante zwischen Leiste und Farbverlauf */
-  -webkit-mask-image: linear-gradient(to bottom, transparent env(safe-area-inset-top), #000 calc(env(safe-area-inset-top) + 9rem));
-  mask-image: linear-gradient(to bottom, transparent env(safe-area-inset-top), #000 calc(env(safe-area-inset-top) + 9rem));
 }
 
-/* Glas-Material: Unschärfe + Sättigung + Lichtkante oben, Schatten unten */
+/* Glas-Material: durchscheinende Fläche, Lichtkante oben, Schatten unten.
+   Bewusst ohne backdrop-filter: Hinter den Karten liegt nur der weiche Farbverlauf, da ist nichts zu verwischen.
+   Auf dem iPhone kostet aber jede Karte mit Weichzeichner bei jedem Bild Zeit, Scrollen und Übergänge ruckelten.
+   Den Weichzeichner bekommt nur, was über Inhalt schwebt: die Navigation (.liquid). */
 @utility glass {
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
   border: 0.5px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), var(--glass-shadow);
 }
+/* Für Flächen über Inhalt (Blätter, Meldungen): deckend statt weichgezeichnet */
 @utility glass-strong {
   background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(40px) saturate(190%);
-  backdrop-filter: blur(40px) saturate(190%);
   border: 0.5px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
 }
@@ -219,25 +222,27 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 /* Kalender: gedrückt halten soll greifen, nicht Text markieren oder das Kontextmenü öffnen */
 .grab { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Beim Ziehen ist die Zeitleiste bis zum unteren Rand frei */
-nav { --pad: 6px; --plus: 52px; --nav-ease: .32s cubic-bezier(.3,.9,.3,1); width: min(100% - 1.5rem, 28rem); transition: opacity .2s, width var(--nav-ease); }
-/* Beim Runterscrollen macht die Navigation Platz: schmaler, flacher, nur Symbole (Tippfläche bleibt 44 px hoch) */
-nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem); }
-.nav-bar { padding: var(--pad); transition: padding var(--nav-ease); }
+nav { --pad: 6px; --plus: 52px; --nav-ease: .32s cubic-bezier(.3,.9,.3,1); width: min(100% - 1.5rem, 28rem); transition: opacity .2s; }
+/* Beim Runterscrollen macht die Navigation Platz: Die ganze Leiste schrumpft, nur die Symbole bleiben (gleich groß).
+   Nur über transform und opacity: Breite oder Höhe zu animieren hieße, mitten im Scrollen jedes Bild neu zu zeichnen. */
+.nav-bar { --small: .81; padding: var(--pad); transform-origin: 50% 100%; transition: transform var(--nav-ease); }
+[data-compact] .nav-bar { transform: scale(var(--small)); }
 /* Eine Berührung auf der Leiste ist immer ein Tipp: Sie scrollt nicht und zoomt nicht */
 .nav-bar { touch-action: none; }
 /* Tippfläche reicht über den Rand der Leiste hinaus und schließt die Lücken zwischen den Tabs */
 .tab::before, .nav-plus::before { content: ""; position: absolute; inset: -10px -2px; }
-.tab { position: relative; height: 52px; transition: height var(--nav-ease), color .2s; }
-.tab > svg { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
-.tab:active > svg { transform: scale(.86); }
-[data-compact] .tab { height: 44px; }
-.tab-label { height: 15px; margin-top: 2px; line-height: 15px; white-space: nowrap; transition: height var(--nav-ease), margin var(--nav-ease), opacity .18s; }
-[data-compact] .tab-label { height: 0; margin-top: 0; opacity: 0; }
+.tab { position: relative; height: 52px; transition: color .2s; }
+.tab > svg { transition: scale .35s cubic-bezier(.3,1.6,.5,1), transform var(--nav-ease); }
+.tab:active > svg { scale: .86; }
+/* Halbe Höhe der Beschriftung nach unten, dann sitzt das Symbol in der Mitte */
+[data-compact] .tab > svg { transform: translateY(8.5px) scale(calc(1 / var(--small))); }
+.tab-label { height: 15px; margin-top: 2px; line-height: 15px; white-space: nowrap; transition: opacity .18s; }
+[data-compact] .tab-label { opacity: 0; }
 .nav-plus {
   position: relative; height: var(--plus); width: var(--plus);
   background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / .34), transparent 60%), var(--accent);
   box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 -3px 6px -2px rgb(0 40 120 / .35), 0 6px 16px -6px rgb(0 122 255 / .6);
-  transition: height var(--nav-ease), width var(--nav-ease), transform .15s; }
+  transition: scale .15s; }
 
 /* Liquid Glass: klares Glas mit umlaufender Lichtkante, dahinter nur der Weichzeichner des Browsers.
    Echte Verkrümmung bitte nicht wieder über SVG-Filter auf einem Abbild der Seite bauen: Auf dem iPhone
@@ -260,12 +265,13 @@ nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem)
 .nav-lens {
   --tab: calc((100% - 2 * var(--pad) - var(--plus) - 24px) / 4);
   position: absolute; top: var(--pad); bottom: var(--pad); left: var(--pad); width: var(--tab); pointer-events: none;
-  transition: left .42s cubic-bezier(.3,1.2,.4,1), width var(--nav-ease), top var(--nav-ease), bottom var(--nav-ease), opacity .2s;
+  transition: transform .42s cubic-bezier(.3,1.2,.4,1), opacity .2s;
 }
 .nav-lens[data-tab="-1"] { opacity: 0; }
-.nav-lens[data-tab="1"] { left: calc(var(--pad) + var(--tab) + 4px); }
-.nav-lens[data-tab="2"] { left: calc(var(--pad) + 2 * var(--tab) + var(--plus) + 20px); }
-.nav-lens[data-tab="3"] { left: calc(var(--pad) + 3 * var(--tab) + var(--plus) + 24px); }
+/* translate-Prozente zählen von der Linse selbst, also genau eine Tab-Breite */
+.nav-lens[data-tab="1"] { transform: translateX(calc(100% + 4px)); }
+.nav-lens[data-tab="2"] { transform: translateX(calc(200% + var(--plus) + 20px)); }
+.nav-lens[data-tab="3"] { transform: translateX(calc(300% + var(--plus) + 24px)); }
 .nav-lens-glass { position: absolute; inset: 0; border-radius: 999px; background: var(--lens-tint); box-shadow: var(--lens-depth); animation: lens .42s ease-out; }
 @keyframes lens { 35% { transform: scale(1.16, .9) } 72% { transform: scale(.97, 1.04) } }
 /* Wer in den Systemeinstellungen weniger Transparenz oder mehr Kontrast wählt, bekommt eine deckende Leiste */

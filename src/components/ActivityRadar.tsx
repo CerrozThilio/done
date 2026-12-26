@@ -22,7 +22,7 @@ export function ActivityRadar({ points, colorOf, landing }: { points: RadarPoint
         return (
           <g key={p.id}>
             {p.xp > 0 && <circle cx={x} cy={y} r={5} fill={colorOf.get(p.id)} stroke="var(--paper)" strokeWidth={1.5}
-              className={landing ? 'wheel-dot' : undefined} style={landing ? { animationDelay: `${0.3 + i * 0.05}s` } : undefined} />}
+              className={landing ? 'wheel-dot' : undefined} style={landing ? { animationDelay: `${i * 0.05}s` } : undefined} />}
             <text x={tx} y={ty} textAnchor={Math.abs(tx - C) < 8 ? 'middle' : tx > C ? 'start' : 'end'} dominantBaseline="middle" fontSize={12} fontWeight={p.xp ? 600 : 500} style={{ fill: p.xp ? 'var(--fg)' : 'var(--muted)' }}>{p.name}</text>
           </g>
         )

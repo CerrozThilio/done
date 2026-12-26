@@ -172,7 +172,7 @@ export function DayCalendar() {
   return (
     <div>
       <div ref={sentinel} aria-hidden className="h-px" />
-      <div ref={header} className={`sticky top-0 z-30 -mx-4 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.25rem)] ${stuck ? 'bg-bg/90 shadow-[0_8px_16px_-14px_rgb(0_0_0/0.5)] backdrop-blur-xl' : ''}`}>
+      <div ref={header} className={`sticky top-0 z-30 -mx-4 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.25rem)] ${stuck ? 'bg-bg/97 shadow-[0_8px_16px_-14px_rgb(0_0_0/0.5)]' : ''}`}>
         <div ref={days} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" role="group" aria-label="Tag wählen">
           {strip.map(({ key, date, busy }) => {
             const on = key === day

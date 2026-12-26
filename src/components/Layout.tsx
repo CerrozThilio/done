@@ -55,38 +55,46 @@ export function Layout() {
   const { pathname } = useLocation()
   // Von Anfang an bekannt, damit Änderungen gleich in einen verbundenen Kalender gehen
   useCalendarStatus()
-  const compact = useCompactNav(pathname)
-  const active = tabIndex(pathname)
   const groupId = pathname.match(/^\/gruppen\/([^/]+)/)?.[1] ?? null
 
   return (
     <div className="mx-auto min-h-full max-w-lg px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[calc(env(safe-area-inset-top)+0.5rem)]">
       <Ambient />
       <main id="main"><Outlet /></main>
-      <nav
-        className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto"
-        data-compact={compact || undefined}
-        aria-label="Hauptnavigation"
-      >
-        <div className="nav-bar liquid flex items-center gap-1 rounded-full">
-          <span className="nav-lens" data-tab={active} aria-hidden>
-            {/* Neuer key je Tab: Die Linse dehnt sich beim Wandern jedes Mal kurz */}
-            <span key={active} className="nav-lens-glass" />
-          </span>
-          {LEFT.map((t) => <Tab key={t.to} {...t} />)}
-          <button
-            onClick={() => setAdding(true)}
-            {...directTap}
-            className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full text-white active:scale-95"
-            aria-label="Neue Aufgabe"
-          >
-            <Plus size={26} strokeWidth={2.5} />
-          </button>
-          {RIGHT.map((t) => <Tab key={t.to} {...t} />)}
-        </div>
-      </nav>
+      <NavBar onAdd={() => setAdding(true)} />
       <QuickAdd open={adding} groupId={groupId} onClose={() => setAdding(false)} />
     </div>
+  )
+}
+
+/** Eigene Komponente, damit beim Scrollen nur die Leiste neu rechnet und nicht die ganze Seite */
+function NavBar({ onAdd }: { onAdd: () => void }) {
+  const { pathname } = useLocation()
+  const compact = useCompactNav(pathname)
+  const active = tabIndex(pathname)
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto"
+      data-compact={compact || undefined}
+      aria-label="Hauptnavigation"
+    >
+      <div className="nav-bar liquid flex items-center gap-1 rounded-full">
+        <span className="nav-lens" data-tab={active} aria-hidden>
+          {/* Neuer key je Tab: Die Linse dehnt sich beim Wandern jedes Mal kurz */}
+          <span key={active} className="nav-lens-glass" />
+        </span>
+        {LEFT.map((t) => <Tab key={t.to} {...t} />)}
+        <button
+          onClick={onAdd}
+          {...directTap}
+          className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full text-white active:scale-95"
+          aria-label="Neue Aufgabe"
+        >
+          <Plus size={26} strokeWidth={2.5} />
+        </button>
+        {RIGHT.map((t) => <Tab key={t.to} {...t} />)}
+      </div>
+    </nav>
   )
 }
 
