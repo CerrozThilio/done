@@ -223,6 +223,10 @@ nav { --pad: 6px; --plus: 52px; --nav-ease: .32s cubic-bezier(.3,.9,.3,1); width
 /* Beim Runterscrollen macht die Navigation Platz: schmaler, flacher, nur Symbole (Tippfläche bleibt 44 px hoch) */
 nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem); }
 .nav-bar { padding: var(--pad); transition: padding var(--nav-ease); }
+/* Eine Berührung auf der Leiste ist immer ein Tipp: Sie scrollt nicht und zoomt nicht */
+.nav-bar { touch-action: none; }
+/* Tippfläche reicht über den Rand der Leiste hinaus und schließt die Lücken zwischen den Tabs */
+.tab::before, .nav-plus::before { content: ""; position: absolute; inset: -10px -2px; }
 .tab { position: relative; height: 52px; transition: height var(--nav-ease), color .2s; }
 .tab > svg { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
 .tab:active > svg { transform: scale(.86); }
