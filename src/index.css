@@ -235,21 +235,15 @@ nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem)
   box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 -3px 6px -2px rgb(0 40 120 / .35), 0 6px 16px -6px rgb(0 122 255 / .6);
   transition: height var(--nav-ease), width var(--nav-ease), transform .15s; }
 
-/* Liquid Glass: Ganz unten liegt das gebrochene Abbild der Seite (lib/liquidGlass.ts), darüber ein Hauch
-   Tönung mit Innenlicht (::before), Linse und Tabs, zuoberst die umlaufende Lichtkante (::after). */
-.liquid { position: relative; isolation: isolate; box-shadow: var(--liquid-shadow); }
-.liquid::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--liquid-tint); box-shadow: var(--liquid-depth); }
-/* Bis das Abbild steht, ist die Leiste schlicht mattes Glas */
-.liquid-glass { position: absolute; inset: 0; z-index: -2; overflow: hidden; border-radius: inherit; pointer-events: none; -webkit-backdrop-filter: blur(9px) saturate(180%); backdrop-filter: blur(9px) saturate(180%); }
-.liquid-glass[data-ready] { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.liquid-source { position: absolute; inset: 0; overflow: hidden; background: var(--bg); visibility: hidden; will-change: transform; }
-.liquid-source > * { position: absolute; top: 0; left: 0; right: auto; bottom: auto; z-index: auto; transform-origin: 0 0; }
-.liquid-source > .ambient { -webkit-mask-image: none; mask-image: none; }
-.liquid-page, .liquid-page * { animation: none !important; transition: none !important; view-transition-name: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-/* Feiner Lichthof, damit Symbole und Beschriftung auch über Text lesbar bleiben */
+/* Liquid Glass: klares Glas mit umlaufender Lichtkante, dahinter nur der Weichzeichner des Browsers.
+   Echte Verkrümmung bitte nicht wieder über SVG-Filter auf einem Abbild der Seite bauen: Auf dem iPhone
+   ruckelte das beim Scrollen und zeigte Farbstreifen am Rand (v1.11). */
+.liquid {
+  position: relative; background: var(--liquid-tint); box-shadow: var(--liquid-depth), var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(7px) saturate(180%); backdrop-filter: blur(7px) saturate(180%);
+}
+/* Feiner Lichthof, damit die Beschriftung auch über Text lesbar bleibt */
 .liquid .tab-label { text-shadow: 0 0 2px var(--liquid-halo), 0 0 5px var(--liquid-halo), 0 0 9px var(--liquid-halo); }
-.liquid .tab > svg { filter: drop-shadow(0 0 3px var(--liquid-halo)) drop-shadow(0 0 5px var(--liquid-halo)); }
-.liquid-defs { position: absolute; height: 0; width: 0; }
 .liquid::after {
   content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
   background: var(--liquid-rim);
@@ -272,7 +266,7 @@ nav[data-compact] { --pad: 4px; --plus: 44px; width: min(100% - 1.5rem, 18.5rem)
 @keyframes lens { 35% { transform: scale(1.16, .9) } 72% { transform: scale(.97, 1.04) } }
 /* Wer in den Systemeinstellungen weniger Transparenz oder mehr Kontrast wählt, bekommt eine deckende Leiste */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .liquid::before { background: var(--liquid-solid); }
+  .liquid { background: var(--liquid-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .is-dragging nav { opacity: 0; pointer-events: none; }
 .is-dragging, .is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
