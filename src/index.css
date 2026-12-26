@@ -9,15 +9,21 @@
   --fg: #1c1b19;
   --ink: #1c1b19;
   --paper: #fffdf9;
-  --muted: rgb(60 60 67 / 0.6);
+  --muted: rgb(60 60 67 / 0.8);
   --hairline: rgb(60 60 67 / 0.14);
   --fill: rgb(118 118 128 / 0.12);
   --fill-strong: rgb(118 118 128 / 0.2);
   --accent: #007aff;
+  /* Schrift und Flächen mit weißer Schrift sind dunkler als die Grafikfarben: kleine Schrift braucht mindestens 4,5:1 (contrast.test.ts) */
+  --accent-text: #005ec4;
+  --accent-fill: #0068d9;
   --segment-on: #ffffff;
   --positive: #34c759;
+  --positive-text: #15702f;
   --xp: #ff9500;
+  --xp-text: #9a4d00;
   --danger: #ff3b30;
+  --danger-text: #c5000f;
 
   --glass-bg: rgb(255 253 249 / 0.7);
   --glass-bg-strong: #faf8f4;
@@ -49,15 +55,20 @@
     --fg: #f5f3ee;
     --ink: #f5f3ee;
     --paper: #1c1b19;
-    --muted: rgb(235 235 245 / 0.6);
+    --muted: rgb(235 235 245 / 0.68);
     --hairline: rgb(255 255 255 / 0.12);
     --fill: rgb(118 118 128 / 0.24);
     --fill-strong: rgb(118 118 128 / 0.36);
     --accent: #0a84ff;
+    --accent-text: #5aabff;
+    --accent-fill: #0a6fdc;
     --segment-on: #636366;
     --positive: #30d158;
+    --positive-text: #30d158;
     --xp: #ff9f0a;
+    --xp-text: #ff9f0a;
     --danger: #ff453a;
+    --danger-text: #ff7b73;
 
     --glass-bg: rgb(28 28 30 / 0.55);
     --glass-bg-strong: #242426;
@@ -94,6 +105,12 @@
   --color-positive: var(--positive);
   --color-xp: var(--xp);
   --color-danger: var(--danger);
+  /* text-… und bg-accent nehmen die lesbaren Varianten, Grafiken weiter die leuchtenden */
+  --text-color-accent: var(--accent-text);
+  --text-color-positive: var(--positive-text);
+  --text-color-xp: var(--xp-text);
+  --text-color-danger: var(--danger-text);
+  --background-color-accent: var(--accent-fill);
   --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Inter", "Segoe UI", sans-serif;
 }

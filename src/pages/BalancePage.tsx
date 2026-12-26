@@ -5,7 +5,8 @@ import { ActivityRadar } from '../components/ActivityRadar'
 import { BackLink } from '../components/BackLink'
 import { Shared } from '../components/Morph'
 import { useAuth } from '../lib/auth'
-import { quietestArea, radarPoints } from '../lib/plan'
+import { useFocusAreas } from '../lib/focusAreas'
+import { hasHistory, quietestArea, radarPoints } from '../lib/plan'
 import { useCategories, useCompletionsSince, useRecentCompletions } from '../lib/queries'
 import { addDays, toDateKey } from '../lib/schedule'
 import { useToday } from '../lib/useToday'
@@ -30,7 +31,8 @@ export default function BalancePage() {
   const count = (id: string) => (completions ?? []).filter((c) => c.user_id === uid && c.category_id === id && c.completed_on >= spanFrom).length
   const total = points.reduce((s, p) => s + p.xp, 0)
   const max = Math.max(1, ...points.map((p) => p.xp))
-  const quiet = quietestArea(points)
+  const focus = useFocusAreas()
+  const quiet = hasHistory(completions ?? [], uid, today) ? quietestArea(points, focus) : null
   const loading = !categories.data || !completions
 
   return (

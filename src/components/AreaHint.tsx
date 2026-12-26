@@ -8,6 +8,8 @@ export type AreaHintKind =
   | { kind: 'near'; cat: Category; level: number; left: number }
   | { kind: 'feeling' }
   | { kind: 'quiet'; cat: Category }
+  /** Fokus-Bereich, für den noch nichts geplant ist */
+  | { kind: 'focus'; cat: Category }
 
 /** Der eine Hinweis-Platz auf Heute, für Stufen: naher Aufstieg, Gefühls-Check im Monat, sanfte Einladung pro Woche */
 export function AreaHint({ hint }: { hint: AreaHintKind }) {
@@ -28,7 +30,7 @@ export function AreaHint({ hint }: { hint: AreaHintKind }) {
   }
   const { icon, text, to, key, value } = hint.kind === 'feeling'
     ? { icon: <Smile size={18} />, text: <>Wie zufrieden bist du gerade mit deinen Bereichen?</>, to: '/fortschritt?gefuehl=1', key: FEELING_HINT_KEY, value: monthKey() }
-    : { icon: <span className="h-2.5 w-2.5 rounded-full" style={{ background: hint.cat.color }} />, text: <><b>{hint.cat.name}</b> war zuletzt eher ruhig. Vielleicht lohnt sich ein Blick?</>, to: `/entdecken?bereich=${encodeURIComponent(hint.cat.name)}`, key: QUIET_HINT_KEY, value: isoWeekKey() }
+    : { icon: <span className="h-2.5 w-2.5 rounded-full" style={{ background: hint.cat.color }} />, text: hint.kind === 'focus' ? <><b>{hint.cat.name}</b> ist dein Fokus, geplant ist dafür noch nichts. Magst du dich umsehen?</> : <><b>{hint.cat.name}</b> war zuletzt eher ruhig. Vielleicht lohnt sich ein Blick?</>, to: `/entdecken?bereich=${encodeURIComponent(hint.cat.name)}`, key: QUIET_HINT_KEY, value: isoWeekKey() }
   return (
     <div className="card flex items-center gap-3 py-3">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-accent">{icon}</span>

@@ -200,8 +200,8 @@ export interface Chance { key: 'target' | 'goal' | 'quiet' | 'undated' | 'open';
  * Wo noch Platz ist. Done ist kein Coach: Konkret wird es nur bei selbst gesetzten Zielen,
  * alles andere ist eine Einladung zum Hinsehen. Höchstens drei, von jeder Sorte eine.
  */
-export function findChances(recap: Recap, outlook: Outlook, { uid, tasks, doneOneOff, goals, categories, libraryAreas, running }: {
-  uid: string; tasks: Task[]; doneOneOff: Set<string>; goals: Goal[]; categories: Category[]; libraryAreas: Set<string>
+export function findChances(recap: Recap, outlook: Outlook, { uid, tasks, doneOneOff, goals, categories, libraryAreas, focus = [], running }: {
+  uid: string; tasks: Task[]; doneOneOff: Set<string>; goals: Goal[]; categories: Category[]; libraryAreas: Set<string>; focus?: Category[]
   /** Der Ausblick gilt der Woche, die schon läuft */
   running: boolean
 }): Chance[] {
@@ -222,7 +222,7 @@ export function findChances(recap: Recap, outlook: Outlook, { uid, tasks, doneOn
   const planned = new Set(tasks.filter((t) => t.recurrence !== 'none').map((t) => t.category_id))
   const quiet = recap.count > 0
     ? categories.filter((c) => c.show_in_radar && !c.weekly_target && !inWeek.has(c.id) && libraryAreas.has(c.name))
-        .sort((a, b) => Number(planned.has(a.id)) - Number(planned.has(b.id)))[0]
+        .sort((a, b) => Number(focus.includes(b)) - Number(focus.includes(a)) || Number(planned.has(a.id)) - Number(planned.has(b.id)))[0]
     : undefined
   if (quiet) out.push({ key: 'quiet', color: quiet.color, to: `/entdecken?bereich=${encodeURIComponent(quiet.name)}`, title: `${quiet.name} war eher ruhig`, text: 'Vielleicht lohnt sich ein Blick?' })
 

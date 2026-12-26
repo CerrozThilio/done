@@ -9,6 +9,8 @@ import { ReminderSetup } from '../components/ReminderSetup'
 import { disablePushOnThisDevice } from '../lib/push'
 import { CalendarConnect } from '../components/CalendarConnect'
 import { disconnectGoogle, useCalendarStatus } from '../lib/calendarSync'
+import { FocusSheet } from '../components/FocusSheet'
+import { useFocusAreas } from '../lib/focusAreas'
 import { LegalLinks } from './LoginPage'
 
 /** Erinnerungen dieses Geräts gehören zum Konto: beim Abmelden mit abmelden */
@@ -34,6 +36,8 @@ export default function ProfilePage() {
   const calendar = useCalendarStatus()
   const updateProfile = useUpdateProfile()
   const toast = useToast()
+  const focus = useFocusAreas()
+  const [focusOpen, setFocusOpen] = useState(false)
   const [name, setName] = useState<string | null>(null)
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
 
@@ -96,9 +100,17 @@ export default function ProfilePage() {
 
       <section>
         <h2 className="label">Lebensbereiche</h2>
-        <Link to="/fortschritt?bereiche=1" className="glass flex items-center justify-between rounded-[22px] px-4 py-3 text-[16px]">
-          Am Lebensrad anpassen <ChevronRight size={18} className="text-muted" />
-        </Link>
+        <div className="glass divide-y divide-hairline overflow-hidden rounded-[22px]">
+          <button className="flex w-full items-center gap-3 px-4 py-3 text-left text-[16px]" onClick={() => setFocusOpen(true)}>
+            <span className="shrink-0">Dein Fokus</span>
+            <span className="min-w-0 flex-1 truncate text-right text-[15px] text-muted">{focus.map((c) => c.name).join(', ') || 'Wählen'}</span>
+            <ChevronRight size={18} className="shrink-0 text-muted" />
+          </button>
+          <Link to="/fortschritt?bereiche=1" className="flex items-center justify-between px-4 py-3 text-[16px]">
+            Am Lebensrad anpassen <ChevronRight size={18} className="text-muted" />
+          </Link>
+        </div>
+        <FocusSheet open={focusOpen} onClose={() => setFocusOpen(false)} />
       </section>
 
       <section>
@@ -118,7 +130,7 @@ export default function ProfilePage() {
         <button className="w-full px-4 py-3 text-center text-[15px] text-muted" onClick={onDelete} disabled={busy !== null}>{busy === 'delete' ? 'Wird gelöscht …' : 'Konto löschen'}</button>
       </div>
       <LegalLinks />
-      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.12.1</p>
+      <p className="pb-2 text-center text-[12px] text-muted">Done · v1.14</p>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { feelingFromScore, quietArea, type AreaState, type Feeling } from '../li
 import type { Category, Completion } from '../lib/types'
 import { radarPoints } from '../lib/plan'
 import { useToday } from '../lib/useToday'
+import { useFocusAreas } from '../lib/focusAreas'
 import { ActivityRadar } from './ActivityRadar'
 import { AreaTiles } from './AreaTiles'
 
@@ -36,7 +37,7 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, s
   })
 
   // Sanfte Einladung: ein Bereich, in dem die letzten 30 Tage nichts passiert ist (keine Empfehlung, nur ein Blick)
-  const quiet = quietArea(visible, completions, userId)
+  const quiet = quietArea(visible, completions, userId, useFocusAreas(), today)
 
   const points = radarPoints(visible, completions, userId, 30, today)
   const moving = points.some((p) => p.xp > 0)
@@ -76,7 +77,7 @@ export function AreaWheel({ categories, levels, feelings, completions, userId, s
               ? rated === 0 ? 'Noch kein Bereich eingestuft. Tipp auf einen Bereich unten, um zu starten.'
                 : `${rated} von ${rows.length} Bereichen eingestuft. Graue sind noch offen.`
               : felt === 0 ? 'Noch keine Einschätzung.' : 'Wie zufrieden du bist, unabhängig von der Stufe.'}
-            {mode === 'both' && <><br /><span style={{ color: 'var(--accent)' }}>━ Stufe</span>{'  '}<span style={{ color: FEELING_COLOR }}>┅ Gefühl</span></>}
+            {mode === 'both' && <><br /><span style={{ color: 'var(--accent-text)' }}>━ Stufe</span>{'  '}<span style={{ color: FEELING_COLOR }}>┅ Gefühl</span></>}
           </p>
           {mode !== 'level' && (
             <button onClick={onFeelings} className="btn-ghost mt-3 w-full py-2.5">{felt ? 'Gefühl aktualisieren' : 'Gefühl einschätzen'}</button>
@@ -133,7 +134,7 @@ function Wheel({ rows, mode }: { rows: { cat: Category; level: number | null; fe
         const anchor = Math.abs(x - C) < 8 ? 'middle' : x > C ? 'start' : 'end'
         return (
           <text key={i} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={12} fontWeight={open ? 500 : 600}
-            style={{ fill: open ? 'var(--muted)' : 'var(--fg)', opacity: open ? 0.75 : 1 }}>
+            style={{ fill: open ? 'var(--muted)' : 'var(--fg)' }}>
             {r.cat.name}
           </text>
         )

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, ChevronRight, ExternalLink, Clock, ListPlus, Play, Repeat, Search, Target, TrendingUp, Users, X } from 'lucide-react'
-import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
+import { useAdoptTemplate, useCategories, useCompletionsSince, useGroups, useProfile, useRoutines, useRoutineTemplates, useTasks } from '../lib/queries'
 import { AREAS, areaColor, byConcern, formatMinutes, iconFor, isPlan, mix, searchTemplates } from '../lib/library'
 import { describeRecurrence } from '../lib/schedule'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
@@ -12,7 +12,9 @@ import { useToast } from '../components/Toast'
 import { friendlyError } from '../lib/errors'
 import type { RoutineTemplate } from '../lib/types'
 import { useAuth } from '../lib/auth'
-import { radarPoints } from '../lib/plan'
+import { hasHistory, quietestArea, radarPoints } from '../lib/plan'
+import { focusFirst, useFocusAreas } from '../lib/focusAreas'
+import { FocusSheet } from '../components/FocusSheet'
 import { daysForFrequency, fromDateKey, toDateKey } from '../lib/schedule'
 import { WeekdayPicker } from '../components/RhythmPicker'
 
@@ -52,8 +54,13 @@ export default function DiscoverPage() {
   const setArea = (a: string | null) => { setAreaOnly(a); setAreaKind(null); setConcern(null); setUnfolded(new Set()) }
   const uid = useAuth().session!.user.id
   const categories = useCategories()
+  const profile = useProfile()
   const since = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 30); return toDateKey(d) }, [])
   const completions = useCompletionsSince(since)
+  const focus = useFocusAreas()
+  const [focusOpen, setFocusOpen] = useState(false)
+  const inFocus = (name: string | null) => focus.some((c) => c.name === name)
+  const areas = focusFirst(AREAS, (a) => inFocus(a.name))
   const [picked, setSelected] = useState<RoutineTemplate | null>(null)
 
   // Übernommene Vorlage -> meine aktive Routine
@@ -77,16 +84,32 @@ export default function DiscoverPage() {
     : area ? areaList.filter((t) => !concern || t.goal === concern)
     : ofKind.filter(inTime)
   const overview = !searching && !area && !maxMin
-  const featured = kind === 'routine' && overview && ofKind.length ? ofKind[weekIndex(ofKind.length)] : null
+  // Die Routine der Woche kommt aus dem Fokus, wenn es einen gibt
+  const stage = ofKind.some((t) => inFocus(t.suggested_category)) ? ofKind.filter((t) => inFocus(t.suggested_category)) : ofKind
+  const featured = kind === 'routine' && overview && stage.length ? stage[weekIndex(stage.length)] : null
   const wanted = overview && kind !== 'pack' ? mix(ofKind.filter((t) => t.trend && t !== featured), 'suggested_category', 10, weekIndex()) : []
   const card = (t: RoutineTemplate) => <TemplateCard key={t.id} t={t} owned={ownedByTemplate.has(t.id)} onOpen={() => setSelected(t)} />
 
-  // Passt zu deinem Rad: der leiseste Bereich der letzten 30 Tage, für den es Routinen gibt
+  // Passt zu deinem Rad: der leiseste Bereich der letzten 30 Tage, für den es Routinen gibt. Mit Fokus führt der durch die Seite.
   const quiet = useMemo(() => {
+    if (focus.length || !hasHistory(completions.data ?? [], uid)) return null
     const pts = radarPoints(categories.data ?? [], completions.data ?? [], uid)
-    if (pts.length < 3 || pts.every((p) => p.xp === 0)) return null
+    if (!quietestArea(pts)) return null
     return [...pts].sort((a, b) => a.xp - b.xp).find((p) => all.some((t) => t.kind === 'routine' && t.suggested_category === p.name)) ?? null
-  }, [categories.data, completions.data, uid, templates.data]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [categories.data, completions.data, uid, templates.data, focus]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const areaRow = (a: (typeof AREAS)[number]) => {
+    const items = mix(list.filter((t) => t.suggested_category === a.name && t !== featured), 'goal', ROW, weekIndex())
+    return items.length > 0 && (
+      <section key={a.name}>
+        <div className="mb-2 flex items-baseline justify-between px-1">
+          <h2 className="section-title">{a.name}</h2>
+          <button className="text-[14px] font-semibold text-accent" aria-label={`Alles für ${a.name}`} onClick={() => { setArea(a.name); if (maxMin) setAreaKind('routine'); window.scrollTo({ top: 0 }) }}>Alle {all.filter((t) => t.suggested_category === a.name && inTime(t)).length}</button>
+        </div>
+        <CardRow>{items.map(card)}</CardRow>
+      </section>
+    )
+  }
 
   return (
     <div className="space-y-5">
@@ -100,6 +123,13 @@ export default function DiscoverPage() {
         <input className="input !pl-10 !pr-10" type="text" inputMode="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Was willst du erreichen?" aria-label="Entdecken durchsuchen" />
         {query && <button className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center text-muted" aria-label="Suche leeren" onClick={() => setQuery('')}><X size={17} /></button>}
       </label>
+
+      {overview && profile.data && categories.data && (
+        <button onClick={() => setFocusOpen(true)} className="flex w-full items-center gap-2 px-1 text-left text-[15px]">
+          <span className="min-w-0 flex-1 leading-snug">{focus.length ? <><span className="text-muted">Dein Fokus:</span> <span className="font-semibold">{focus.map((c) => c.name).join(', ')}</span></> : <span className="text-muted">Was ist dir gerade wichtig?</span>}</span>
+          <span className="shrink-0 font-semibold text-accent">{focus.length ? 'Ändern' : 'Fokus wählen'}</span>
+        </button>
+      )}
 
       {quiet && overview && kind === 'routine' && (
         <button onClick={() => { setKind('routine'); setArea(quiet.name) }} className="card flex w-full items-center gap-3 py-3.5 text-left transition active:scale-[0.99]">
@@ -116,7 +146,7 @@ export default function DiscoverPage() {
         <>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             <AreaChip label="Alle" active={!area} onClick={() => setArea(null)} />
-            {AREAS.filter((a) => all.some((t) => t.suggested_category === a.name)).map((a) => (
+            {areas.filter((a) => all.some((t) => t.suggested_category === a.name)).map((a) => (
               <AreaChip key={a.name} label={a.name} color={a.color} active={area === a.name} onClick={() => setArea(a.name)} />
             ))}
           </div>
@@ -161,6 +191,7 @@ export default function DiscoverPage() {
               onPlay={() => navigate(ownedByTemplate.get(featured.id) ? `/spielen/${ownedByTemplate.get(featured.id)}` : `/probieren/${featured.slug}`)} />
           )}
           {list.length === 0 && <p className="card text-[15px] leading-snug text-muted">{searching ? 'Dazu gibt es noch nichts. Bau dir deine eigene Routine oder setz dir ein Ziel.' : 'Dazu passt gerade nichts. Nimm einen Filter heraus.'}</p>}
+          {!area && !searching && kind !== 'pack' && areas.filter((a) => inFocus(a.name)).map(areaRow)}
           {wanted.length > 0 && (
             <section>
               <h2 className="section-title mb-2 flex items-center gap-2 px-1"><TrendingUp size={19} className="text-accent" />Viel gesucht</h2>
@@ -179,18 +210,7 @@ export default function DiscoverPage() {
                 </div>
               </section>
             )
-          }) : kind !== 'pack' && !searching ? AREAS.map((a) => {
-            const items = mix(list.filter((t) => t.suggested_category === a.name && t !== featured), 'goal', ROW, weekIndex())
-            return items.length > 0 && (
-              <section key={a.name}>
-                <div className="mb-2 flex items-baseline justify-between px-1">
-                  <h2 className="section-title">{a.name}</h2>
-                  <button className="text-[14px] font-semibold text-accent" aria-label={`Alles für ${a.name}`} onClick={() => { setArea(a.name); if (maxMin) setAreaKind('routine'); window.scrollTo({ top: 0 }) }}>Alle {all.filter((t) => t.suggested_category === a.name && inTime(t)).length}</button>
-                </div>
-                <CardRow>{items.map(card)}</CardRow>
-              </section>
-            )
-          }) : <div className="grid grid-cols-2 gap-3">{list.map(card)}</div>}
+          }) : kind !== 'pack' && !searching ? areas.filter((a) => !inFocus(a.name)).map(areaRow) : <div className="grid grid-cols-2 gap-3">{focusFirst(list, (t) => !searching && inFocus(t.suggested_category)).map(card)}</div>}
           {(kind === 'routine' || searching) && (
             <Link to="/routine/neu" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
               <ListPlus size={22} className="shrink-0 text-accent" />
@@ -201,6 +221,7 @@ export default function DiscoverPage() {
         </>
       )}
 
+      <FocusSheet open={focusOpen} onClose={() => setFocusOpen(false)} />
       <Sheet open={Boolean(selected)} onClose={closeDetail} title={!selected || kindOf(selected) === 'routine' ? 'Routine' : kindOf(selected) === 'plan' ? 'Zielplan' : 'Paket'}>
         {selected && <TemplateDetail key={selected.id} t={selected} ownedRoutineId={ownedByTemplate.get(selected.id)} onDone={closeDetail} />}
       </Sheet>

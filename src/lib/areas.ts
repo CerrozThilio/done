@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { useUserId } from './auth'
 import { toDateKey } from './schedule'
 import { AREAS } from './library'
+import { hasHistory } from './plan'
 import type { Category, Completion } from './types'
 
 /** Stufen-Namen, für alle Bereiche gleich. Die Beschreibungen je Bereich kommen aus area_level_content. */
@@ -166,13 +167,16 @@ export function isoWeekKey(d = new Date()): string {
 }
 
 
-/** Ein Bereich, in dem die letzten 30 Tage nichts erledigt wurde (nur wenn sonst etwas passiert ist) */
-export function quietArea(visible: Category[], completions: Completion[], userId: string, today = new Date()): Category | undefined {
+/**
+ * Ein Bereich, in dem die letzten 30 Tage nichts erledigt wurde (nur wenn sonst etwas passiert ist).
+ * Wer einen Fokus gewählt hat, wird nur auf diese Bereiche hingewiesen.
+ */
+export function quietArea(visible: Category[], completions: Completion[], userId: string, focus: Category[] = [], today = new Date()): Category | undefined {
+  if (!hasHistory(completions, userId, today)) return undefined
   const from = new Date(today); from.setDate(from.getDate() - 29)
   const fromKey = toDateKey(from)
   const active = new Set(completions.filter((c) => c.user_id === userId && c.completed_on >= fromKey).map((c) => c.category_id))
-  if (active.size === 0) return undefined
-  return visible.find((c) => !active.has(c.id) && LIBRARY_AREAS.has(c.name))
+  return (focus.length ? focus : visible).find((c) => !active.has(c.id) && LIBRARY_AREAS.has(c.name))
 }
 
 export interface GoalArea { cat: Category; count: number; target: number }
@@ -195,7 +199,8 @@ export function groupAreas(categories: Category[], levels: AreaState[], xp: Map<
   return { goals, others }
 }
 
-const LIBRARY_AREAS = new Set<string>(AREAS.map((a) => a.name))
+/** Bereiche, für die es Vorlagen in Entdecken gibt */
+export const LIBRARY_AREAS = new Set<string>(AREAS.map((a) => a.name))
 
 // Hinweis-Platz auf Heute: Gefühls-Check höchstens einmal im Monat, Einladung höchstens einmal pro Woche
 export const FEELING_HINT_KEY = 'done:feeling-hint'

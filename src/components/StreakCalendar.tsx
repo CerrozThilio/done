@@ -90,7 +90,7 @@ export function StreakCalendar({ days, todayKey }: { days: ActiveDay[]; todayKey
       )}
       {rest.size > 0 && (
         <p className={`mt-2 flex items-start gap-2 text-[13px] text-muted ${perfect.size ? '' : 'border-t border-hairline pt-3'}`}>
-          <Moon size={14} fill="currentColor" className="mt-0.5 shrink-0 text-xp" />Ruhetag: Ein freier Tag innerhalb von 7 Tagen gehört dazu, deine Serie läuft weiter.
+          <Moon size={14} fill="currentColor" className="mt-0.5 shrink-0 text-[var(--xp)]" />Ruhetag: Ein freier Tag innerhalb von 7 Tagen gehört dazu, deine Serie läuft weiter.
         </p>
       )}
     </section>

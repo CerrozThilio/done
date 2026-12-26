@@ -37,7 +37,7 @@ export default function StreakPage() {
       <section className="card relative overflow-hidden px-5 py-6">
         <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-xp/15" />
         <Shared name="flame">
-          <span aria-hidden className={`absolute right-5 top-6 ${current > 0 ? 'text-xp' : 'text-muted'}`}>
+          <span aria-hidden className={`absolute right-5 top-6 ${current > 0 ? 'text-[var(--xp)]' : 'text-muted'}`}>
             <Flame size={92} strokeWidth={1.6} fill={current > 0 ? 'currentColor' : 'none'} className={current > 0 ? 'flame-land' : undefined} />
           </span>
         </Shared>
@@ -76,7 +76,7 @@ export default function StreakPage() {
               <li key={t} className="flex flex-col items-center gap-1" aria-label={`${t} Tage${done ? ', erreicht' : ''}`}>
                 <span className={`relative grid h-14 w-14 place-items-center rounded-full text-[17px] font-bold tabular-nums ${done ? 'bg-xp text-[#1c1b19]' : t === next ? 'border-2 border-dashed border-xp' : 'bg-fill text-muted'}`}>
                   {t}
-                  {done && <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-[var(--paper)] text-xp"><Check size={13} strokeWidth={3.5} /></span>}
+                  {done && <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-[var(--paper)] text-[var(--xp)]"><Check size={13} strokeWidth={3.5} /></span>}
                 </span>
                 <span className="text-[12px] text-muted">Tage</span>
               </li>

@@ -7,6 +7,15 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.14: Done hört zu
+
+- **Fokus wirkt:** Die im Start gewählten Bereiche stehen auf Heute und in Entdecken vorn und entscheiden bei Gleichstand, was „Als Nächstes“ und „Jetzt dran“ ist. Hinweise auf ruhige Bereiche gelten nur noch dem Fokus. Ändern unter Entdecken oder Profil → Dein Fokus (`src/lib/focusAreas.ts`, `src/components/FocusSheet.tsx`)
+- **„Zuletzt ruhig“** sagt Done erst, wenn die erste Erledigung mindestens zwei Wochen her ist (`hasHistory()` in `src/lib/plan.ts`)
+- **Heute ohne Doppelungen:** Was auf der Karte „Als Nächstes“ steht, fehlt in der Liste darunter und lässt sich direkt auf der Karte abhaken und öffnen. „Deine Ziele“ nennt den nächsten Schritt nur, wenn er nicht schon auf Heute steht
+- **Statistik behauptet weniger:** Vergleiche nur mit einem Zeitraum, der wirklich genutzt wurde. Muster ab zehn Aufgaben an fünf Tagen, Wochentage ab zwei Wochen, und nur wenn sich etwas klar abhebt (`statsBasis()` in `src/lib/progress.ts`)
+- **Lesbarkeit:** Kleine Schrift hat hell und dunkel mindestens 4,5:1. `text-accent`, `text-xp`, `text-positive` und `text-danger` nehmen eigene Textfarben, Grafiken behalten die leuchtenden Töne (`src/lib/contrast.test.ts`). Noch offen: Schrift in oder auf Bereichsfarben
+- Keine Migration
+
 ## v1.13: Die Woche als Film
 
 - **Rückblick:** Sonntags und montags lädt Heute zu „Deine Woche als Film“ ein, sonst über Fortschritt → Wochenrückblick. Szenen im Vollbild, die von selbst weiterlaufen: Tippen oder Wischen blättert, Halten hält an (`src/pages/RecapPage.tsx`, `/rueckblick/film?woche=<Montag>`)

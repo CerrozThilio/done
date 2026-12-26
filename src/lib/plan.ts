@@ -110,10 +110,26 @@ export function radarPoints(categories: Category[], completions: Completion[], u
   return categories.filter((c) => c.show_in_radar).map((c) => ({ id: c.id, name: c.name, xp: sums.get(c.id) ?? 0 }))
 }
 
-/** Der leiseste Bereich, sobald überhaupt etwas passiert ist */
-export function quietestArea(points: RadarPoint[]): RadarPoint | null {
+/** Vorher lässt sich nicht sagen, dass ein Bereich „zuletzt ruhig“ war */
+const HISTORY_DAYS = 14
+
+/** Liegt meine erste Erledigung (der letzten 30 Tage) lange genug zurück und ist seitdem etwas passiert? */
+export function hasHistory(completions: Completion[], uid: string, now = new Date()): boolean {
+  const from = toDateKey(addDays(now, -29)), until = toDateKey(addDays(now, -(HISTORY_DAYS - 1)))
+  return completions.some((c) => c.user_id === uid && c.completed_on >= from && c.completed_on <= until)
+}
+
+/**
+ * Der leiseste Bereich, sobald überhaupt etwas passiert ist. Mit Fokus zählen nur diese Bereiche,
+ * und auch nur, wenn dort weniger los war als im Schnitt aller Bereiche.
+ */
+export function quietestArea(points: RadarPoint[], focus: { id: string }[] = []): RadarPoint | null {
   if (points.length < 3 || points.every((p) => p.xp === 0)) return null
-  return [...points].sort((a, b) => a.xp - b.xp)[0]
+  const least = (list: RadarPoint[]) => [...list].sort((a, b) => a.xp - b.xp)[0] ?? null
+  const chosen = points.filter((p) => focus.some((f) => f.id === p.id))
+  if (!chosen.length) return least(points)
+  const average = points.reduce((s, p) => s + p.xp, 0) / points.length
+  return least(chosen.filter((p) => p.xp < average))
 }
 
 /** Stand einer Gruppe heute: fällige Aufgaben, davon erledigt, und wer außer mir etwas geschafft hat */
