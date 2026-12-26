@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { CalendarDays, Clock, Lightbulb, Sprout, TrendingUp, Trophy } from 'lucide-react'
 import {
-  bestWeekday, bestWindow, changePercent, daypartTotals, KIND_STYLE, milestoneCopy, nextLabel,
-  useProgress, useStats, WEEKDAY_LONG, type Period, type Stats,
+  changePercent, daypartTotals, KIND_STYLE, milestoneCopy, nextLabel,
+  standoutWeekday, standoutWindow, statsBasis, useProgress, useStats, weekdayRows, WEEKDAY_LONG, type Period, type Stats, type StatsBasis,
 } from '../lib/progress'
+import { useAuth } from '../lib/auth'
 import { toDateKey, WEEKDAY_SHORT } from '../lib/schedule'
 import { DIFFICULTY_LABEL } from '../lib/xp'
 
@@ -24,6 +25,8 @@ export function StatsView() {
   const stats = useStats(period)
   const progress = useProgress()
   const s = stats.data
+  const joined = toDateKey(new Date(useAuth().session!.user.created_at))
+  const basis = s && statsBasis(s, joined)
 
   return (
     <div className="space-y-5">
@@ -36,11 +39,11 @@ export function StatsView() {
         ))}
       </div>
 
-      {!s ? (
+      {!s || !basis ? (
         <div className="space-y-4">{[0, 1, 2].map((i) => <div key={i} className="glass h-36 animate-pulse rounded-[22px]" />)}</div>
       ) : (
         <div className={`space-y-5 transition-opacity ${stats.isFetching ? 'opacity-70' : ''}`}>
-          <SummaryTiles s={s} streak={progress.data?.streak} />
+          <SummaryTiles s={s} basis={basis} streak={progress.data?.streak} />
           <SectionTitle>Muster</SectionTitle>
           {s.totals.tasks === 0 ? (
             <div className="card py-7 text-center">
@@ -49,16 +52,16 @@ export function StatsView() {
             </div>
           ) : (
             <>
-              <Insights s={s} />
-              <Weekdays s={s} />
-              <Hours s={s} />
-              <Areas s={s} />
+              <Insights s={s} basis={basis} />
+              {basis.weekdays && <Weekdays s={s} basis={basis} />}
+              {basis.hours ? <Hours s={s} /> : <NotYet s={s} fresh={basis.days < s.range.days || s.range.days < 30} />}
+              <Areas s={s} basis={basis} />
               <TaskTypes s={s} />
             </>
           )}
           <SectionTitle>Verlauf und Rekorde</SectionTitle>
           <Heatmap s={s} />
-          <Weekly s={s} />
+          <Weekly s={s} basis={basis} />
           <Records s={s} />
         </div>
       )}
@@ -95,12 +98,25 @@ function Delta({ now, before }: { now: number; before: number }) {
   )
 }
 
-function SummaryTiles({ s, streak }: { s: Stats; streak?: { current: number; longest: number } }) {
+/** Statt voreiliger Muster: sagen, worauf sie warten */
+function NotYet({ s, fresh }: { s: Stats; fresh: boolean }) {
+  const { tasks, active_days: days } = s.totals
+  return (
+    <Card title="Muster brauchen etwas Zeit" icon={<Clock size={18} className="text-accent" />}>
+      <p className="text-[15px] leading-snug text-muted">
+        {fresh ? 'Nach etwa zwei Wochen siehst du hier, an welchen Tagen und zu welchen Uhrzeiten dir am meisten gelingt.' : 'In diesem Zeitraum ist noch zu wenig zusammengekommen, um Tage und Uhrzeiten zu vergleichen.'}
+      </p>
+      <p className="mt-2 text-[14px] font-semibold">Bisher {fmt(tasks)} {tasks === 1 ? 'Aufgabe' : 'Aufgaben'} an {days} {days === 1 ? 'Tag' : 'Tagen'}</p>
+    </Card>
+  )
+}
+
+function SummaryTiles({ s, basis, streak }: { s: Stats; basis: StatsBasis; streak?: { current: number; longest: number } }) {
   const tiles = [
-    { label: 'Erledigt', value: fmt(s.totals.tasks), extra: <Delta now={s.totals.tasks} before={s.totals.prev_tasks} /> },
-    { label: 'XP gesammelt', value: fmt(s.totals.xp), extra: <Delta now={s.totals.xp} before={s.totals.prev_xp} />, color: 'var(--xp)' },
-    { label: 'Aktive Tage', value: `${s.totals.active_days}`, extra: <span className="text-[12px] text-muted">von {s.range.days}</span> },
-    { label: 'Serie', value: `${streak?.current ?? 0}`, extra: <span className="text-[12px] text-muted">Rekord {streak?.longest ?? 0}</span>, color: KIND_STYLE.streak.color },
+    { label: 'Erledigt', value: fmt(s.totals.tasks), extra: basis.compare && <Delta now={s.totals.tasks} before={s.totals.prev_tasks} /> },
+    { label: 'XP gesammelt', value: fmt(s.totals.xp), extra: basis.compare && <Delta now={s.totals.xp} before={s.totals.prev_xp} />, color: 'var(--xp-text)' },
+    { label: 'Aktive Tage', value: `${s.totals.active_days}`, extra: <span className="text-[12px] text-muted">von {basis.days}</span> },
+    { label: 'Serie', value: `${streak?.current ?? 0}`, extra: <span className="text-[12px] text-muted">Rekord {streak?.longest ?? 0}</span>, color: 'var(--xp-text)' },
   ]
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -115,22 +131,22 @@ function SummaryTiles({ s, streak }: { s: Stats; streak?: { current: number; lon
   )
 }
 
-function Insights({ s }: { s: Stats }) {
+function Insights({ s, basis }: { s: Stats; basis: StatsBasis }) {
   const lines: string[] = []
-  const day = bestWeekday(s.by_weekday)
-  if (day && s.totals.tasks >= 5) lines.push(`${WEEKDAY_LONG[day.dow - 1]} ist dein stärkster Tag: im Schnitt ${day.avg.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Aufgaben.`)
-  const win = bestWindow(s.by_hour)
-  if (win && s.totals.tasks >= 5) lines.push(`Am meisten schaffst du zwischen ${win.from} und ${win.to} Uhr.`)
+  const day = basis.weekdays && standoutWeekday(weekdayRows(s, basis.from))
+  if (day) lines.push(`${WEEKDAY_LONG[day.dow - 1]} ist dein stärkster Tag: im Schnitt ${day.avg.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Aufgaben.`)
+  const win = basis.hours && standoutWindow(s.by_hour)
+  if (win) lines.push(`Am meisten schaffst du zwischen ${win.from} und ${win.to} Uhr.`)
   const areas = s.by_category.filter((c) => c.xp > 0)
-  if (areas[0]) lines.push(`${areas[0].name} ist gerade dein stärkster Lebensbereich.`)
-  const rising = areas
+  if (basis.areas && areas.length > 1 && areas[0].xp > areas[1].xp) lines.push(`${areas[0].name} ist gerade dein stärkster Lebensbereich.`)
+  const rising = basis.compare && areas
     .map((c) => ({ ...c, pct: changePercent(c.xp, c.prev_xp) }))
-    .filter((c) => c.pct !== null && c.pct >= 25 && c.xp >= 50)
+    .filter((c) => c.pct !== null && c.pct >= 25 && c.xp >= 50 && c.prev_xp >= 50)
     .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))[0]
   if (rising && rising.category_id !== areas[0]?.category_id) lines.push(`Im Aufwind: ${rising.name} mit ${rising.pct} % mehr XP als im Zeitraum davor.`)
   if (!lines.length) return null
   return (
-    <Card title="Auf einen Blick" icon={<Lightbulb size={18} className="text-xp" />}>
+    <Card title="Auf einen Blick" icon={<Lightbulb size={18} className="text-[var(--xp)]" />}>
       <ul className="space-y-2.5">
         {lines.map((l) => (
           <li key={l} className="flex gap-2.5 text-[15px] leading-snug">
@@ -142,12 +158,13 @@ function Insights({ s }: { s: Stats }) {
   )
 }
 
-function Weekdays({ s }: { s: Stats }) {
-  const rows = s.by_weekday.map((d) => ({ ...d, avg: d.days ? d.tasks / d.days : 0 }))
+function Weekdays({ s, basis }: { s: Stats; basis: StatsBasis }) {
+  const counted = weekdayRows(s, basis.from)
+  const rows = counted.map((d) => ({ ...d, avg: d.days ? d.tasks / d.days : 0 }))
   const max = Math.max(...rows.map((r) => r.avg), 0.001)
-  const best = bestWeekday(s.by_weekday)
+  const best = standoutWeekday(counted)
   return (
-    <Card title="Starke Tage" icon={<CalendarDays size={18} className="text-accent" />} aside={<span className="text-[12px] text-muted">Ø Aufgaben pro Tag</span>}>
+    <Card title="Deine Wochentage" icon={<CalendarDays size={18} className="text-accent" />} aside={<span className="text-[12px] text-muted">Ø Aufgaben pro Tag</span>}>
       <div className="flex h-36 items-end gap-2">
         {rows.map((r, i) => {
           const isBest = best?.dow === r.dow
@@ -171,13 +188,13 @@ function Weekdays({ s }: { s: Stats }) {
 
 function Hours({ s }: { s: Stats }) {
   const max = Math.max(...s.by_hour.map((h) => h.tasks), 1)
-  const win = bestWindow(s.by_hour)
+  const win = standoutWindow(s.by_hour)
   const inWin = (h: number) => win && (h === win.from || h === (win.from + 1) % 24)
   const parts = daypartTotals(s.by_hour)
   const total = parts.reduce((a, p) => a + p.tasks, 0)
   const top = parts.reduce((a, b) => (b.tasks > a.tasks ? b : a), parts[0])
   return (
-    <Card title="Beste Uhrzeiten" icon={<Clock size={18} className="text-accent" />} aside={win ? <span className="text-[12px] font-semibold text-accent">{hourLabel(win.from)} – {hourLabel(win.to)}</span> : null}>
+    <Card title="Deine Uhrzeiten" icon={<Clock size={18} className="text-accent" />} aside={win ? <span className="text-[12px] font-semibold text-accent">{hourLabel(win.from)} – {hourLabel(win.to)}</span> : null}>
       <div className="flex h-24 items-end gap-[3px]">
         {s.by_hour.map((h) => (
           <div
@@ -206,19 +223,19 @@ function Hours({ s }: { s: Stats }) {
   )
 }
 
-function Areas({ s }: { s: Stats }) {
+function Areas({ s, basis }: { s: Stats; basis: StatsBasis }) {
   const active = s.by_category.filter((c) => c.xp > 0)
   const quiet = s.by_category.filter((c) => c.xp === 0)
   const max = Math.max(...active.map((c) => c.xp), 1)
   const total = active.reduce((a, c) => a + c.xp, 0)
   return (
-    <Card title="Starke Lebensbereiche" icon={<Sprout size={18} style={{ color: KIND_STYLE.area.color }} />}>
+    <Card title="Deine Lebensbereiche" icon={<Sprout size={18} style={{ color: KIND_STYLE.area.color }} />}>
       {active.length === 0 ? (
         <p className="text-[15px] text-muted">Gruppenaufgaben ohne Bereich zählen hier nicht. Ordne der Gruppe im Gruppen-Tab einen Bereich zu.</p>
       ) : (
         <ul className="space-y-3">
           {active.map((c, i) => {
-            const pct = changePercent(c.xp, c.prev_xp)
+            const pct = basis.compare && c.prev_xp >= 50 ? changePercent(c.xp, c.prev_xp) : null
             return (
               <li key={c.category_id}>
                 <div className="flex items-baseline justify-between gap-2 text-[15px]">
@@ -239,7 +256,7 @@ function Areas({ s }: { s: Stats }) {
           })}
         </ul>
       )}
-      {quiet.length > 0 && active.length > 0 && (
+      {basis.areas && quiet.length > 0 && active.length > 0 && (
         <p className="mt-4 text-[13px] text-muted">Diesmal ruhiger: {quiet.slice(0, 4).map((c) => c.name).join(', ')}{quiet.length > 4 ? ' …' : ''}</p>
       )}
     </Card>
@@ -320,7 +337,7 @@ function Heatmap({ s }: { s: Stats }) {
   }))
   const activeDays = s.daily.filter((d) => d.tasks > 0).length
   return (
-    <Card title="Aktivität" aside={<span className="text-[12px] text-muted">{activeDays} aktive Tage in 18 Wochen</span>}>
+    <Card title="Aktivität" aside={<span className="text-[12px] text-muted">{activeDays} {activeDays === 1 ? 'aktiver Tag' : 'aktive Tage'} in 18 Wochen</span>}>
       <div className="flex justify-between gap-[3px]" role="img" aria-label="Aktivität der letzten 18 Wochen">
         {weeks.map((col, i) => (
           <div key={i} className="flex flex-1 flex-col gap-[3px]">
@@ -337,7 +354,7 @@ function Heatmap({ s }: { s: Stats }) {
   )
 }
 
-function Weekly({ s }: { s: Stats }) {
+function Weekly({ s, basis }: { s: Stats; basis: StatsBasis }) {
   const max = Math.max(...s.weekly.map((w) => w.xp), 1)
   const last = s.weekly.at(-1)
   const prev = s.weekly.at(-2)
@@ -351,7 +368,7 @@ function Weekly({ s }: { s: Stats }) {
         ))}
       </div>
       <div className="mt-1.5 flex justify-between text-[11px] text-muted"><span>{fmtDate(s.weekly[0].week)}</span><span>diese Woche</span></div>
-      {last && prev && last.xp > prev.xp && prev.xp > 0 && (
+      {basis.compareWeek && last && prev && last.xp > prev.xp && prev.xp > 0 && (
         <p className="mt-3 text-[13px]"><span className="font-semibold text-positive">+{fmt(last.xp - prev.xp)} XP</span> <span className="text-muted">mehr als letzte Woche.</span></p>
       )}
     </Card>
@@ -368,7 +385,7 @@ function Records({ s }: { s: Stats }) {
   ].filter(Boolean) as { label: string; value: string; sub: string }[]
   if (!r.best_day) return null
   return (
-    <Card title="Persönliche Rekorde" icon={<Trophy size={18} className="text-xp" />}>
+    <Card title="Persönliche Rekorde" icon={<Trophy size={18} className="text-[var(--xp)]" />}>
       <div className="grid grid-cols-2 gap-2.5">
         {items.map((it) => (
           <div key={it.label} className="rounded-2xl bg-fill p-3">

@@ -243,7 +243,7 @@ export function DayCalendar() {
             ))}
             {hour >= 150 && hours.slice(0, -1).map((h) => (
               <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60 + 30, -8), height: 16 }}>
-                <span className={`w-10 shrink-0 text-right text-[11px] tabular-nums text-muted/70 ${isToday && Math.abs(h * 60 + 30 - now) * px < 13 ? 'opacity-0' : ''}`}>{formatTime(h * 60 + 30)}</span>
+                <span className={`w-10 shrink-0 text-right text-[11px] tabular-nums text-muted ${isToday && Math.abs(h * 60 + 30 - now) * px < 13 ? 'opacity-0' : ''}`}>{formatTime(h * 60 + 30)}</span>
                 <span className="flex-1 border-t border-dashed border-hairline" />
               </div>
             ))}

@@ -16,10 +16,11 @@ import { formatTime, slotElsewhere, slotOn } from '../lib/dayplan'
 import { NextMilestoneCard } from '../components/StreakCard'
 import { ReminderNudge, reminderNudgePending } from '../components/ReminderNudge'
 import { closestNext } from '../lib/progress'
-import { dayItems, isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
+import { focusFirst, useFocusAreas } from '../lib/focusAreas'
+import { dayItems, hasHistory, isMine, quietestArea, radarPoints, upcoming } from '../lib/plan'
 import type { Category, Completion, Routine, Task } from '../lib/types'
 import { XP_BY_DIFFICULTY } from '../lib/xp'
-import { contentFor, feelingHintDismissed, isNearLevelUp, quietArea, quietHintDismissed, useAreaContent, useAreaLevels, useFeelings } from '../lib/areas'
+import { contentFor, feelingHintDismissed, isNearLevelUp, LIBRARY_AREAS, quietArea, quietHintDismissed, useAreaContent, useAreaLevels, useFeelings } from '../lib/areas'
 import { BackfillSheet } from '../components/BackfillSheet'
 import { ReviewCard, ThanksCard } from '../components/TodayCards'
 import { reviewDismissed, reviewWeek } from '../lib/week'
@@ -74,10 +75,16 @@ export default function TodayPage() {
     timers.current.set(id, setTimeout(() => setSettling((s) => { const n = new Set(s); n.delete(id); return n }), 1100))
   }
 
+  // Die Sache auf der Karte „Als Nächstes“ bleibt dort, bis ihr Haken gelandet ist
+  const [held, setHeld] = useState<string | null>(null)
+
   const [editing, setEditing] = useState<Task | null>(null)
   const [creating, setCreating] = useState(false)
   const [backfill, setBackfill] = useState(false)
   const [sorting, setSorting] = useState(false)
+
+  const focusAreas = useFocusAreas()
+  const inFocusArea = (t: Task) => focusAreas.some((c) => c.id === t.category_id)
 
   const catById = new Map((categories.data ?? []).map((c) => [c.id, c]))
   const nameById = new Map((members.data ?? []).map((m) => [m.user_id, m.profiles?.display_name ?? 'Jemand']))
@@ -86,9 +93,11 @@ export default function TodayPage() {
 
   const doneIds = doneOneOff.data ?? new Set<string>()
   // Was ich für andere übernommen habe, zählt heute auch zu meinem Tag
-  const list = dayItems(tasks.data ?? [], completions.data ?? [], doneIds, today)
+  const items = dayItems(tasks.data ?? [], completions.data ?? [], doneIds, today)
     .filter((x) => isMine(x.task, uid) || x.doneToday?.user_id === uid)
     .map((x) => ({ ...x, slot: slotOn(slots, x.task, todayKey) }))
+  // Fokus-Bereiche zuerst. Das entscheidet auch mit, was „Jetzt dran“ und „Als Nächstes“ ist.
+  const list = focusFirst(items, (x) => inFocusArea(x.task))
     // Was eine Uhrzeit hat, steht in dieser Reihenfolge oben
     .sort((a, b) => (a.slot?.start_min ?? 1440) - (b.slot?.start_min ?? 1440))
     .sort((a, b) => Number(Boolean(a.doneToday) && !settling.has(a.task.id)) - Number(Boolean(b.doneToday) && !settling.has(b.task.id)))
@@ -118,8 +127,14 @@ export default function TodayPage() {
   const RANK = { hard: 0, medium: 1, easy: 2 } as const
   const bigRock = timedNow ?? [...openItems].filter((x) => !x.task.routine_id).sort((a, b) => RANK[a.task.difficulty] - RANK[b.task.difficulty])[0]
 
+  // Kurzer Tag: Was groß auf der Karte steht, steht nicht noch einmal in der Liste darunter
+  const heldRow = held && settling.has(held) ? list.find((x) => x.task.id === held) : undefined
+  const heroRow = loading || full ? undefined : heldRow ?? (!nextRoutine && bigRock && (timedNow || bigRock.task.difficulty !== 'easy') && open > 1 ? bigRock : undefined)
+  const showRoutine = Boolean(nextRoutine && !heldRow)
+  const heroId = full ? undefined : heroRow?.task.id ?? (showRoutine ? nextRoutine?.task.id : undefined)
+
   const subline = list.length === 0 ? 'Was willst du heute schaffen?'
-    : open === 0 ? 'Alles erledigt. Der Rest des Tages gehört dir.'
+    : open === 0 ? (doneByMeToday > 0 ? `${doneByMeToday} ${doneByMeToday === 1 ? 'Sache' : 'Sachen'} geschafft.` : 'Heute ist nichts mehr offen.')
     : full && doneByMeToday === 0 ? 'Eins nach dem anderen.'
     : doneByMeToday === 0 ? `${open} ${open === 1 ? 'Sache steht' : 'Sachen stehen'} heute an.`
     : doneByMeToday === 1 ? 'Der erste Haken sitzt. Weiter so.'
@@ -133,7 +148,7 @@ export default function TodayPage() {
   const doneList = list.filter((x) => x.doneToday && !settling.has(x.task.id) && !inFocus.has(x.task.id))
   // Frisch Abgehaktes aus den eingeklappten Teilen bleibt kurz dort
   const fresh = full ? openList.filter((x) => x.doneToday && !inFocus.has(x.task.id)) : []
-  const dayRows = full ? [...full.later, ...fresh.filter((x) => !isUndated(x, todayKey))] : openList
+  const dayRows = full ? [...full.later, ...fresh.filter((x) => !isUndated(x, todayKey))] : openList.filter((x) => x.task.id !== heroId)
   const undatedRows = full ? [...full.undated, ...fresh.filter((x) => isUndated(x, todayKey))] : []
   const personal = dayRows.filter((x) => !x.task.group_id)
   const groupSections = (groups.data ?? [])
@@ -141,7 +156,7 @@ export default function TodayPage() {
     .filter((s) => s.items.length > 0)
 
   const radar = radarPoints(categories.data ?? [], completions.data ?? [], uid)
-  const quiet = quietestArea(radar)
+  const quiet = hasHistory(completions.data ?? [], uid, today) ? quietestArea(radar, focusAreas) : null
   const soon = upcoming(tasks.data ?? [], uid, doneIds, today)
   const soonWeek = soon.tomorrow.length + soon.week.length
 
@@ -152,9 +167,11 @@ export default function TodayPage() {
   const recentFrom = new Date(today); recentFrom.setDate(recentFrom.getDate() - 14)
   const recentKey = toDateKey(recentFrom)
   const feelingDue = feelings.data != null && ![...feelings.data.values()].some((f) => f.rated_on >= recentKey) && !feelingHintDismissed()
-  const quietCat = quietHintDismissed() ? undefined : quietArea((categories.data ?? []).filter((c) => c.show_in_radar), completions.data ?? [], uid)
+  const quietCat = quietHintDismissed() ? undefined : quietArea((categories.data ?? []).filter((c) => c.show_in_radar), completions.data ?? [], uid, focusAreas, today)
+  const emptyFocus = quietHintDismissed() || loading ? undefined : focusAreas.find((c) => LIBRARY_AREAS.has(c.name) && !(tasks.data ?? []).some((t) => t.category_id === c.id && !doneIds.has(t.id)) && !(completions.data ?? []).some((x) => x.user_id === uid && x.category_id === c.id))
   const areaHint: AreaHintKind | null = nearCat && nearArea?.level ? { kind: 'near', cat: nearCat, level: nearArea.level + 1, left: Math.max(0, (nearArea.weekly_target ?? 0) - nearArea.week_count) }
     : feelingDue ? { kind: 'feeling' }
+    : emptyFocus ? { kind: 'focus', cat: emptyFocus }
     : quietCat ? { kind: 'quiet', cat: quietCat } : null
   // Ein Hinweis-Platz: Erinnerungen, naher Stufen-Aufstieg, fast erreichter Meilenstein, dann Gefühls-Check oder Einladung
   const hint = reminderNudgePending(profile.data?.reminder_enabled) ? 'reminder'
@@ -168,7 +185,7 @@ export default function TodayPage() {
   const showReview = Boolean(week && weekCount && reviews.data && !reviews.data.some((r) => r.week === week) && !reviewDismissed(week))
 
   /** place: außerhalb des Gruppen-Abschnitts steht die Gruppe in der Zeile */
-  function renderRow({ task, doneToday, missed, slot }: (typeof list)[number], place = false) {
+  function renderRow({ task, doneToday, missed, slot }: (typeof list)[number], place = false, big = false) {
     const cat = task.category_id ? catById.get(task.category_id) : null
     const groupName = place && task.group_id ? (groups.data ?? []).find((g) => g.id === task.group_id)?.name : undefined
     const doneByMe = doneToday?.user_id === uid
@@ -179,6 +196,7 @@ export default function TodayPage() {
         onPlay={routine ? () => navigate(`/spielen/${routine.id}`) : undefined}
         xpLabel={routine ? (doneToday ? `+${doneToday.xp}` : `bis ${routineXP(routine.routine_steps.length, routine.routine_steps.length)}`) : undefined}
         key={task.id}
+        big={big}
         task={task}
         done={Boolean(doneToday)}
         missed={missed}
@@ -187,7 +205,7 @@ export default function TodayPage() {
         context={task.step_order != null && goalById.has(task.goal_id!) ? { label: `Ziel: ${goalById.get(task.goal_id!)!.title}`, color: cat?.color ?? 'var(--accent)' } : groupName ? { label: groupName, color: cat?.color } : cat ? { label: cat.name, color: cat.color } : null}
         disabled={toggler.pending || (Boolean(doneToday) && !doneByMe)}
         onToggle={async () => {
-          if (!doneByMe) settle(task.id)
+          if (!doneByMe) { settle(task.id); if (big) setHeld(task.id) }
           const lastOne = !doneToday && (full ? finishesDay(list, task, todayKey) : open === 1 && list.length > 1)
           return toggler.toggle(task, todayKey, doneByMe, lastOne ? {
             completesDay: { tasks: list.filter((x) => x.doneToday?.user_id === uid).length + 1, xp: xpToday + XP_BY_DIFFICULTY[task.difficulty] },
@@ -204,6 +222,7 @@ export default function TodayPage() {
   const routineCard = nextRoutine?.task.routine_id ? (
     <NextRoutineCard
       routine={routineById.get(nextRoutine.task.routine_id)!}
+      note={nextRoutine.slot ? `Um ${formatTime(nextRoutine.slot.start_min!)} geplant` : nextRoutine.missed ? `Noch von ${fromDateKey(nextRoutine.missed).toLocaleDateString('de-DE', { weekday: 'long' })}` : undefined}
       category={nextRoutine.task.category_id ? catById.get(nextRoutine.task.category_id) : undefined}
       onStart={() => navigate(`/spielen/${nextRoutine.task.routine_id}`)}
     />
@@ -252,12 +271,11 @@ export default function TodayPage() {
       <ThanksCard />
       {showReview && week && <ReviewCard week={week} count={weekCount} />}
 
-      {!loading && !full && routineCard}
-      {!loading && !full && !nextRoutine && bigRock && (timedNow || bigRock.task.difficulty !== 'easy') && open > 1 && (
-        <div className="rounded-[22px] bg-[var(--paper)] px-4 py-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
-          <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</p>
-          <p className="font-display mt-0.5 break-words text-[21px] font-semibold leading-snug [overflow-wrap:anywhere]">{bigRock.task.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted">{timedNow ? `Um ${formatTime(timedNow.slot!.start_min!)} geplant` : 'Dein größter offener Brocken heute'} · +{XP_BY_DIFFICULTY[bigRock.task.difficulty]} XP</p>
+      {!loading && !full && showRoutine && routineCard}
+      {heroRow && (
+        <div className="overflow-hidden rounded-[22px] bg-[var(--paper)] pt-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-14px_rgb(0_0_0/0.2)]">
+          <h2 className="px-4 text-[12px] font-bold uppercase tracking-[0.1em] text-xp">Als Nächstes</h2>
+          {renderRow(heroRow, true, true)}
         </div>
       )}
 
@@ -319,7 +337,7 @@ export default function TodayPage() {
         )}
       </section>
 
-      {!loading && goals.data && <GoalsToday goals={goals.data} tasks={tasks.data ?? []} doneOneOff={doneIds} categories={catById} />}
+      {!loading && goals.data && <GoalsToday goals={goals.data} tasks={tasks.data ?? []} doneOneOff={doneIds} categories={catById} onToday={new Set(list.map((x) => x.task.id))} />}
 
       {!loading && (
         <Link to="/planen?ansicht=anstehend" className="card flex items-center gap-3 py-3.5 transition active:scale-[0.99]">
@@ -387,7 +405,7 @@ function othersLine(todays: Completion[], groupId: string, uid: string, names: M
   return counts.size > 1 ? `${name} und ${counts.size - 1} weitere aktiv` : `${name} hat ${top[1]} erledigt`
 }
 
-function NextRoutineCard({ routine, category, onStart }: { routine: Routine; category?: Category; onStart: () => void }) {
+function NextRoutineCard({ routine, category, note, onStart }: { routine: Routine; category?: Category; note?: string; onStart: () => void }) {
   const color = areaColor(category?.name)
   const steps = routine.routine_steps
   return (
@@ -397,7 +415,7 @@ function NextRoutineCard({ routine, category, onStart }: { routine: Routine; cat
       <p className="relative text-[12px] font-bold uppercase tracking-[0.12em]" style={{ color }}>Als Nächstes</p>
       <h2 className="font-display relative mt-1 min-w-0 pr-10 text-[28px] [overflow-wrap:anywhere] font-semibold leading-[1.1] tracking-[-0.01em]">{routine.title}</h2>
       <p className="relative mt-1 text-[14px] text-muted">
-        {steps.length} Schritte · ca. {formatMinutes(estimateMinutes(steps))} · bis zu <span className="font-semibold text-xp">{routineXP(steps.length, steps.length)} XP</span>
+        {note && `${note} · `}{steps.length} Schritte · ca. {formatMinutes(estimateMinutes(steps))} · bis zu <span className="font-semibold text-xp">{routineXP(steps.length, steps.length)} XP</span>
       </p>
       <button onClick={onStart} className="btn relative mt-4 w-full py-3.5 text-[17px] text-white shadow-[0_10px_22px_-10px_var(--c)]" style={{ background: color, ['--c' as string]: color }}>
         <Play size={17} fill="currentColor" />Starten

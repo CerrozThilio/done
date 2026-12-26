@@ -52,6 +52,11 @@ describe('radar', () => {
     expect(pts.map((p) => p.xp)).toEqual([25, 10, 0])
     expect(quietestArea(pts)?.name).toBe('C')
   })
+  it('nennt mit Fokus nur Fokus-Bereiche, und nur wenn dort wirklich weniger los war', () => {
+    const pts = radarPoints(cats, [comp('A', 25), comp('B', 10)], 'me', 30, NOW)
+    expect(quietestArea(pts, [{ id: 'B' }])?.name).toBe('B')
+    expect(quietestArea(pts, [{ id: 'A' }])).toBeNull()
+  })
   it('ohne jede XP gibt es keinen leisesten Bereich', () => {
     expect(quietestArea(radarPoints(cats, [], 'me', 30, NOW))).toBeNull()
   })

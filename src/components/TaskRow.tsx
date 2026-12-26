@@ -24,6 +24,8 @@ interface Props {
   missed?: string | null
   /** Uhrzeit, z. B. „14:00“ */
   time?: string | null
+  /** Große Darstellung für die eine Sache, die als Nächstes dran ist */
+  big?: boolean
 }
 
 // Funken rund um den Haken: 8 Richtungen, leicht versetzt
@@ -33,7 +35,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   return { dx: `${Math.cos(a) * r}px`, dy: `${Math.sin(a) * r}px`, size: i % 2 ? 4 : 5 }
 })
 
-export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel, missed, time }: Props) {
+export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, onToggle, onOpen, onPlay, xpLabel, missed, time, big }: Props) {
   // Optimistisch: der Haken erscheint sofort, nicht erst nach der Server-Antwort
   const [optimistic, setOptimistic] = useState<boolean | null>(null)
   const [burst, setBurst] = useState(0)
@@ -93,7 +95,7 @@ export function TaskRow({ task, done, doneBy, context, assigneeName, disabled, o
       </button>
       )}
       <Tag onClick={onPlay && !shown ? onPlay : onOpen} className="min-w-0 flex-1 text-left">
-        <p className="truncate text-[16px] [overflow-wrap:anywhere]">
+        <p className={`[overflow-wrap:anywhere] ${big ? 'font-display text-[21px] font-semibold leading-snug' : 'truncate text-[16px]'}`}>
           <span className={`strike ${shown ? 'strike-on text-muted' : ''}`}>{task.title}</span>
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted">

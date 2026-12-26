@@ -7,8 +7,8 @@ import { useGoals } from '../lib/goals'
 import { useToday } from '../lib/useToday'
 import { addDays, fromDateKey, isoWeekday, startOfWeek, toDateKey } from '../lib/schedule'
 import { WEEKDAY_LONG } from '../lib/progress'
-import { FEELING_FACES, FEELING_WORDS } from '../lib/areas'
-import { AREAS } from '../lib/library'
+import { FEELING_FACES, FEELING_WORDS, LIBRARY_AREAS } from '../lib/areas'
+import { useFocusAreas } from '../lib/focusAreas'
 import { weekLabel } from '../lib/week'
 import { buildOutlook, buildRecap, dayShort, findChances, goalMoves, joinNames, type Chance, type Dot, type GoalMove, type Outlook, type Recap } from '../lib/recap'
 import { AREA_LABEL, areaClusters, blob, cells, columns, heap, kindShape, type Box, type Spot } from '../lib/dots'
@@ -19,7 +19,6 @@ import { useToast } from '../components/Toast'
 import '../recap.css'
 
 const INK = '#17130e', CREAM = '#fff8ea'
-const LIBRARY_AREAS = new Set<string>(AREAS.map((a) => a.name))
 
 interface Stage { w: number; h: number; top: number; bottom: number }
 interface Scene {
@@ -58,6 +57,7 @@ export default function RecapPage() {
   const doneOneOff = useDoneOneOffIds()
   const slots = useTaskSlots()
   const reviews = useWeekReviews()
+  const focus = useFocusAreas()
 
   const loading = [completions, titles, categories, groups, members, goals, tasks, doneOneOff, slots, reviews].some((q) => q.isLoading)
   const ready = !loading && completions.data && categories.data && tasks.data && doneOneOff.data
@@ -67,9 +67,9 @@ export default function RecapPage() {
     const cats = categories.data!
     const recap = buildRecap({ week, uid, completions: completions.data!, titles: titles.data ?? new Map(), categories: cats, groups: groups.data ?? [], members: members.data ?? [] })
     const outlook = buildOutlook({ week, uid, today: todayKey, tasks: tasks.data!, completions: completions.data!, doneOneOff: doneOneOff.data!, slots: slots.data ?? [], categories: cats })
-    const chances = findChances(recap, outlook, { uid, tasks: tasks.data!, doneOneOff: doneOneOff.data!, goals: goals.data ?? [], categories: cats, libraryAreas: LIBRARY_AREAS, running: !running })
+    const chances = findChances(recap, outlook, { uid, tasks: tasks.data!, doneOneOff: doneOneOff.data!, goals: goals.data ?? [], categories: cats, libraryAreas: LIBRARY_AREAS, focus, running: !running })
     return { recap, outlook, chances, moves: goalMoves(goals.data ?? [], week) }
-  }, [ready, week, uid, running, todayKey, completions.data, titles.data, categories.data, groups.data, members.data, goals.data, tasks.data, doneOneOff.data, slots.data])
+  }, [ready, week, uid, running, todayKey, completions.data, titles.data, categories.data, groups.data, members.data, goals.data, tasks.data, doneOneOff.data, slots.data, focus])
 
   const close = () => (location.key === 'default' ? navigate('/', { replace: true }) : navigate(-1))
 

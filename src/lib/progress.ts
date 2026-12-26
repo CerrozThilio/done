@@ -211,6 +211,81 @@ export function bestWeekday(byWeekday: Stats['by_weekday']) {
   return best && best.tasks > 0 ? best : null
 }
 
+// Wie viel Verlauf es braucht, bevor Done etwas behauptet
+const MIN_TASKS = 10
+const MIN_DAYS_ACTIVE = 5
+const MIN_BEST_DAY = 3
+const MIN_BEFORE = 5
+/** So weit reichen die Tageswerte von get_stats zurück */
+const DAILY_REACH = 181
+
+const dayShift = (key: string, days: number) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + days); return toDateKey(d) }
+const daysBetween = (from: string, to: string) => Math.round((new Date(to + 'T12:00:00').getTime() - new Date(from + 'T12:00:00').getTime()) / 864e5) + 1
+
+export interface StatsBasis {
+  /** Tage im Zeitraum, seit es losging */
+  days: number
+  /** Erster gezählter Tag im Zeitraum */
+  from: string
+  /** Der Zeitraum davor taugt als Vergleich */
+  compare: boolean
+  /** Die Vorwoche war schon eine ganze */
+  compareWeek: boolean
+  weekdays: boolean
+  hours: boolean
+  areas: boolean
+}
+
+/**
+ * Was die Zahlen hergeben. joined: Tag, an dem das Konto angelegt wurde.
+ * Verglichen wird nur mit einem Zeitraum, den die Person auch wirklich mit Done verbracht hat.
+ */
+export function statsBasis(s: Stats, joined: string): StatsBasis {
+  const { from, to, days: len } = s.range
+  const first = s.daily.find((d) => d.tasks > 0)?.date ?? to
+  // Nachgetragenes kann vor dem Konto liegen
+  const start = first < joined ? first : joined
+  const begin = start > from ? start : from
+  const prevFrom = dayShift(from, -len)
+  // Konto da, aber erst mitten im Zeitraum davor richtig losgelegt: kein fairer Vergleich
+  const latest = dayShift(prevFrom, Math.floor(len / 4))
+  const lateStart = latest >= dayShift(to, -DAILY_REACH) && first > latest
+  const enough = s.totals.tasks >= MIN_TASKS && s.totals.active_days >= MIN_DAYS_ACTIVE
+  const week = s.weekly.at(-2)?.week
+  const seen = first > from ? daysBetween(first, to) : len
+  const best = bestWeekday(weekdayRows(s, begin))
+  return {
+    days: daysBetween(begin, to), from: begin,
+    compare: start <= prevFrom && !lateStart && s.totals.prev_tasks >= MIN_BEFORE,
+    compareWeek: Boolean(week && first <= week),
+    weekdays: enough && seen >= 14 && (best?.tasks ?? 0) >= MIN_BEST_DAY,
+    hours: enough && s.by_hour.reduce((n, h) => n + h.tasks, 0) >= MIN_TASKS,
+    areas: enough,
+  }
+}
+
+/** Wochentage, gezählt erst ab `from`: Tage vor dem Start sollen den Schnitt nicht drücken */
+export function weekdayRows(s: Stats, from: string): Stats['by_weekday'] {
+  const total = daysBetween(from, s.range.to)
+  const count = [0, 0, 0, 0, 0, 0, 0]
+  for (let i = 0; i < total; i++) count[isoWeekday(new Date(dayShift(from, i) + 'T12:00:00')) - 1]++
+  return s.by_weekday.map((d) => ({ ...d, days: count[d.dow - 1] }))
+}
+
+/** Der stärkste Wochentag, aber nur wenn er sich klar vom Schnitt der übrigen abhebt */
+export function standoutWeekday(rows: Stats['by_weekday']) {
+  const best = bestWeekday(rows)
+  if (!best) return null
+  const others = rows.filter((r) => r.dow !== best.dow).map((r) => (r.days ? r.tasks / r.days : 0))
+  return best.avg >= 1.25 * (others.reduce((a, b) => a + b, 0) / others.length) ? best : null
+}
+
+/** Das beste Zeitfenster, wenn dort mindestens ein Viertel aller Aufgaben liegt */
+export function standoutWindow(byHour: Stats['by_hour']) {
+  const best = bestWindow(byHour)
+  return best && best.tasks * 4 >= byHour.reduce((n, h) => n + h.tasks, 0) ? best : null
+}
+
 export function changePercent(now: number, before: number): number | null {
   if (before <= 0) return null
   return Math.round(((now - before) / before) * 100)

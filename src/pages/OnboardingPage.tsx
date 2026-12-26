@@ -18,9 +18,10 @@ import { XP_BY_DIFFICULTY } from '../lib/xp'
 import type { Category } from '../lib/types'
 import { FEELING_FACES, FEELING_WORDS, feelingFromScore, scoreFromFeeling } from '../lib/areas'
 import { FaceScale } from '../components/AreaBits'
+import { FocusGrid } from '../components/FocusSheet'
+import { MAX_FOCUS } from '../lib/focusAreas'
 
 type Step = 'welcome' | 'wheel' | 'focus' | 'goal' | 'starters' | 'first' | 'reminders'
-const MAX_FOCUS = 3
 const MAX_STARTERS = 5
 
 function Shell({ step, steps, onBack, children, footer }: {
@@ -234,28 +235,8 @@ export default function OnboardingPage({ onFinish, onInvite }: { onFinish: () =>
           <Title sub={`Wähle bis zu ${MAX_FOCUS} Bereiche.${rated ? ' Vorgeschlagen sind die, mit denen du gerade am wenigsten zufrieden bist.' : ''}`}>
             Wo willst du anfangen?
           </Title>
-          <div className="grid grid-cols-2 gap-2.5">
-            {categories.map((c) => {
-              const on = focusIds.includes(c.id)
-              return (
-                <button
-                  key={c.id}
-                  aria-pressed={on}
-                  onClick={() => {
-                    setPicked(null)
-                    setFocus(on ? focusIds.filter((x) => x !== c.id) : focusIds.length >= MAX_FOCUS ? [...focusIds.slice(1), c.id] : [...focusIds, c.id])
-                  }}
-                  className={`glass relative rounded-[18px] px-3.5 py-3 text-left transition active:scale-[0.98] ${on ? 'ring-2' : ''}`}
-                  style={on ? { ['--tw-ring-color' as string]: c.color } : undefined}
-                >
-                  <span className="block h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
-                  <span className="mt-2 block text-[16px] font-semibold leading-tight">{c.name}</span>
-                  {scores[c.id] && <span className="text-[13px] text-muted">{FEELING_FACES[feelingFromScore(scores[c.id]) - 1]} {FEELING_WORDS[feelingFromScore(scores[c.id]) - 1]}</span>}
-                  {on && <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: c.color }}><Check size={13} strokeWidth={3} /></span>}
-                </button>
-              )
-            })}
-          </div>
+          <FocusGrid categories={categories} value={focusIds} onChange={(ids) => { setPicked(null); setFocus(ids) }}
+            note={(c) => (scores[c.id] ? `${FEELING_FACES[feelingFromScore(scores[c.id]) - 1]} ${FEELING_WORDS[feelingFromScore(scores[c.id]) - 1]}` : null)} />
         </>,
         <button className="btn-primary w-full" disabled={focusIds.length === 0} onClick={next}>
           {focusIds.length === 0 ? 'Wähle mindestens einen Bereich' : 'Weiter'}

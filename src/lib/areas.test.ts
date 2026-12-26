@@ -49,10 +49,29 @@ describe('Stufen pro Bereich', () => {
     const cats = [{ id: 'a', name: 'Sport' }, { id: 'b', name: 'Freunde & Familie' }, { id: 'c', name: 'Eigenes' }] as Category[]
     const done = (category_id: string, completed_on: string) => ({ user_id: 'u', category_id, completed_on }) as Completion
     const today = new Date(2026, 11, 15)
-    expect(quietArea(cats, [], 'u', today)).toBeUndefined()
-    expect(quietArea(cats, [done('a', '2026-12-10')], 'u', today)?.id).toBe('b')
-    expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-11-01')], 'u', today)?.id).toBe('b')
-    expect(quietArea(cats, [done('a', '2026-12-10'), done('b', '2026-12-01')], 'u', today)).toBeUndefined()
+    const early = done('a', '2026-12-01')
+    expect(quietArea(cats, [], 'u', [], today)).toBeUndefined()
+    expect(quietArea(cats, [early], 'u', [], today)?.id).toBe('b')
+    expect(quietArea(cats, [early, done('b', '2026-11-01')], 'u', [], today)?.id).toBe('b')
+    expect(quietArea(cats, [early, done('b', '2026-12-01')], 'u', [], today)).toBeUndefined()
+  })
+
+  it('nennt in den ersten zwei Wochen keinen Bereich ruhig', () => {
+    const done = (completed_on: string) => ({ user_id: 'u', category_id: 'a', completed_on }) as Completion
+    const cats = [{ id: 'a', name: 'Sport' }, { id: 'b', name: 'Finanzen' }] as Category[]
+    const today = new Date(2026, 11, 15)
+    expect(quietArea(cats, [done('2026-12-15')], 'u', [], today)).toBeUndefined()
+    expect(quietArea(cats, [done('2026-12-03')], 'u', [], today)).toBeUndefined()
+    expect(quietArea(cats, [done('2026-12-02')], 'u', [], today)?.id).toBe('b')
+  })
+
+  it('weist mit Fokus nur auf Fokus-Bereiche hin', () => {
+    const cats = [{ id: 'a', name: 'Sport' }, { id: 'b', name: 'Finanzen' }, { id: 'c', name: 'Gesundheit' }] as Category[]
+    const comps = [{ user_id: 'u', category_id: 'b', completed_on: '2026-12-01' }] as Completion[]
+    const today = new Date(2026, 11, 15)
+    expect(quietArea(cats, comps, 'u', [], today)?.id).toBe('a')
+    expect(quietArea(cats, comps, 'u', [cats[2]], today)?.id).toBe('c')
+    expect(quietArea(cats, comps, 'u', [cats[1]], today)).toBeUndefined()
   })
 })
 

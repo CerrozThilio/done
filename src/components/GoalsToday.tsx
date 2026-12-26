@@ -8,7 +8,7 @@ import { GoalBar, goalStatus } from './Goals'
 const DISMISSED_KEY = 'done:goal-invite-dismissed'
 
 /** Woran ich gerade arbeite: höchstens drei Ziele, das mit dem nächsten Termin zuerst (so sortiert der Server) */
-export function GoalsToday({ goals, tasks, doneOneOff, categories }: { goals: Goal[]; tasks: Task[]; doneOneOff: Set<string>; categories: Map<string, Category> }) {
+export function GoalsToday({ goals, tasks, doneOneOff, categories, onToday }: { goals: Goal[]; tasks: Task[]; doneOneOff: Set<string>; categories: Map<string, Category>; /** Aufgaben, die oben schon in der Liste stehen */ onToday: Set<string> }) {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === '1')
   const open = goals.filter((g) => !g.achieved_at)
   if (!open.length) {
@@ -40,7 +40,7 @@ export function GoalsToday({ goals, tasks, doneOneOff, categories }: { goals: Go
                 <ChevronRight size={16} className="shrink-0 text-muted" />
               </span>
               <GoalBar goal={g} color={categories.get(g.category_id ?? '')?.color ?? 'var(--accent)'} />
-              {next && <span className="mt-1.5 block truncate text-[13px] text-muted">Als Nächstes: {next.title}</span>}
+              {next && !onToday.has(next.id) && <span className="mt-1.5 block truncate text-[13px] text-muted">Als Nächstes: {next.title}</span>}
             </Link>
           )
         })}

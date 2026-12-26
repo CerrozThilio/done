@@ -391,6 +391,20 @@ export function useUpdateProfile() {
   })
 }
 
+/** Fokus-Bereiche ändern; optimistisch, damit Heute und Entdecken sofort umsortieren */
+export function useUpdateFocus() {
+  const uid = useUserId()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (focus_category_ids: string[]) =>
+      unwrap(supabase.from('profiles').update({ focus_category_ids }).eq('id', uid)),
+    onMutate: (focus_category_ids) => {
+      qc.setQueryData<MyProfile>(['profile', uid], (p) => (p ? { ...p, focus_category_ids } : p))
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['profile', uid] }),
+  })
+}
+
 export type ReminderSettings = Pick<MyProfile, 'reminder_enabled' | 'reminder_time' | 'evening_enabled' | 'evening_time' | 'timezone' | 'group_push' | 'week_enabled' | 'slot_push'>
 
 /** Erinnerungs-Einstellungen; optimistisch, damit Schalter sofort reagieren */
