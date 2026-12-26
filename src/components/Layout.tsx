@@ -4,6 +4,7 @@ import { ChartNoAxesColumn, CircleCheckBig, Compass, Plus, UsersRound } from 'lu
 import { Sheet } from './Sheet'
 import { TaskForm } from './TaskForm'
 import { useAllMembers, useCategories, useGroups } from '../lib/queries'
+import { directTap } from '../lib/tap'
 import { useCompactNav } from '../lib/useCompactNav'
 import { useCalendarStatus } from '../lib/calendarSync'
 
@@ -38,6 +39,7 @@ function Tab({ to, label, icon: Icon, end }: (typeof LEFT)[number]) {
       to={to}
       end={end}
       onClick={(e) => toTop(e, to, pathname)}
+      {...directTap}
       className={({ isActive }) =>
         `tab flex min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[10px] font-semibold ${isActive ? 'text-accent' : 'text-fg/80'}`
       }
@@ -74,6 +76,7 @@ export function Layout() {
           {LEFT.map((t) => <Tab key={t.to} {...t} />)}
           <button
             onClick={() => setAdding(true)}
+            {...directTap}
             className="nav-plus mx-1 grid shrink-0 place-items-center rounded-full text-white active:scale-95"
             aria-label="Neue Aufgabe"
           >
