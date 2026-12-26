@@ -1,11 +1,15 @@
 import { levelFromXP } from '../lib/xp'
+import { Shared } from './Morph'
 import { titleForLevel } from '../lib/library'
 
-function Ring({ progress, level }: { progress: number; level: number }) {
+function Ring({ progress, level, landing }: { progress: number; level: number; landing?: boolean }) {
   const r = 34
   const c = 2 * Math.PI * r
   return (
-    <div className="relative h-[84px] w-[84px] shrink-0">
+    <div className="relative shrink-0">
+    {landing && <span aria-hidden className="ring-land absolute inset-0 rounded-full border-4 border-accent" />}
+    <Shared name="level">
+    <div className="relative h-[84px] w-[84px]">
       <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90">
         <circle cx="42" cy="42" r={r} fill="none" style={{ stroke: 'var(--fill-strong)' }} strokeWidth="9" />
         <circle
@@ -21,15 +25,17 @@ function Ring({ progress, level }: { progress: number; level: number }) {
         </div>
       </div>
     </div>
+    </Shared>
+    </div>
   )
 }
 
-export function LevelCard({ totalXP, xpToday }: { totalXP: number; xpToday: number }) {
+export function LevelCard({ totalXP, xpToday, landing }: { totalXP: number; xpToday: number; landing?: boolean }) {
   const info = levelFromXP(totalXP)
   const remaining = info.xpNeeded - info.xpIntoLevel
   return (
     <div className="card flex items-center gap-4">
-      <Ring progress={info.progress} level={info.level} />
+      <Ring progress={info.progress} level={info.level} landing={landing} />
       <div className="min-w-0 flex-1">
         <p className="font-display text-[19px] font-semibold leading-tight">{titleForLevel(info.level)}</p>
         <p className="mt-0.5 text-[13px] text-muted">Noch {remaining} XP bis Level {info.level + 1}</p>
