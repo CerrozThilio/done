@@ -7,6 +7,10 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.12: Kalender zoomen
+
+- **Planen → Kalender:** Mit zwei Fingern auf- und zuziehen macht die Stunden höher oder niedriger (28 bis 240 px), am Rechner Strg + Mausrad oder Trackpad (`src/lib/useZoomDay.ts`). Der Zoom gilt für alle Tage und bleibt auf dem Gerät. Weit herausgezoomt liegen kurze Aufgaben nebeneinander, wenn sie sich sonst überdecken würden, weit hineingezoomt kommen halbe Stunden dazu
+
 ## v1.9.2: Bereiche auf einen Blick
 
 - **Fortschritt → Du:** Die Bereiche stehen als Kacheln zu zweit nebeneinander statt in einer langen Liste. Erst die mit eigenem Wochenziel samt Stand, dann alle anderen, jeweils nach Aktivität der letzten 30 Tage (`groupAreas` in `src/lib/areas.ts`). Stufenname und „vorläufig“ stehen auf der Bereichs-Seite

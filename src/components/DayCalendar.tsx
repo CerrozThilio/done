@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ChevronUp, Play, Plus } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useUserId } from '../lib/auth'
 import { useAllMembers, useCategories, useCompletionsSince, useDoneOneOffIds, useGroups, usePlaceTask, useRoutines, useTasks, useTaskSlots } from '../lib/queries'
-import { canChangeDay, DAY_END, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, planDay, slotOn, snapStart, STEP, type TimedItem } from '../lib/dayplan'
+import { canChangeDay, clampHour, DAY_END, defaultMinutes, dueDateFor, formatDuration, formatTime, layoutLanes, loadHour, planDay, saveHour, slotOn, snapStart, STEP, type TimedItem } from '../lib/dayplan'
 import { addDays, formatDueDate, fromDateKey, isoWeekday, toDateKey, WEEKDAY_SHORT } from '../lib/schedule'
 import { useDragPlan, type DragSource, type DropTarget } from '../lib/useDragPlan'
 import { useSwipeDay } from '../lib/useSwipeDay'
+import { useZoomDay } from '../lib/useZoomDay'
 import { useNow, useToday } from '../lib/useToday'
 import { useTaskToggle } from '../lib/useTaskToggle'
 import { KIND_STYLE } from '../lib/groupStyle'
@@ -20,11 +21,11 @@ import { CalendarConnect } from './CalendarConnect'
 import { SlotSheet } from './SlotSheet'
 import { TaskForm } from './TaskForm'
 
-const HOUR = 88
-const PX = HOUR / 60
 const DAYS = 14
 const MORNING = 6
 const TOP = 10
+/** Niedriger wird kein Block, sonst ist er weder zu lesen noch zu treffen */
+const BLOCK_MIN = 20
 
 /** Ein Tag als Zeitleiste. Oben liegt, was noch keine Uhrzeit hat; halten und ziehen verteilt es über den Tag. */
 export function DayCalendar() {
@@ -81,7 +82,13 @@ export function DayCalendar() {
   const firstTimed = plan.timed.length ? Math.floor(plan.timed[0].slot.start_min / 60) : 24
   const firstHour = early ? 0 : Math.min(firstTimed, isToday ? Math.max(0, Math.floor(now / 60) - 1) : MORNING)
   const first = firstHour * 60
-  const yOf = (min: number) => (min - first) * PX + TOP
+  const [zoom, setZoom] = useState(loadHour)
+  const clamp = (h: number) => clampHour(h, 24 - firstHour)
+  const hour = clamp(zoom)
+  const px = hour / 60
+  // Alles in der Zeitleiste rechnet mit --min, damit Zoomen ohne Neuzeichnen auskommt (useZoomDay)
+  const yOf = (min: number, shift = 0) => `calc(${min - first} * var(--min) + ${TOP + shift}px)`
+  const tall = (minutes: number) => `max(${BLOCK_MIN}px, calc(${minutes} * var(--min) - 2px))`
 
   const colorOf = (t: Task) => (t.category_id && catById.get(t.category_id)?.color) || (t.group_id && groupById.has(t.group_id) ? KIND_STYLE[groupById.get(t.group_id)!.kind].color : 'var(--accent)')
   const contextOf = (t: Task) => (t.group_id ? groupById.get(t.group_id)?.name : t.category_id ? catById.get(t.category_id)?.name : undefined)
@@ -120,8 +127,8 @@ export function DayCalendar() {
   }
 
   const { timeline, header, drag, press, clicked } = useDragPlan({
-    pxPerMin: PX,
-    from: first - TOP / PX,
+    pxPerMin: px,
+    from: first - TOP / px,
     canDropOnDay: (id, key) => { const t = taskById.get(id); return Boolean(t && key !== day && canChangeDay(t, slotOn(slots, t, day))) },
     onDrop: drop,
   })
@@ -129,6 +136,10 @@ export function DayCalendar() {
   /** Wo der Block beim Loslassen liegt, beim Verschieben wie beim Ändern der Dauer */
   const preview = drag?.target?.type === 'time' ? { start: drag.target.start, minutes: drag.source.minutes }
     : drag?.target?.type === 'length' && drag.source.start !== null ? { start: drag.source.start, minutes: drag.target.minutes } : null
+
+  const zooming = useRef({ hour, clamp, top: TOP, onZoom: (h: number) => { setZoom(h); saveHour(h) } })
+  useEffect(() => { Object.assign(zooming.current, { hour, clamp }) })
+  useZoomDay(timeline, zooming)
 
   const showDay = (key: string) => { setPicked(key); setEarly(false) }
   const index = strip.findIndex((d) => d.key === day)
@@ -151,7 +162,7 @@ export function DayCalendar() {
   useEffect(() => {
     if (loading || scrolled.current) return
     scrolled.current = true
-    const line = isToday && timeline.current ? timeline.current.getBoundingClientRect().top + yOf(now) : 0
+    const line = isToday && timeline.current ? timeline.current.getBoundingClientRect().top + (now - first) * px + TOP : 0
     if (line > window.innerHeight - 140) window.scrollTo({ top: window.scrollY + line - window.innerHeight * 0.45 })
   })
 
@@ -165,7 +176,7 @@ export function DayCalendar() {
     void toggler.toggle(task, todayKey, mine, last ? { completesDay: { tasks: doneByMe.length + 1, xp: doneByMe.reduce((s, c) => s + c.xp, 0) + XP_BY_DIFFICULTY[task.difficulty] } } : {})
   }
 
-  const lanes = layoutLanes(plan.timed.map((x) => ({ id: x.task.id, start: x.slot.start_min, end: x.slot.start_min + Math.max(STEP, x.slot.minutes) })))
+  const lanes = layoutLanes(plan.timed.map((x) => ({ id: x.task.id, start: x.slot.start_min, end: x.slot.start_min + Math.max(STEP, x.slot.minutes, Math.floor((BLOCK_MIN + 2) / px)) })))
   const hours = Array.from({ length: 25 - firstHour }, (_, i) => firstHour + i)
   const nextFree = snapStart(isToday ? Math.min(now + STEP, 23 * 60) : 9 * 60)
 
@@ -213,21 +224,27 @@ export function DayCalendar() {
       </div>
 
       <div className="-mx-4 overflow-x-clip px-4">
-        <div ref={swipe} className="touch-[pan-y_pinch-zoom]">
+        <div ref={swipe} className="touch-pan-y">
           {firstHour > 0 && (
             <button onClick={() => setEarly(true)} className="mt-1 flex w-full items-center justify-center gap-1 py-1.5 text-[13px] font-medium text-muted"><ChevronUp size={15} />Früher</button>
           )}
 
-          <div ref={timeline} className="relative mt-1 select-none" style={{ height: (DAY_END - first) * PX + TOP * 2 }}
+          <div ref={timeline} className="relative mt-1 select-none [overflow-anchor:none]" style={{ '--min': `${px}px`, height: yOf(DAY_END, TOP) } as CSSProperties}
             onClick={(e) => {
               if (loading || e.target !== e.currentTarget) return
-              const min = first + (e.clientY - e.currentTarget.getBoundingClientRect().top - TOP) / PX
+              const min = first + (e.clientY - e.currentTarget.getBoundingClientRect().top - TOP) / px
               setCreatingAt(Math.max(0, Math.min(DAY_END - 30, Math.floor(min / 30) * 30)))
             }}>
             {hours.map((h) => (
-              <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60) - 8, height: 16 }}>
-                <span className={`w-10 shrink-0 text-right text-[12px] tabular-nums text-muted ${isToday && Math.abs(h * 60 - now) < 9 ? 'opacity-0' : ''}`}>{formatTime(h * 60)}</span>
+              <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60, -8), height: 16 }}>
+                <span className={`w-10 shrink-0 text-right text-[12px] tabular-nums text-muted ${isToday && Math.abs(h * 60 - now) * px < 13 ? 'opacity-0' : ''}`}>{formatTime(h * 60)}</span>
                 <span className="h-px flex-1 bg-hairline" />
+              </div>
+            ))}
+            {hour >= 150 && hours.slice(0, -1).map((h) => (
+              <div key={h} className="pointer-events-none absolute inset-x-0 flex items-center gap-2" style={{ top: yOf(h * 60 + 30, -8), height: 16 }}>
+                <span className={`w-10 shrink-0 text-right text-[11px] tabular-nums text-muted/70 ${isToday && Math.abs(h * 60 + 30 - now) * px < 13 ? 'opacity-0' : ''}`}>{formatTime(h * 60 + 30)}</span>
+                <span className="flex-1 border-t border-dashed border-hairline" />
               </div>
             ))}
 
@@ -236,7 +253,7 @@ export function DayCalendar() {
                 const { task, slot, doneToday } = item
                 const { lane, lanes: count } = lanes.get(task.id)!
                 const minutes = Math.min(Math.max(STEP, slot.minutes), DAY_END - slot.start_min)
-                const height = Math.max(STEP, minutes) * PX - 2
+                const height = Math.max(BLOCK_MIN, minutes * px - 2)
                 const color = colorOf(task)
                 const small = height < 40
                 // Ab drei nebeneinander ist es zu schmal für Titel und Haken in einer Reihe
@@ -246,7 +263,7 @@ export function DayCalendar() {
                 return (
                   <div key={task.id} onPointerDown={doneToday ? undefined : (e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min })}
                     className={`pointer-events-auto absolute flex overflow-hidden rounded-[10px] ${narrow ? 'flex-col' : 'gap-1'} ${doneToday ? 'opacity-55' : 'grab'} ${drag?.source.id === task.id ? 'opacity-30' : ''}`}
-                    style={{ top: yOf(slot.start_min) + 1, height, left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)`, background: `color-mix(in srgb, ${color} 20%, var(--paper))`, borderLeft: `4px solid ${color}` }}>
+                    style={{ top: yOf(slot.start_min, 1), height: tall(minutes), left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)`, background: `color-mix(in srgb, ${color} 20%, var(--paper))`, borderLeft: `4px solid ${color}` }}>
                     <button onClick={clicked(() => (doneToday ? setEditing(task) : setPlanning(task)))} aria-label={`${task.title}, ${formatTime(slot.start_min)} bis ${formatTime(slot.start_min + slot.minutes)}`}
                       className={`min-h-0 min-w-0 flex-1 text-left ${narrow ? 'px-1' : 'px-2'} ${small ? 'flex items-center gap-1.5' : 'flex flex-col justify-start py-1'}`}>
                       <span className={`font-semibold leading-tight ${narrow ? 'line-clamp-3 w-full break-words text-[11px]' : small ? 'truncate text-[13px]' : 'w-full truncate text-[15px]'} ${doneToday ? 'line-through' : ''}`}>{task.title}</span>
@@ -269,25 +286,25 @@ export function DayCalendar() {
                 )
               })}
 
-              {plan.timed.filter((x) => !x.doneToday).map(({ task, slot }) => {
+              {plan.timed.filter((x) => !x.doneToday && Math.max(STEP, x.slot.minutes) * px >= BLOCK_MIN).map(({ task, slot }) => {
                 const { lane, lanes: count } = lanes.get(task.id)!
                 const end = Math.min(DAY_END, slot.start_min + Math.max(STEP, slot.minutes))
                 return (
                   <div key={task.id} data-resize={task.id} aria-hidden onPointerDown={(e) => press(e, { id: task.id, minutes: slot.minutes, start: slot.start_min }, true)} onClick={clicked(() => setPlanning(task))}
                     className={`grab pointer-events-auto absolute flex h-4 w-11 -translate-x-1/2 items-center justify-center ${drag ? 'opacity-0' : ''}`}
-                    style={{ top: yOf(end) - 11, left: `${((lane + (count > 2 ? 0.5 : 0.7)) / count) * 100}%`, maxWidth: `${60 / count}%` }}>
+                    style={{ top: yOf(end, -11), left: `${((lane + (count > 2 ? 0.5 : 0.7)) / count) * 100}%`, maxWidth: `${60 / count}%` }}>
                     <span className="h-[3px] w-5 max-w-full rounded-full" style={{ background: `color-mix(in srgb, ${colorOf(task)} 65%, transparent)` }} />
                   </div>
                 )
               })}
 
               {preview && dragged && (
-                <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(preview.start) + 1, height: Math.max(STEP, Math.min(preview.minutes, DAY_END - preview.start)) * PX - 2, borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
+                <div className="absolute inset-x-0 z-10 rounded-[10px] border-2 border-dashed" style={{ top: yOf(preview.start, 1), height: tall(Math.max(STEP, Math.min(preview.minutes, DAY_END - preview.start))), borderColor: colorOf(dragged), background: `color-mix(in srgb, ${colorOf(dragged)} 14%, transparent)` }} />
               )}
             </div>
 
             {isToday && (
-              <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center gap-1" style={{ top: yOf(now) - 8, height: 16 }}>
+              <div className="pointer-events-none absolute inset-x-0 z-20 flex items-center gap-1" style={{ top: yOf(now, -8), height: 16 }}>
                 <span className="w-11 shrink-0 rounded-full bg-danger text-center text-[11px] font-bold leading-4 tabular-nums text-white">{formatTime(now)}</span>
                 <span className="h-[1.5px] flex-1 bg-danger" />
               </div>
