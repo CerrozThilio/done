@@ -1,0 +1,22 @@
+/* Wochenrückblick als Film. Bewegt wird nur über transform und opacity, damit es auf dem iPhone flüssig bleibt. */
+.recap { --ink: #17130e; background: var(--from); color: var(--on); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Die Farbe der nächsten Szene schiebt sich wie ein Blatt Papier darüber */
+.recap-sheet { position: absolute; inset: 0; animation: recap-sheet .55s cubic-bezier(.3,.85,.25,1) both; }
+@keyframes recap-sheet { from { transform: translateY(var(--dir)) } to { transform: none } }
+.recap-fill { transform-origin: left; animation: grow-x linear both; }
+.recap[data-paused] .recap-fill { animation-play-state: paused; }
+
+.recap-dot { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; transition: transform .95s cubic-bezier(.3,1.15,.4,1); }
+
+/* Text kommt Zeile für Zeile, --i ist die Reihenfolge */
+.recap-in { animation: recap-in .6s calc(.18s + var(--i, 0) * .13s) cubic-bezier(.2,.85,.25,1) both; }
+@keyframes recap-in { from { transform: translateY(22px); opacity: 0 } to { transform: none; opacity: 1 } }
+.recap-ring { animation: dot .45s calc(.5s + var(--i, 0) * .02s) cubic-bezier(.2,.9,.3,1.2) both; }
+
+.recap-huge { font-size: min(46vw, 26vh, 13rem); line-height: .82; letter-spacing: -.05em; }
+.recap-big { font-size: clamp(34px, min(12.4vw, 7.2vh), 58px); line-height: 1; letter-spacing: -.025em; }
+.recap-text { font-size: clamp(17px, min(5vw, 2.7vh), 21px); line-height: 1.35; }
+.recap-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .9rem 1.25rem; font-size: 17px; font-weight: 600; transition: scale .15s; }
+.recap-btn:active { scale: .97; }
+
+@media (prefers-reduced-motion: reduce) { .recap-dot, .recap-in, .recap-ring, .recap-sheet { transition: none; animation: none; } }

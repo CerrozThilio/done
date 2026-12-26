@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Heart, Sofa, X } from 'lucide-react'
+import { Heart, Play, X } from 'lucide-react'
 import { useMarkThanksSeen, useNewThanks } from '../lib/queries'
 import { REVIEW_DISMISSED_KEY } from '../lib/week'
 
@@ -23,18 +23,25 @@ export function ThanksCard() {
   )
 }
 
+/** Titelbild des Rückblicks: ein Tipp, und der Film läuft */
+export function RecapCover({ week, count, onDismiss }: { week: string; count: number; onDismiss?: () => void }) {
+  return (
+    <div className="relative overflow-hidden rounded-[22px] bg-[#ff7a3d] text-[#17130e]">
+      <Link to={`/rueckblick/film?woche=${week}`} className="flex items-center gap-3.5 p-4 pr-11 transition active:scale-[0.99]">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#17130e] text-[#ff7a3d]"><Play size={21} fill="currentColor" className="ml-1" /></span>
+        <span className="min-w-0">
+          <span className="font-display block text-[21px] font-semibold leading-tight">Deine Woche als Film</span>
+          <span className="mt-0.5 block text-[14px] font-medium leading-snug">{count ? `${count} ${count === 1 ? 'Sache' : 'Sachen'} und ein Ausblick` : 'Mit Ausblick'}</span>
+        </span>
+      </Link>
+      {onDismiss && <button className="absolute right-1 top-1 grid h-11 w-11 place-items-center" aria-label="Ausblenden" onClick={onDismiss}><X size={18} strokeWidth={2.5} /></button>}
+    </div>
+  )
+}
+
 /** Einladung zum Rückblick, nur sonntags und montags */
 export function ReviewCard({ week, count }: { week: string; count: number }) {
   const [gone, setGone] = useState(false)
   if (gone) return null
-  return (
-    <div className="card flex items-center gap-3 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-accent"><Sofa size={18} /></span>
-      <Link to={`/rueckblick?woche=${week}`} className="min-w-0 flex-1 text-[15px] leading-snug">
-        <b>Deine Woche:</b> {count} {count === 1 ? 'Sache' : 'Sachen'} erledigt. Magst du kurz zurückschauen?
-      </Link>
-      <ChevronRight size={18} className="shrink-0 text-muted" />
-      <button className="btn-icon h-8 w-8 shrink-0 text-muted" aria-label="Ausblenden" onClick={() => { localStorage.setItem(REVIEW_DISMISSED_KEY, week); setGone(true) }}><X size={15} strokeWidth={2.5} /></button>
-    </div>
-  )
+  return <RecapCover week={week} count={count} onDismiss={() => { localStorage.setItem(REVIEW_DISMISSED_KEY, week); setGone(true) }} />
 }
