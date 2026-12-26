@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { CalendarDays, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useAllMembers, useAssignTask, useCategories, useCompletionsSince, useDoneOneOffIds, useGroupReview, useGroups, useSaveWeekReview, useTasks, useTaskTitles, useThanks, useWeekReviews } from '../lib/queries'
-import { formatAmount, useGoals } from '../lib/goals'
+import { useGoals } from '../lib/goals'
+import { goalMoves } from '../lib/recap'
 import { addDays, describeRecurrence, formatDueDate, fromDateKey, startOfWeek, toDateKey } from '../lib/schedule'
 import { weekLabel } from '../lib/week'
 import { FEELING_FACES, FEELING_WORDS } from '../lib/areas'
@@ -11,6 +12,7 @@ import { friendlyError } from '../lib/errors'
 import { groupBy } from '../lib/group'
 import type { Completion, Group } from '../lib/types'
 import { FaceScale, WeekRing } from '../components/AreaBits'
+import { RecapCover } from '../components/TodayCards'
 import { ThanksButton } from '../components/ThanksButton'
 import { useToast } from '../components/Toast'
 
@@ -57,7 +59,7 @@ export default function ReviewPage() {
 
       {completions.isPending ? <div className="glass h-60 animate-pulse rounded-[22px]" />
         : group ? <GroupWeek key={group.id + week} group={group} week={week} completions={inWeek.filter((c) => c.group_id === group.id)} uid={uid} />
-        : <MyWeek key={week} week={week} lastDay={lastDay} completions={inWeek.filter((c) => c.user_id === uid)} />}
+        : <MyWeek key={week} week={week} completions={inWeek.filter((c) => c.user_id === uid)} />}
     </div>
   )
 }
@@ -72,7 +74,7 @@ function Block({ title, sub, children }: { title: string; sub?: string; children
   )
 }
 
-function MyWeek({ week, lastDay, completions }: { week: string; lastDay: string; completions: Completion[] }) {
+function MyWeek({ week, completions }: { week: string; completions: Completion[] }) {
   const categories = useCategories()
   const goals = useGoals()
   const titles = useTaskTitles(completions.map((c) => c.task_id))
@@ -92,11 +94,7 @@ function MyWeek({ week, lastDay, completions }: { week: string; lastDay: string;
     .filter((x) => x.n > 0 || x.c.weekly_target)
     .sort((a, b) => b.n - a.n)
   const big = [...new Map(completions.filter((c) => titles.data?.get(c.task_id)?.difficulty === 'hard').map((c) => [c.task_id, titles.data!.get(c.task_id)!.title])).values()].slice(0, 5)
-  const goalSteps = (goals.data ?? []).flatMap((g) => {
-    const mine = g.entries.filter((e) => e.entry_date >= week && e.entry_date <= lastDay)
-    if (!mine.length) return []
-    return [{ g, text: g.kind === 'sum' ? `+${formatAmount(mine.reduce((s, e) => s + e.value, 0), g.unit)}` : formatAmount(mine[0].value, g.unit) }]
-  })
+  const goalSteps = goalMoves(goals.data ?? [], week)
 
   async function onSave() {
     if (!score) return
@@ -105,6 +103,7 @@ function MyWeek({ week, lastDay, completions }: { week: string; lastDay: string;
 
   return (
     <>
+      <RecapCover week={week} count={completions.length} />
       <Block title="Das war deine Woche">
         {completions.length === 0 ? <p className="text-[15px] text-muted">In dieser Woche ist nichts eingetragen. Auch das gehört dazu.</p> : (
           <>
@@ -136,7 +135,7 @@ function MyWeek({ week, lastDay, completions }: { week: string; lastDay: string;
       {goalSteps.length > 0 && (
         <Block title="Näher am Ziel">
           <div className="space-y-2">
-            {goalSteps.map(({ g, text: t }) => <Link key={g.id} to={`/ziele/${g.id}`} className="flex justify-between gap-3 text-[16px]"><span className="min-w-0 truncate">{g.title}</span><span className="shrink-0 font-semibold tabular-nums">{t}</span></Link>)}
+            {goalSteps.map(({ goal: g, text: t }) => <Link key={g.id} to={`/ziele/${g.id}`} className="flex justify-between gap-3 text-[16px]"><span className="min-w-0 truncate">{g.title}</span><span className="shrink-0 font-semibold tabular-nums">{t}</span></Link>)}
           </div>
         </Block>
       )}

@@ -34,6 +34,7 @@ const StreakPage = lazy(statusPages.streak)
 const LevelPage = lazy(statusPages.level)
 const BalancePage = lazy(statusPages.wheel)
 const ReviewPage = lazy(() => import('./pages/ReviewPage'))
+const RecapPage = lazy(() => import('./pages/RecapPage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
 const CalendarCallbackPage = lazy(() => import('./pages/CalendarCallbackPage'))
 const RoutineEditPage = lazy(() => import('./pages/RoutineEditPage'))
@@ -105,6 +106,7 @@ function Onboarded({ onInvite }: { onInvite: (code: string) => void }) {
       <Routes>
         <Route path="spielen/:routineId" element={<PlayerPage />} />
         <Route path="probieren/:slug" element={<PlayerPage />} />
+        <Route path="rueckblick/film" element={<RecapPage />} />
         <Route element={<Layout />}>
           <Route index element={<PageMotion key="heute"><TodayPage /></PageMotion>} />
           <Route path="fortschritt" element={<FortschrittPage />} />

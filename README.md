@@ -7,6 +7,15 @@ Eine Gamification-App fürs echte Leben: Aufgaben und Routinen bringen Erfahrung
 Ein Radar auf der Startseite zeigt, wo du gerade aktiv bist und wo noch Luft ist. Gruppen (WG, Partnerschaft,
 Freunde, Team) teilen sich Aufgaben, können sie zuweisen und sehen, wer diese Woche was erledigt hat.
 
+## v1.13: Die Woche als Film
+
+- **Rückblick:** Sonntags und montags lädt Heute zu „Deine Woche als Film“ ein, sonst über Fortschritt → Wochenrückblick. Szenen im Vollbild, die von selbst weiterlaufen: Tippen oder Wischen blättert, Halten hält an (`src/pages/RecapPage.tsx`, `/rueckblick/film?woche=<Montag>`)
+- **Jede erledigte Sache ist ein Punkt.** Die Punkte ordnen sich je Szene neu: Haufen, Wochentage, Bereiche, am Ende das Bild der Woche (Uhrwerk, Feuerwerk, Bergtour, Lagerfeuer, Mosaik, Fundament, Spaziergang). Das Bild beschreibt die Woche, nie den Menschen; Regeln in `weekKind()` (`src/lib/recap.ts`), Lagen in `src/lib/dots.ts`
+- **Ausblick:** offene Kreise zeigen, was nächste Woche ansteht. „Wo noch Platz ist“ nennt höchstens drei Einladungen, konkret nur bei eigenem Wochenziel oder Ziel (`findChances()`)
+- Szenen ohne Inhalt entfallen. Weniger als in der Vorwoche wird nicht erwähnt
+- **Teilen:** ein Bild nur mit Zahlen, ohne Aufgaben, Bereiche und Namen (`src/lib/recapCard.ts`)
+- Die Übersicht mit Notiz, früheren Wochen und Gruppen bleibt unter `/rueckblick`. Keine Migration
+
 ## v1.12: Kalender zoomen
 
 - **Planen → Kalender:** Mit zwei Fingern auf- und zuziehen macht die Stunden höher oder niedriger (28 bis 240 px), am Rechner Strg + Mausrad oder Trackpad (`src/lib/useZoomDay.ts`). Der Zoom gilt für alle Tage und bleibt auf dem Gerät. Weit herausgezoomt liegen kurze Aufgaben nebeneinander, wenn sie sich sonst überdecken würden, weit hineingezoomt kommen halbe Stunden dazu
